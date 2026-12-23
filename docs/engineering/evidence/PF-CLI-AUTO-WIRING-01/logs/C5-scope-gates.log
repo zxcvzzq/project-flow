@@ -1,0 +1,30 @@
+2026-12-23T17:16:18Z
+$ git -c core.quotePath=false diff --cached --name-status --no-renames 376e85834cf0da4eb1a829e046251ff7a00a5b35
+A	docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/C1-cli-registration.md
+A	docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/C2-e2e-cli-chains.md
+A	docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/C3-compat-and-static.md
+A	docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/C4-tests-and-full-check.md
+A	docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/C5-scope-and-delivery.md
+A	docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C3-docs-check.log
+A	docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C3-typecheck.log
+A	docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-full-check-post-ps.log
+A	docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-full-check-pre-ps.log
+A	docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-full-check.log
+A	docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-red-before-wiring.log
+A	docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-targeted-batch.log
+A	docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-wiring-attempt1-failed.log
+A	docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-wiring-attempt2-failed.log
+A	docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-wiring-attempt3.log
+A	docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C5-mechanical-self-checks-attempt1-failed.log
+A	docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C5-mechanical-self-checks.log
+A	docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C5-scope-gates-attempt1-failed.log
+A	docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C5-scope-gates.log
+A	docs/engineering/tasks/交付-PF-CLI-AUTO-WIRING-01.md
+M	src/cli.ts
+A	tests/cli-automation-wiring.test.ts
+$ git diff --cached --check 376e85834cf0da4eb1a829e046251ff7a00a5b35
+DIFF_CHECK_EXIT:0
+$ git diff --cached --numstat 376e85834cf0da4eb1a829e046251ff7a00a5b35 (binary markers only)
+$ git diff --cached --name-only 376e85834cf0da4eb1a829e046251ff7a00a5b35 -- package.json package-lock.json
+$ git diff --cached --name-status 376e85834cf0da4eb1a829e046251ff7a00a5b35 | wc -l
+      22

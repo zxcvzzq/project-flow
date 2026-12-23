@@ -1,0 +1,355 @@
+2026-12-23T17:15:18Z
+$ node src/cli.ts delivery check --task=docs/engineering/tasks/PF-CLI-AUTO-WIRING-01.task.json --receipt=docs/engineering/tasks/交付-PF-CLI-AUTO-WIRING-01.md --base=376e85834cf0da4eb1a829e046251ff7a00a5b35 --dir=. --json
+{"schemaVersion":1,"ok":false,"command":"delivery-check","boundary":"mechanical-preflight-only","dir":"/Applications/My_everything/dsh/project-flow/.worktrees/pf-cli-auto-wiring-01","taskPath":"/Applications/My_everything/dsh/project-flow/.worktrees/pf-cli-auto-wiring-01/docs/engineering/tasks/PF-CLI-AUTO-WIRING-01.task.json","receiptPath":"/Applications/My_everything/dsh/project-flow/.worktrees/pf-cli-auto-wiring-01/docs/engineering/tasks/交付-PF-CLI-AUTO-WIRING-01.md","base":"376e85834cf0da4eb1a829e046251ff7a00a5b35","resolvedBase":"376e85834cf0da4eb1a829e046251ff7a00a5b35","head":"376e85834cf0da4eb1a829e046251ff7a00a5b35","worktreeDirty":true,"skippedSteps":[],"warnings":["CR-12: declared in ## 变更文件 but not actually changed: `docs/engineering/tasks/交付-PF-CLI-AUTO-WIRING-01.md`"],"steps":{"taskValidate":{"ok":true,"taskPath":"/Applications/My_everything/dsh/project-flow/.worktrees/pf-cli-auto-wiring-01/docs/engineering/tasks/PF-CLI-AUTO-WIRING-01.task.json","errors":[],"warnings":[],"id":"PF-CLI-AUTO-WIRING-01","role":"builder","head":"0f67955c48917bf89e4b323fcb3cb0d5cb1a165a","base":"376e85834cf0da4eb1a829e046251ff7a00a5b35","status":"passed"},"receiptPreflight":{"schemaVersion":1,"tool":"receipt-helper","command":"check","kind":"preflight","ok":true,"findings":[],"stdoutCompared":false,"scopeNote":"Mechanical preflight only: checks receipt structure and field format, does not verify evidence truth or semantic sufficiency, cannot detect semantic substitution that the receipt alone cannot prove (for example a long script summary presented as full text), and does not replace check-return or acceptance.","taskId":"PF-CLI-AUTO-WIRING-01","status":"passed"},"checkReturn":{"ok":true,"summary":{"errors":0,"warnings":1},"findings":[{"rule":"CR-12","severity":"warning","message":"declared in ## 变更文件 but not actually changed: `docs/engineering/tasks/交付-PF-CLI-AUTO-WIRING-01.md`","hint":"Remove that path from ## 变更文件, or confirm whether --base points at the intended starting point","path":"/Applications/My_everything/dsh/project-flow/.worktrees/pf-cli-auto-wiring-01/docs/engineering/tasks/交付-PF-CLI-AUTO-WIRING-01.md","line":37}],"warnings":[],"status":"passed"},"gitDiffCheck":{"status":"failed","exitCode":2,"hits":[{"path":"docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-red-before-wiring.log","line":62,"message":"trailing whitespace."},{"path":"docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-red-before-wiring.log","line":149,"message":"trailing whitespace."},{"path":"docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-red-before-wiring.log","line":168,"message":"trailing whitespace."},{"path":"docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-red-before-wiring.log","line":255,"message":"trailing whitespace."},{"path":"docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-red-before-wiring.log","line":274,"message":"trailing whitespace."},{"path":"docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-red-before-wiring.log","line":361,"message":"trailing whitespace."},{"path":"docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-red-before-wiring.log","line":380,"message":"trailing whitespace."},{"path":"docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-red-before-wiring.log","line":386,"message":"trailing whitespace."},{"path":"docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-red-before-wiring.log","line":387,"message":"trailing whitespace."},{"path":"docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-red-before-wiring.log","line":389,"message":"trailing whitespace."},{"path":"docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-red-before-wiring.log","line":408,"message":"trailing whitespace."},{"path":"docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-red-before-wiring.log","line":413,"message":"trailing whitespace."},{"path":"docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-red-before-wiring.log","line":414,"message":"trailing whitespace."},{"path":"docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-red-before-wiring.log","line":416,"message":"trailing whitespace."},{"path":"docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-red-before-wiring.log","line":435,"message":"trailing whitespace."},{"path":"docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-red-before-wiring.log","line":436,"message":"trailing whitespace."},{"path":"docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-red-before-wiring.log","line":438,"message":"trailing whitespace."},{"path":"docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-red-before-wiring.log","line":458,"message":"trailing whitespace."},{"path":"docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-red-before-wiring.log","line":459,"message":"trailing whitespace."},{"path":"docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-red-before-wiring.log","line":461,"message":"trailing whitespace."},{"path":"docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-red-before-wiring.log","line":481,"message":"trailing whitespace."},{"path":"docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-red-before-wiring.log","line":482,"message":"trailing whitespace."},{"path":"docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-red-before-wiring.log","line":484,"message":"trailing whitespace."},{"path":"docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-red-before-wiring.log","line":504,"message":"trailing whitespace."},{"path":"docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-red-before-wiring.log","line":505,"message":"trailing whitespace."},{"path":"docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-red-before-wiring.log","line":507,"message":"trailing whitespace."},{"path":"docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-red-before-wiring.log","line":526,"message":"trailing whitespace."},{"path":"docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-red-before-wiring.log","line":527,"message":"trailing whitespace."},{"path":"docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-red-before-wiring.log","line":529,"message":"trailing whitespace."},{"path":"docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-red-before-wiring.log","line":548,"message":"trailing whitespace."},{"path":"docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-red-before-wiring.log","line":550,"message":"trailing whitespace."},{"path":"docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-red-before-wiring.log","line":570,"message":"trailing whitespace."},{"path":"docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-red-before-wiring.log","line":572,"message":"trailing whitespace."},{"path":"docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-red-before-wiring.log","line":592,"message":"trailing whitespace."},{"path":"docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-red-before-wiring.log","line":593,"message":"trailing whitespace."},{"path":"docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-red-before-wiring.log","line":595,"message":"trailing whitespace."},{"path":"docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-red-before-wiring.log","line":614,"message":"trailing whitespace."},{"path":"docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-red-before-wiring.log","line":616,"message":"trailing whitespace."},{"path":"docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-red-before-wiring.log","line":635,"message":"trailing whitespace."},{"path":"docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-red-before-wiring.log","line":637,"message":"trailing whitespace."},{"path":"docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-red-before-wiring.log","line":656,"message":"trailing whitespace."},{"path":"docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-red-before-wiring.log","line":658,"message":"trailing whitespace."},{"path":"docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-red-before-wiring.log","line":678,"message":"trailing whitespace."},{"path":"docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-red-before-wiring.log","line":681,"message":"trailing whitespace."},{"path":"docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-red-before-wiring.log","line":702,"message":"trailing whitespace."},{"path":"docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-red-before-wiring.log","line":705,"message":"trailing whitespace."},{"path":"docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-red-before-wiring.log","line":726,"message":"trailing whitespace."},{"path":"docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-red-before-wiring.log","line":729,"message":"trailing whitespace."},{"path":"docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-red-before-wiring.log","line":750,"message":"trailing whitespace."},{"path":"docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-red-before-wiring.log","line":753,"message":"trailing whitespace."},{"path":"docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-red-before-wiring.log","line":774,"message":"trailing whitespace."},{"path":"docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-red-before-wiring.log","line":777,"message":"trailing whitespace."},{"path":"docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-red-before-wiring.log","line":797,"message":"trailing whitespace."},{"path":"docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-red-before-wiring.log","line":799,"message":"trailing whitespace."},{"path":"docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-red-before-wiring.log","line":819,"message":"trailing whitespace."},{"path":"docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-red-before-wiring.log","line":820,"message":"trailing whitespace."},{"path":"docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-red-before-wiring.log","line":822,"message":"trailing whitespace."},{"path":"docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-red-before-wiring.log","line":841,"message":"trailing whitespace."},{"path":"docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-red-before-wiring.log","line":842,"message":"trailing whitespace."},{"path":"docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-red-before-wiring.log","line":844,"message":"trailing whitespace."},{"path":"docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-red-before-wiring.log","line":863,"message":"trailing whitespace."},{"path":"docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-red-before-wiring.log","line":865,"message":"trailing whitespace."},{"path":"docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-wiring-attempt1-failed.log","line":47,"message":"trailing whitespace."},{"path":"docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-wiring-attempt1-failed.log","line":50,"message":"trailing whitespace."},{"path":"docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-wiring-attempt1-failed.log","line":69,"message":"trailing whitespace."},{"path":"docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-wiring-attempt1-failed.log","line":70,"message":"trailing whitespace."},{"path":"docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-wiring-attempt1-failed.log","line":72,"message":"trailing whitespace."},{"path":"docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-wiring-attempt1-failed.log","line":91,"message":"trailing whitespace."},{"path":"docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-wiring-attempt1-failed.log","line":92,"message":"trailing whitespace."},{"path":"docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-wiring-attempt1-failed.log","line":94,"message":"trailing whitespace."},{"path":"docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-wiring-attempt1-failed.log","line":126,"message":"trailing whitespace."},{"path":"docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-wiring-attempt1-failed.log","line":127,"message":"trailing whitespace."},{"path":"docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-wiring-attempt1-failed.log","line":129,"message":"trailing whitespace."},{"path":"docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-wiring-attempt1-failed.log","line":149,"message":"trailing whitespace."},{"path":"docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-wiring-attempt1-failed.log","line":150,"message":"trailing whitespace."},{"path":"docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-wiring-attempt1-failed.log","line":152,"message":"trailing whitespace."},{"path":"docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-wiring-attempt2-failed.log","line":54,"message":"trailing whitespace."},{"path":"docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-wiring-attempt2-failed.log","line":56,"message":"trailing whitespace."},{"path":"docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-wiring-attempt2-failed.log","line":89,"message":"trailing whitespace."},{"path":"docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-wiring-attempt2-failed.log","line":90,"message":"trailing whitespace."},{"path":"docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-wiring-attempt2-failed.log","line":92,"message":"trailing whitespace."},{"path":"docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C5-scope-gates.log","line":25,"message":"trailing whitespace."},{"path":"docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C5-scope-gates.log","line":27,"message":"trailing whitespace."},{"path":"docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C5-scope-gates.log","line":29,"message":"trailing whitespace."},{"path":"docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C5-scope-gates.log","line":31,"message":"trailing whitespace."},{"path":"docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C5-scope-gates.log","line":33,"message":"trailing whitespace."},{"path":"docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C5-scope-gates.log","line":35,"message":"trailing whitespace."},{"path":"docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C5-scope-gates.log","line":37,"message":"trailing whitespace."},{"path":"docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C5-scope-gates.log","line":39,"message":"trailing whitespace."},{"path":"docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C5-scope-gates.log","line":41,"message":"trailing whitespace."},{"path":"docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C5-scope-gates.log","line":43,"message":"trailing whitespace."},{"path":"docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C5-scope-gates.log","line":45,"message":"trailing whitespace."},{"path":"docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C5-scope-gates.log","line":47,"message":"trailing whitespace."},{"path":"docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C5-scope-gates.log","line":49,"message":"trailing whitespace."},{"path":"docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C5-scope-gates.log","line":51,"message":"trailing whitespace."},{"path":"docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C5-scope-gates.log","line":53,"message":"trailing whitespace."},{"path":"docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C5-scope-gates.log","line":55,"message":"trailing whitespace."},{"path":"docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C5-scope-gates.log","line":57,"message":"trailing whitespace."},{"path":"docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C5-scope-gates.log","line":59,"message":"trailing whitespace."},{"path":"docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C5-scope-gates.log","line":61,"message":"trailing whitespace."},{"path":"docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C5-scope-gates.log","line":63,"message":"trailing whitespace."},{"path":"docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C5-scope-gates.log","line":65,"message":"trailing whitespace."},{"path":"docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C5-scope-gates.log","line":67,"message":"trailing whitespace."},{"path":"docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C5-scope-gates.log","line":69,"message":"trailing whitespace."},{"path":"docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C5-scope-gates.log","line":71,"message":"trailing whitespace."},{"path":"docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C5-scope-gates.log","line":73,"message":"trailing whitespace."},{"path":"docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C5-scope-gates.log","line":75,"message":"trailing whitespace."},{"path":"docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C5-scope-gates.log","line":77,"message":"trailing whitespace."},{"path":"docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C5-scope-gates.log","line":79,"message":"trailing whitespace."},{"path":"docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C5-scope-gates.log","line":81,"message":"trailing whitespace."},{"path":"docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C5-scope-gates.log","line":83,"message":"trailing whitespace."},{"path":"docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C5-scope-gates.log","line":85,"message":"trailing whitespace."},{"path":"docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C5-scope-gates.log","line":87,"message":"trailing whitespace."},{"path":"docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C5-scope-gates.log","line":89,"message":"trailing whitespace."},{"path":"docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C5-scope-gates.log","line":91,"message":"trailing whitespace."},{"path":"docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C5-scope-gates.log","line":93,"message":"trailing whitespace."},{"path":"docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C5-scope-gates.log","line":95,"message":"trailing whitespace."},{"path":"docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C5-scope-gates.log","line":97,"message":"trailing whitespace."},{"path":"docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C5-scope-gates.log","line":99,"message":"trailing whitespace."},{"path":"docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C5-scope-gates.log","line":101,"message":"trailing whitespace."},{"path":"docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C5-scope-gates.log","line":103,"message":"trailing whitespace."},{"path":"docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C5-scope-gates.log","line":105,"message":"trailing whitespace."},{"path":"docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C5-scope-gates.log","line":107,"message":"trailing whitespace."},{"path":"docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C5-scope-gates.log","line":109,"message":"trailing whitespace."},{"path":"docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C5-scope-gates.log","line":111,"message":"trailing whitespace."},{"path":"docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C5-scope-gates.log","line":113,"message":"trailing whitespace."},{"path":"docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C5-scope-gates.log","line":115,"message":"trailing whitespace."},{"path":"docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C5-scope-gates.log","line":117,"message":"trailing whitespace."},{"path":"docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C5-scope-gates.log","line":119,"message":"trailing whitespace."},{"path":"docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C5-scope-gates.log","line":121,"message":"trailing whitespace."},{"path":"docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C5-scope-gates.log","line":123,"message":"trailing whitespace."},{"path":"docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C5-scope-gates.log","line":125,"message":"trailing whitespace."},{"path":"docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C5-scope-gates.log","line":127,"message":"trailing whitespace."},{"path":"docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C5-scope-gates.log","line":129,"message":"trailing whitespace."},{"path":"docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C5-scope-gates.log","line":131,"message":"trailing whitespace."},{"path":"docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C5-scope-gates.log","line":133,"message":"trailing whitespace."},{"path":"docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C5-scope-gates.log","line":135,"message":"trailing whitespace."},{"path":"docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C5-scope-gates.log","line":137,"message":"trailing whitespace."},{"path":"docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C5-scope-gates.log","line":139,"message":"trailing whitespace."},{"path":"docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C5-scope-gates.log","line":141,"message":"trailing whitespace."},{"path":"docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C5-scope-gates.log","line":143,"message":"trailing whitespace."},{"path":"docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C5-scope-gates.log","line":145,"message":"trailing whitespace."},{"path":"docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C5-scope-gates.log","line":147,"message":"trailing whitespace."},{"path":"docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C5-scope-gates.log","line":149,"message":"trailing whitespace."},{"path":"docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C5-scope-gates.log","line":151,"message":"trailing whitespace."},{"path":"docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C5-scope-gates.log","line":153,"message":"trailing whitespace."},{"path":"docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C5-scope-gates.log","line":155,"message":"trailing whitespace."},{"path":"docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C5-scope-gates.log","line":157,"message":"trailing whitespace."},{"path":"docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C5-scope-gates.log","line":159,"message":"trailing whitespace."},{"path":"docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C5-scope-gates.log","line":161,"message":"trailing whitespace."},{"path":"docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C5-scope-gates.log","line":163,"message":"trailing whitespace."},{"path":"docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C5-scope-gates.log","line":165,"message":"trailing whitespace."},{"path":"docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C5-scope-gates.log","line":167,"message":"trailing whitespace."},{"path":"docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C5-scope-gates.log","line":169,"message":"trailing whitespace."},{"path":"docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C5-scope-gates.log","line":171,"message":"trailing whitespace."},{"path":"docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C5-scope-gates.log","line":173,"message":"trailing whitespace."},{"path":"docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C5-scope-gates.log","line":175,"message":"trailing whitespace."},{"path":"docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C5-scope-gates.log","line":177,"message":"trailing whitespace."},{"path":"docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C5-scope-gates.log","line":179,"message":"trailing whitespace."},{"path":"docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C5-scope-gates.log","line":181,"message":"trailing whitespace."},{"path":"docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C5-scope-gates.log","line":183,"message":"trailing whitespace."},{"path":"docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C5-scope-gates.log","line":185,"message":"trailing whitespace."}],"scopeNote":"Scope: only tracked changes relative to the resolved base are checked; untracked files are not scanned for whitespace."}}}
+EXIT:1
+$ node src/cli.ts task validate --task=docs/engineering/tasks/PF-CLI-AUTO-WIRING-01.task.json --dir=. --role=builder --json
+{"schemaVersion":1,"ok":true,"taskPath":"docs/engineering/tasks/PF-CLI-AUTO-WIRING-01.task.json","id":"PF-CLI-AUTO-WIRING-01","role":"builder","head":"0f67955c48917bf89e4b323fcb3cb0d5cb1a165a","base":"376e85834cf0da4eb1a829e046251ff7a00a5b35","errors":[],"warnings":[]}
+EXIT:0
+$ node src/cli.ts task preflight --task=docs/engineering/tasks/PF-CLI-AUTO-WIRING-01.task.json --dir=. --json
+{"schemaVersion":1,"ok":true,"command":"task-preflight","boundary":"author-preflight-only","taskPath":"/Applications/My_everything/dsh/project-flow/.worktrees/pf-cli-auto-wiring-01/docs/engineering/tasks/PF-CLI-AUTO-WIRING-01.task.json","bookPath":"/Applications/My_everything/dsh/project-flow/.worktrees/pf-cli-auto-wiring-01/docs/engineering/tasks/任务书-PF-CLI-AUTO-WIRING-01.md","taskId":"PF-CLI-AUTO-WIRING-01","role":"builder","planVersion":1,"authoring":{"status":"passed","seat":"agy neon xhigh","outputRef":"agy-neon-xhigh/PF-CLI-AUTO-WIRING-01/v1","waiver":true,"declaredContentSha256":"2607e0b87e89220515ef069b64ea3ade124e937828941250ea415bf1f3e584a2","bookContentSha256":"2607e0b87e89220515ef069b64ea3ade124e937828941250ea415bf1f3e584a2","recomputedContentSha256":"2607e0b87e89220515ef069b64ea3ade124e937828941250ea415bf1f3e584a2"},"frozenInputs":{"status":"skipped","reason":"not_declared","checked":0,"items":[]},"findings":[],"warnings":[]}
+EXIT:0
+$ node src/cli.ts receipt check --task=docs/engineering/tasks/PF-CLI-AUTO-WIRING-01.task.json --receipt=docs/engineering/tasks/交付-PF-CLI-AUTO-WIRING-01.md --json
+{"schemaVersion":1,"ok":true,"command":"receipt","subcommand":"check","kind":"preflight","taskId":"PF-CLI-AUTO-WIRING-01","stdoutCompared":false,"findings":[],"scopeNote":"Mechanical preflight only: checks receipt structure and field format, does not verify evidence truth or semantic sufficiency, cannot detect semantic substitution that the receipt alone cannot prove (for example a long script summary presented as full text), and does not replace check-return or acceptance."}
+EXIT:0
+$ node src/tools/receipt-helper.ts check --task=docs/engineering/tasks/PF-CLI-AUTO-WIRING-01.task.json --receipt=docs/engineering/tasks/交付-PF-CLI-AUTO-WIRING-01.md --json
+{
+  "schemaVersion": 1,
+  "tool": "receipt-helper",
+  "command": "check",
+  "kind": "preflight",
+  "ok": true,
+  "findings": [],
+  "stdoutCompared": false,
+  "scopeNote": "Mechanical preflight only: checks receipt structure and field format, does not verify evidence truth or semantic sufficiency, cannot detect semantic substitution that the receipt alone cannot prove (for example a long script summary presented as full text), and does not replace check-return or acceptance.",
+  "taskId": "PF-CLI-AUTO-WIRING-01"
+}
+EXIT:0
+$ node src/cli.ts check-return --task=docs/engineering/tasks/PF-CLI-AUTO-WIRING-01.task.json --receipt=docs/engineering/tasks/交付-PF-CLI-AUTO-WIRING-01.md --base=376e85834cf0da4eb1a829e046251ff7a00a5b35 --repo=. --json
+{"schemaVersion":1,"ok":true,"summary":{"errors":0,"warnings":1},"findings":[{"rule":"CR-12","severity":"warning","message":"declared in ## 变更文件 but not actually changed: `docs/engineering/tasks/交付-PF-CLI-AUTO-WIRING-01.md`","hint":"Remove that path from ## 变更文件, or confirm whether --base points at the intended starting point","path":"docs/engineering/tasks/交付-PF-CLI-AUTO-WIRING-01.md","line":37}]}
+EXIT:0
+$ git diff --cached --check 376e85834cf0da4eb1a829e046251ff7a00a5b35
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-red-before-wiring.log:62: trailing whitespace.
++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-red-before-wiring.log:149: trailing whitespace.
++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-red-before-wiring.log:168: trailing whitespace.
++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-red-before-wiring.log:255: trailing whitespace.
++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-red-before-wiring.log:274: trailing whitespace.
++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-red-before-wiring.log:361: trailing whitespace.
++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-red-before-wiring.log:380: trailing whitespace.
++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-red-before-wiring.log:386: trailing whitespace.
++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-red-before-wiring.log:387: trailing whitespace.
++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-red-before-wiring.log:389: trailing whitespace.
++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-red-before-wiring.log:408: trailing whitespace.
++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-red-before-wiring.log:413: trailing whitespace.
++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-red-before-wiring.log:414: trailing whitespace.
++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-red-before-wiring.log:416: trailing whitespace.
++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-red-before-wiring.log:435: trailing whitespace.
++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-red-before-wiring.log:436: trailing whitespace.
++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-red-before-wiring.log:438: trailing whitespace.
++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-red-before-wiring.log:458: trailing whitespace.
++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-red-before-wiring.log:459: trailing whitespace.
++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-red-before-wiring.log:461: trailing whitespace.
++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-red-before-wiring.log:481: trailing whitespace.
++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-red-before-wiring.log:482: trailing whitespace.
++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-red-before-wiring.log:484: trailing whitespace.
++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-red-before-wiring.log:504: trailing whitespace.
++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-red-before-wiring.log:505: trailing whitespace.
++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-red-before-wiring.log:507: trailing whitespace.
++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-red-before-wiring.log:526: trailing whitespace.
++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-red-before-wiring.log:527: trailing whitespace.
++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-red-before-wiring.log:529: trailing whitespace.
++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-red-before-wiring.log:548: trailing whitespace.
++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-red-before-wiring.log:550: trailing whitespace.
++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-red-before-wiring.log:570: trailing whitespace.
++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-red-before-wiring.log:572: trailing whitespace.
++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-red-before-wiring.log:592: trailing whitespace.
++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-red-before-wiring.log:593: trailing whitespace.
++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-red-before-wiring.log:595: trailing whitespace.
++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-red-before-wiring.log:614: trailing whitespace.
++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-red-before-wiring.log:616: trailing whitespace.
++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-red-before-wiring.log:635: trailing whitespace.
++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-red-before-wiring.log:637: trailing whitespace.
++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-red-before-wiring.log:656: trailing whitespace.
++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-red-before-wiring.log:658: trailing whitespace.
++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-red-before-wiring.log:678: trailing whitespace.
++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-red-before-wiring.log:681: trailing whitespace.
++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-red-before-wiring.log:702: trailing whitespace.
++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-red-before-wiring.log:705: trailing whitespace.
++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-red-before-wiring.log:726: trailing whitespace.
++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-red-before-wiring.log:729: trailing whitespace.
++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-red-before-wiring.log:750: trailing whitespace.
++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-red-before-wiring.log:753: trailing whitespace.
++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-red-before-wiring.log:774: trailing whitespace.
++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-red-before-wiring.log:777: trailing whitespace.
++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-red-before-wiring.log:797: trailing whitespace.
++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-red-before-wiring.log:799: trailing whitespace.
++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-red-before-wiring.log:819: trailing whitespace.
++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-red-before-wiring.log:820: trailing whitespace.
++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-red-before-wiring.log:822: trailing whitespace.
++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-red-before-wiring.log:841: trailing whitespace.
++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-red-before-wiring.log:842: trailing whitespace.
++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-red-before-wiring.log:844: trailing whitespace.
++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-red-before-wiring.log:863: trailing whitespace.
++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-red-before-wiring.log:865: trailing whitespace.
++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-wiring-attempt1-failed.log:47: trailing whitespace.
++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-wiring-attempt1-failed.log:50: trailing whitespace.
++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-wiring-attempt1-failed.log:69: trailing whitespace.
++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-wiring-attempt1-failed.log:70: trailing whitespace.
++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-wiring-attempt1-failed.log:72: trailing whitespace.
++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-wiring-attempt1-failed.log:91: trailing whitespace.
++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-wiring-attempt1-failed.log:92: trailing whitespace.
++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-wiring-attempt1-failed.log:94: trailing whitespace.
++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-wiring-attempt1-failed.log:126: trailing whitespace.
++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-wiring-attempt1-failed.log:127: trailing whitespace.
++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-wiring-attempt1-failed.log:129: trailing whitespace.
++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-wiring-attempt1-failed.log:149: trailing whitespace.
++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-wiring-attempt1-failed.log:150: trailing whitespace.
++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-wiring-attempt1-failed.log:152: trailing whitespace.
++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-wiring-attempt2-failed.log:54: trailing whitespace.
++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-wiring-attempt2-failed.log:56: trailing whitespace.
++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-wiring-attempt2-failed.log:89: trailing whitespace.
++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-wiring-attempt2-failed.log:90: trailing whitespace.
++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-wiring-attempt2-failed.log:92: trailing whitespace.
++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C5-scope-gates.log:25: trailing whitespace.
+++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C5-scope-gates.log:27: trailing whitespace.
+++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C5-scope-gates.log:29: trailing whitespace.
+++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C5-scope-gates.log:31: trailing whitespace.
+++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C5-scope-gates.log:33: trailing whitespace.
+++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C5-scope-gates.log:35: trailing whitespace.
+++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C5-scope-gates.log:37: trailing whitespace.
+++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C5-scope-gates.log:39: trailing whitespace.
+++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C5-scope-gates.log:41: trailing whitespace.
+++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C5-scope-gates.log:43: trailing whitespace.
+++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C5-scope-gates.log:45: trailing whitespace.
+++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C5-scope-gates.log:47: trailing whitespace.
+++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C5-scope-gates.log:49: trailing whitespace.
+++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C5-scope-gates.log:51: trailing whitespace.
+++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C5-scope-gates.log:53: trailing whitespace.
+++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C5-scope-gates.log:55: trailing whitespace.
+++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C5-scope-gates.log:57: trailing whitespace.
+++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C5-scope-gates.log:59: trailing whitespace.
+++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C5-scope-gates.log:61: trailing whitespace.
+++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C5-scope-gates.log:63: trailing whitespace.
+++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C5-scope-gates.log:65: trailing whitespace.
+++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C5-scope-gates.log:67: trailing whitespace.
+++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C5-scope-gates.log:69: trailing whitespace.
+++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C5-scope-gates.log:71: trailing whitespace.
+++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C5-scope-gates.log:73: trailing whitespace.
+++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C5-scope-gates.log:75: trailing whitespace.
+++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C5-scope-gates.log:77: trailing whitespace.
+++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C5-scope-gates.log:79: trailing whitespace.
+++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C5-scope-gates.log:81: trailing whitespace.
+++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C5-scope-gates.log:83: trailing whitespace.
+++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C5-scope-gates.log:85: trailing whitespace.
+++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C5-scope-gates.log:87: trailing whitespace.
+++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C5-scope-gates.log:89: trailing whitespace.
+++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C5-scope-gates.log:91: trailing whitespace.
+++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C5-scope-gates.log:93: trailing whitespace.
+++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C5-scope-gates.log:95: trailing whitespace.
+++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C5-scope-gates.log:97: trailing whitespace.
+++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C5-scope-gates.log:99: trailing whitespace.
+++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C5-scope-gates.log:101: trailing whitespace.
+++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C5-scope-gates.log:103: trailing whitespace.
+++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C5-scope-gates.log:105: trailing whitespace.
+++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C5-scope-gates.log:107: trailing whitespace.
+++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C5-scope-gates.log:109: trailing whitespace.
+++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C5-scope-gates.log:111: trailing whitespace.
+++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C5-scope-gates.log:113: trailing whitespace.
+++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C5-scope-gates.log:115: trailing whitespace.
+++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C5-scope-gates.log:117: trailing whitespace.
+++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C5-scope-gates.log:119: trailing whitespace.
+++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C5-scope-gates.log:121: trailing whitespace.
+++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C5-scope-gates.log:123: trailing whitespace.
+++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C5-scope-gates.log:125: trailing whitespace.
+++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C5-scope-gates.log:127: trailing whitespace.
+++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C5-scope-gates.log:129: trailing whitespace.
+++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C5-scope-gates.log:131: trailing whitespace.
+++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C5-scope-gates.log:133: trailing whitespace.
+++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C5-scope-gates.log:135: trailing whitespace.
+++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C5-scope-gates.log:137: trailing whitespace.
+++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C5-scope-gates.log:139: trailing whitespace.
+++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C5-scope-gates.log:141: trailing whitespace.
+++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C5-scope-gates.log:143: trailing whitespace.
+++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C5-scope-gates.log:145: trailing whitespace.
+++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C5-scope-gates.log:147: trailing whitespace.
+++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C5-scope-gates.log:149: trailing whitespace.
+++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C5-scope-gates.log:151: trailing whitespace.
+++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C5-scope-gates.log:153: trailing whitespace.
+++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C5-scope-gates.log:155: trailing whitespace.
+++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C5-scope-gates.log:157: trailing whitespace.
+++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C5-scope-gates.log:159: trailing whitespace.
+++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C5-scope-gates.log:161: trailing whitespace.
+++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C5-scope-gates.log:163: trailing whitespace.
+++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C5-scope-gates.log:165: trailing whitespace.
+++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C5-scope-gates.log:167: trailing whitespace.
+++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C5-scope-gates.log:169: trailing whitespace.
+++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C5-scope-gates.log:171: trailing whitespace.
+++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C5-scope-gates.log:173: trailing whitespace.
+++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C5-scope-gates.log:175: trailing whitespace.
+++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C5-scope-gates.log:177: trailing whitespace.
+++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C5-scope-gates.log:179: trailing whitespace.
+++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C5-scope-gates.log:181: trailing whitespace.
+++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C5-scope-gates.log:183: trailing whitespace.
+++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C5-scope-gates.log:185: trailing whitespace.
+++
+EXIT:2

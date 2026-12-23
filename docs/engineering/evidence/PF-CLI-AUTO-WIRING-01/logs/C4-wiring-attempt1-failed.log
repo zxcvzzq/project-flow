@@ -1,0 +1,170 @@
+✔ C2 help: flow help lists all five automation entry points and keeps legacy usage lines (255.542917ms)
+✔ C2 help: flow help delivery prints the delivery usage (206.2035ms)
+✔ C2 help: flow help contract prints the contract usage (207.268041ms)
+✔ C2 help: flow help receipt prints the receipt usage (210.651958ms)
+✔ C2 help: flow task preflight --help and its aliases exit 0 without writing (623.212417ms)
+✔ C2 help: flow evidence manifest --help and its aliases exit 0 without writing (1054.859333ms)
+✔ C2 chain A: flow contract compile then check both exit 0 (699.788042ms)
+✔ C2 chain A: flow role-view compile accepts the flow contract compiled output (609.992709ms)
+✖ C2 chain A: flow dispatch --prompt-format=role-view prompt bytes equal the role view file (821.1195ms)
+✔ C2 chain B: flow task preflight passes a frozen read-only script check without executing it (332.32675ms)
+✔ C2 chain B: flow receipt skeleton writes the deterministic 待填 skeleton (321.162583ms)
+✔ C2 chain B: filled and committed receipt passes flow receipt check (565.926ms)
+✖ C2 chain B: flow delivery check --base=<S> exits 0 on the committed receipt and reports all four steps (695.367333ms)
+✔ C2 manifest: create is byte-identical across two runs and verify exits 0 (625.249333ms)
+✔ C2 manifest: a tampered file makes verify exit 1 with SHA256_MISMATCH (413.666208ms)
+✔ C2 manifest: a deleted file makes verify exit 1 with MISSING_FILE (424.638833ms)
+✔ C2 manifest: an extra file makes verify exit 1 with EXTRA_FILE (420.173459ms)
+✔ C2 negative: flow delivery check exits 2 on usage input and exit 1 on a mechanical failure (1120.126791ms)
+✔ C2 negative: flow task preflight exits 2 on input error and exit 1 on a frozen sha mismatch (762.177417ms)
+✔ C2 negative: flow evidence manifest exits 2 on a missing subcommand (416.036125ms)
+✔ C2 negative: flow contract exits 2 on usage input and exit 1 on a tampered contract (1102.330958ms)
+✔ C2 negative: flow receipt exits 2 on overwrite refusal and exit 1 on placeholders (1060.299ms)
+✖ C2/L-001: flow delivery check equals standalone task validate, receipt helper, check-return and git (698.993084ms)
+✔ C2/L-001: flow contract compile bytes and check findings equal node src/tools/exec-contract.ts (981.808667ms)
+✖ C2/L-001: flow receipt skeleton bytes and check findings equal node src/tools/receipt-helper.ts (697.492375ms)
+✔ C3/OP-002: flow version --json keeps the existing schemaVersion 1 object (206.202792ms)
+✔ C3/OP-002: flow brief output and warnings on the existing fixture match the pre-wiring baseline (203.941958ms)
+✔ C3/OP-002: flow dispatch default full prompt and warnings match the pre-wiring baseline (423.256917ms)
+✔ C3/OP-002: flow task new then task validate keep their JSON contract (554.142041ms)
+✔ C3/OP-002: flow evidence add/list/verify keep the existing JSON envelopes (629.42375ms)
+✖ C3/OP-002: flow check-return keeps its exit 0 JSON report for the committed receipt (664.666834ms)
+ℹ tests 31
+ℹ suites 0
+ℹ pass 26
+ℹ fail 5
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 18220.795375
+
+✖ failing tests:
+
+test at tests/cli-automation-wiring.test.ts:545:1
+✖ C2 chain A: flow dispatch --prompt-format=role-view prompt bytes equal the role view file (821.1195ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + 'Warning: no role card (/Applications/My_everything/dsh/多Agent动态并行工程启动包/08-角色卡/builder.md not found); the task book was generated without one.\n'
+  - ''
+
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-cli-auto-wiring-01/tests/cli-automation-wiring.test.ts:558:10)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'Warning: no role card (/Applications/My_everything/dsh/多Agent动态并行工程启动包/08-角色卡/builder.md not found); the task book was generated without one.\n',
+    expected: '',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/cli-automation-wiring.test.ts:615:1
+✖ C2 chain B: flow delivery check --base=<S> exits 0 on the committed receipt and reports all four steps (695.367333ms)
+  AssertionError [ERR_ASSERTION]: {"schemaVersion":1,"ok":false,"command":"delivery-check","boundary":"mechanical-preflight-only","dir":"/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/pf-cli-wiring-delivery-SKFnaV","taskPath":"/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/pf-cli-wiring-delivery-SKFnaV/docs/engineering/tasks/T-WIRING-DELIVERY.task.json","receiptPath":"/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/pf-cli-wiring-delivery-SKFnaV/docs/engineering/tasks/交付-T-WIRING-DELIVERY.md","base":"23d4845efb2a6e705f1c0e604190f4f9930278c3","resolvedBase":"23d4845efb2a6e705f1c0e604190f4f9930278c3","head":"f3fe37bc0edb2e8fb833a1f83a2bd0de9d6831ab","worktreeDirty":false,"skippedSteps":[],"warnings":["CR-12: declared in ## 变更文件 but not actually changed: `docs/engineering/tasks/交付-T-WIRING-DELIVERY.md`"],"steps":{"taskValidate":{"ok":true,"taskPath":"/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/pf-cli-wiring-delivery-SKFnaV/docs/engineering/tasks/T-WIRING-DELIVERY.task.json","errors":[],"warnings":[],"id":"T-WIRING-DELIVERY","role":"builder","head":"426d22719f71bd869465965cc4bd094a80ce4b9a","status":"passed"},"receiptPreflight":{"schemaVersion":1,"tool":"receipt-helper","command":"check","kind":"preflight","ok":true,"findings":[],"stdoutCompared":false,"scopeNote":"Mechanical preflight only: checks receipt structure and field format, does not verify evidence truth or semantic sufficiency, cannot detect semantic substitution that the receipt alone cannot prove (for example a long script summary presented as full text), and does not replace check-return or acceptance.","taskId":"T-WIRING-DELIVERY","status":"passed"},"checkReturn":{"ok":false,"summary":{"errors":1,"warnings":1},"findings":[{"rule":"CR-06","severity":"error","message":"No red-before-green record: need \"先红\" before \"后绿\", or exit 1 before exit 0","hint":"In ## 验证证据 write the failing output before the fix (exit 1), then the passing output after it (exit 0)","path":"/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/pf-cli-wiring-delivery-SKFnaV/docs/engineering/tasks/交付-T-WIRING-DELIVERY.md"},{"rule":"CR-12","severity":"warning","message":"declared in ## 变更文件 but not actually changed: `docs/engineering/tasks/交付-T-WIRING-DELIVERY.md`","hint":"Remove that path from ## 变更文件, or confirm whether --base points at the intended starting point","path":"/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/pf-cli-wiring-delivery-SKFnaV/docs/engineering/tasks/交付-T-WIRING-DELIVERY.md","line":17}],"warnings":[],"status":"failed"},"gitDiffCheck":{"status":"passed","exitCode":0,"hits":[],"scopeNote":"Scope: only tracked changes relative to the resolved base are checked; untracked files are not scanned for whitespace."}}}
+
+
+  1 !== 0
+
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-cli-auto-wiring-01/tests/cli-automation-wiring.test.ts:619:10)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/cli-automation-wiring.test.ts:805:1
+✖ C2/L-001: flow delivery check equals standalone task validate, receipt helper, check-return and git (698.993084ms)
+  AssertionError [ERR_ASSERTION]: {"schemaVersion":1,"ok":false,"command":"delivery-check","boundary":"mechanical-preflight-only","dir":"/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/pf-cli-wiring-delivery-kiHIei","taskPath":"/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/pf-cli-wiring-delivery-kiHIei/docs/engineering/tasks/T-WIRING-DELIVERY.task.json","receiptPath":"/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/pf-cli-wiring-delivery-kiHIei/docs/engineering/tasks/交付-T-WIRING-DELIVERY.md","base":"597395ea273c275e8fdd6a33208e735e7c8bf7ad","resolvedBase":"597395ea273c275e8fdd6a33208e735e7c8bf7ad","head":"53143af71abfadbca44972a79edbec085c1eea0d","worktreeDirty":false,"skippedSteps":[],"warnings":["CR-12: declared in ## 变更文件 but not actually changed: `docs/engineering/tasks/交付-T-WIRING-DELIVERY.md`"],"steps":{"taskValidate":{"ok":true,"taskPath":"/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/pf-cli-wiring-delivery-kiHIei/docs/engineering/tasks/T-WIRING-DELIVERY.task.json","errors":[],"warnings":[],"id":"T-WIRING-DELIVERY","role":"builder","head":"5c1dd0bc36ec59347070becae1df9d4a78a2c989","status":"passed"},"receiptPreflight":{"schemaVersion":1,"tool":"receipt-helper","command":"check","kind":"preflight","ok":true,"findings":[],"stdoutCompared":false,"scopeNote":"Mechanical preflight only: checks receipt structure and field format, does not verify evidence truth or semantic sufficiency, cannot detect semantic substitution that the receipt alone cannot prove (for example a long script summary presented as full text), and does not replace check-return or acceptance.","taskId":"T-WIRING-DELIVERY","status":"passed"},"checkReturn":{"ok":false,"summary":{"errors":1,"warnings":1},"findings":[{"rule":"CR-06","severity":"error","message":"No red-before-green record: need \"先红\" before \"后绿\", or exit 1 before exit 0","hint":"In ## 验证证据 write the failing output before the fix (exit 1), then the passing output after it (exit 0)","path":"/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/pf-cli-wiring-delivery-kiHIei/docs/engineering/tasks/交付-T-WIRING-DELIVERY.md"},{"rule":"CR-12","severity":"warning","message":"declared in ## 变更文件 but not actually changed: `docs/engineering/tasks/交付-T-WIRING-DELIVERY.md`","hint":"Remove that path from ## 变更文件, or confirm whether --base points at the intended starting point","path":"/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/pf-cli-wiring-delivery-kiHIei/docs/engineering/tasks/交付-T-WIRING-DELIVERY.md","line":17}],"warnings":[],"status":"failed"},"gitDiffCheck":{"status":"passed","exitCode":0,"hits":[],"scopeNote":"Scope: only tracked changes relative to the resolved base are checked; untracked files are not scanned for whitespace."}}}
+
+
+  1 !== 0
+
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-cli-auto-wiring-01/tests/cli-automation-wiring.test.ts:809:10)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/cli-automation-wiring.test.ts:862:1
+✖ C2/L-001: flow receipt skeleton bytes and check findings equal node src/tools/receipt-helper.ts (697.492375ms)
+  AssertionError [ERR_ASSERTION]: stdout must be exactly one JSON line: {
+    "schemaVersion": 1,
+    "tool": "receipt-helper",
+    "command": "check",
+    "kind": "preflight",
+    "ok": false,
+    "findings": [
+      {
+        "code": "PLACEHOLDER_REMAINS",
+        "line": 2,
+        "message": "unfilled placeholder 待填 remains on line 2"
+      },
+      {
+        "code": "PLACEHOLDER_REMAINS",
+
+
+  177 !== 2
+
+      at parseSingleLine (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-cli-auto-wiring-01/tests/cli-automation-wiring.test.ts:80:10)
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-cli-auto-wiring-01/tests/cli-automation-wiring.test.ts:877:14)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 177,
+    expected: 2,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/cli-automation-wiring.test.ts:969:1
+✖ C3/OP-002: flow check-return keeps its exit 0 JSON report for the committed receipt (664.666834ms)
+  AssertionError [ERR_ASSERTION]: {"schemaVersion":1,"ok":false,"summary":{"errors":1,"warnings":1},"findings":[{"rule":"CR-06","severity":"error","message":"No red-before-green record: need \"先红\" before \"后绿\", or exit 1 before exit 0","hint":"In ## 验证证据 write the failing output before the fix (exit 1), then the passing output after it (exit 0)","path":"/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/pf-cli-wiring-delivery-N1kcLl/docs/engineering/tasks/交付-T-WIRING-DELIVERY.md"},{"rule":"CR-12","severity":"warning","message":"declared in ## 变更文件 but not actually changed: `docs/engineering/tasks/交付-T-WIRING-DELIVERY.md`","hint":"Remove that path from ## 变更文件, or confirm whether --base points at the intended starting point","path":"/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/pf-cli-wiring-delivery-N1kcLl/docs/engineering/tasks/交付-T-WIRING-DELIVERY.md","line":17}]}
+
+
+  1 !== 0
+
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-cli-auto-wiring-01/tests/cli-automation-wiring.test.ts:973:10)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+real 18.26
+user 25.75
+sys 3.58
+EXIT:1

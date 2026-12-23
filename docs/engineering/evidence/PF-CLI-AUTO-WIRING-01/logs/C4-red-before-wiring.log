@@ -1,0 +1,884 @@
+✖ C2 help: flow help lists all five automation entry points and keeps legacy usage lines (227.582916ms)
+✖ C2 help: flow help delivery prints the delivery usage (197.340667ms)
+✖ C2 help: flow help contract prints the contract usage (202.752625ms)
+✖ C2 help: flow help receipt prints the receipt usage (196.219584ms)
+✖ C2 help: flow task preflight --help and its aliases exit 0 without writing (192.920709ms)
+✖ C2 help: flow evidence manifest --help and its aliases exit 0 without writing (195.404167ms)
+✖ C2 chain A: flow contract compile then check both exit 0 (341.777458ms)
+✖ C2 chain A: flow role-view compile accepts the flow contract compiled output (313.930208ms)
+✖ C2 chain A: flow dispatch --prompt-format=role-view prompt bytes equal the role view file (315.495541ms)
+✖ C2 chain B: flow task preflight passes a frozen read-only script check without executing it (311.653708ms)
+✖ C2 chain B: flow receipt skeleton writes the deterministic 待填 skeleton (309.815042ms)
+✖ C2 chain B: filled and committed receipt passes flow receipt check (306.127209ms)
+✖ C2 chain B: flow delivery check --base=<S> exits 0 on the committed receipt and reports all four steps (299.921042ms)
+✖ C2 manifest: create is byte-identical across two runs and verify exits 0 (194.977833ms)
+✖ C2 manifest: a tampered file makes verify exit 1 with SHA256_MISMATCH (207.067625ms)
+✖ C2 manifest: a deleted file makes verify exit 1 with MISSING_FILE (197.518958ms)
+✖ C2 manifest: an extra file makes verify exit 1 with EXTRA_FILE (196.860292ms)
+✖ C2 negative: flow delivery check exits 2 on usage input and exit 1 on a mechanical failure (196.105666ms)
+✖ C2 negative: flow task preflight exits 2 on input error and exit 1 on a frozen sha mismatch (193.704542ms)
+✖ C2 negative: flow evidence manifest exits 2 on a missing subcommand (192.359834ms)
+✖ C2 negative: flow contract exits 2 on usage input and exit 1 on a tampered contract (189.916333ms)
+✖ C2 negative: flow receipt exits 2 on overwrite refusal and exit 1 on placeholders (310.678667ms)
+✖ C2/L-001: flow delivery check equals standalone task validate, receipt helper, check-return and git (301.827333ms)
+✖ C2/L-001: flow contract compile bytes and check findings equal node src/tools/exec-contract.ts (318.165666ms)
+✖ C2/L-001: flow receipt skeleton bytes and check findings equal node src/tools/receipt-helper.ts (304.007541ms)
+✔ C3/OP-002: flow version --json keeps the existing schemaVersion 1 object (198.370833ms)
+✔ C3/OP-002: flow brief output and warnings on the existing fixture match the pre-wiring baseline (198.827ms)
+✔ C3/OP-002: flow dispatch default full prompt and warnings match the pre-wiring baseline (393.39725ms)
+✔ C3/OP-002: flow task new then task validate keep their JSON contract (533.816125ms)
+✔ C3/OP-002: flow evidence add/list/verify keep the existing JSON envelopes (586.072583ms)
+✖ C3/OP-002: flow check-return keeps its exit 0 JSON report for the committed receipt (300.097417ms)
+ℹ tests 31
+ℹ suites 0
+ℹ pass 5
+ℹ fail 26
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 8606.461125
+
+✖ failing tests:
+
+test at tests/cli-automation-wiring.test.ts:442:1
+✖ C2 help: flow help lists all five automation entry points and keeps legacy usage lines (227.582916ms)
+  AssertionError [ERR_ASSERTION]: flow help is missing: flow delivery check --task=<task.json>
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-cli-auto-wiring-01/tests/cli-automation-wiring.test.ts:461:12)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.start (node:internal/test_runner/test:1015:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests/cli-automation-wiring.test.ts:465:1
+✖ C2 help: flow help delivery prints the delivery usage (197.340667ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /Usage: flow delivery check/. Input:
+
+  'project-flow 0.1.0 — command line for applying starter-kit rules to a project\n' +
+    '\n' +
+    'Usage:\n' +
+    '  flow scaffold <target-dir> [--name=<project-name>] [--kit=<kit-path>] [--force]\n' +
+    '  flow index <dir> [--out=<output-file>] [--write] [--check] [--exclude=<name-or-comma-list>]\n' +
+    '  flow check-return --task=<task.json> --receipt=<delivery-record.md> [--repo=<dir>] [--base=<ref>] [--json]\n' +
+    '  flow brief --task=<task.json> [--role-card=<role-card.md>] [--out=<file>] [--force]\n' +
+    '  flow role-view compile --contract=<file> --role=<builder|auditor|reviewer|ops> --out=<file> [--force] [--json]\n' +
+    '  flow role-view check --contract=<file> --role=<builder|auditor|reviewer|ops> --view=<file> [--json]\n' +
+    '  flow role-view: offline product entry over the accepted role-view core; it does not run models, access the network or call host services.\n' +
+    '  flow dual-seat run --plan=<file> --state-dir=<dir> [--models=<file>] [--dry-run] [--json]\n' +
+    '  flow dual-seat status --state-dir=<dir> [--json]\n' +
+    '  flow dual-seat: offline builder-to-read-only-reviewer workflow over the existing runTask path; isolation is a path/process/role capability layer, not an OS sandbox (it cannot prevent chmod or host-level access); no real model, network, signature identity, concurrency or automatic retry.\n' +
+    '  flow dispatch --task=<task.json> [--role-card=<role-card.md>] [--executor=<name>] [--prompt-format=full|role-view] [--exec-contract=<file>] [--out=<file>] [--force]\n' +
+    '  flow dispatch/run --prompt-format defaults to full (unchanged bytes); role-view requires --exec-contract=<file> bound to the current task/book/role and uses the exact compileRoleView view bytes as the complete prompt; --exec-contract in full mode is an input error (exit 2).\n' +
+    '  flow run --task=<task.json> [--profile=<model-group>] [--models=<file>] [--dir=<dir>] [--prompt-format=full|role-view] [--exec-contract=<file>] [--dry-run] [--policy=off|shadow|v1] [--budget-ledger=<file> --budget-approval-ref=<ref>] [--run-evidence-root=<dir> --run-evidence-label=<id>] [--run-continue-state=<file> --run-continue-observation=<file>] [--json]\n' +
+    '  flow run evidence flags: --run-evidence-root=<dir> and --run-evidence-label=<id> must be paired and non-empty; mutually exclusive with --dry-run and --managed; allowed together with the explicit budget pair on foreground runs (attempt 1 only; reserve -> begin -> executor -> settle -> seal; budget and runEvidence summaries are both reported and ok still requires verified evidence).\n' +
+    '  flow run run-continue flags: --run-continue-state=<file> and --run-continue-observation=<file> must be paired and non-empty; the state JSON is read and validated read-only before any attempt, the observation sidecar is read once after the attempt/fallback loop, and an advisory decision summary is reported only (never re-spawns, never writes nextState/state/observation, never changes ok or exit code); mutually exclusive with --dry-run, --budget-ledger/--budget-approval-ref, --run-evidence-root/--run-evidence-label and --managed; missing or malformed observation reports unknown/stop.\n' +
+    '  flow runs [--dir=<project-dir>] [--task=<task-id>] [--role=<role>] [--limit=20] [--json]\n' +
+    '  flow model-feedback --run=<runId> (--outcome=... --reason=... | --file=<attribution.json> [--preview]) [--dir=<project-dir>] [--json]\n' +
+    '  flow model explain --task=<task.json> [--profile=<model-group>] [--models=<file>] [--dir=<project-dir>] [--json]\n' +
+    '  flow doctor [--dir=<project-dir>] [--check-index=<dir>:<file>] [--fix] [--json]\n' +
+    '  flow score --evidence=<evidence.json> [--standard=<standard.md>] [--checklist=<checklist.md>] [--json]\n' +
+    '  flow lesson add --from=<delivery-record.md> [--to=operator|project] [--allow-unsafe] [--ledger=<ledger.md>] [--dir=<project-dir>]\n' +
+    '  flow lesson list [--source=operator|project|all] [--ledger=<ledger.md>] [--dir=<project-dir>] [--json]\n' +
+    '  flow lesson promote --id=<OP-001|L-001> [--ledger=<ledger.md>] [--dir=<project-dir>] [--out=<proposal.md>] [--force]\n' +
+    '  flow lesson suggest [--role=<role>] [--path=<path>] [--tag=<text>] [--limit=3] [--include-kit] [--dir=<project-dir>] [--json]\n' +
+    '  flow handoff [--dir=<project-dir>] [--out=<file>] [--force] [--gate-report=<file>] [--json]\n' +
+    '  flow review --tasks=<ID[,ID]> [--dir=<project-dir>] [--out=<file>] [--force] [--json]\n' +
+    '  flow project-status --root=<dir> [--root=<dir>]... [--limit=20] [--cursor=<opaque>] [--json]\n' +
+    '  flow scorecard [--root=<authorized-id>]... [--role=<role>] [--from=<ISO>] [--to=<ISO>] [--as-of=<ISO>] [--cursor=<opaque>] [--json]\n' +
+    '  flow guard install [--force] [--dir=<project-dir>] [--json]\n' +
+    '  flow guard status [--dir=<project-dir>] [--json]\n' +
+    '  flow push (<--review=<review-pack.md> | --now --reason="reason">) [--dry-run] [--dir=<project-dir>] [--json] [-- <git push args...>]\n' +
+    '  flow gate [--config=<gate.json>] [--dir=<project-dir>] [--report=<file>] [--dry-run] [--json]\n' +
+    '  flow evidence add --from=<file> --topic=<topic> [--date=YYYY-MM-DD] [--command="command"] [--dir=<project-dir>] [--force] [--json]\n' +
+    '  flow evidence list [--dir=<project-dir>] [--json]\n' +
+    '  flow evidence verify [--dir=<project-dir>] [--fix] [--break-lock] [--json]\n' +
+    '  flow log [--dir=<project-dir>] [--limit=20] [--all] [--since=YYYY-MM-DD] [--actor=<person>] [--command=<command>] [--stats] [--json]\n' +
+    '  flow log prune [--keep=500] [--dir=<project-dir>] [--json]\n' +
+    '  flow auto <status|next|run> [--task=<task.json>] [--dir=<project-dir>] [--base=<ref>] [--yes] [--max-steps=10] [--json]\n' +
+    '  flow audit <init|brief|check|score|mark|status> [--dir=<project-dir>] [--dimension=A—P] [--missing] [--out=<file>] [--strict] [--force] [--json]\n' +
+    '  flow doc init [--dir=<project-dir>] [--json]\n' +
+    '  flow doc check [--dir=<project-dir>] [--json]\n' +
+    '  flow task new --id=<task-id> --role=<role> --commit=<ref> [--allowed=<path>]... [--dir=<project-dir>] [--out=<file|->] [--json]\n' +
+    '  flow task validate --task=<task.json> [--dir=<project-dir>] [--role=<role>] [--json]\n' +
+    '  flow planner intake --snapshot=<file> [--json]\n' +
+    '  flow help | version [--json]\n' +
+    '\n' +
+    'Notes:\n' +
+    '  scaffold  Create the directory tree, write .flow.json (kit path and version) and generate README; do not copy rule text.\n' +
+    '            Set the kit with --kit=<path> or the FLOW_KIT env var; without either, exit 2 and create nothing.\n' +
+    '            No personal path is built in; projects that already have .flow.json are unaffected.\n' +
+    '  index     Scan first-level Markdown files and produce a "file + title" index table.\n' +
+    '            --write writes to --out; --check exits 1 when the index is stale (for gates).\n' +
+    '  ready      Explain read-only task readiness from an explicit local JSON snapshot; never dispatches.\n' +
+    '  loop       Explicit offline event journal: flow loop init --journal=<file> --loop-id=<id> --task-id=<id> --builder=<id> --reviewer=<id> [--json];\n' +
+    '             flow loop record --journal=<file> --event=<file> [--json]; flow loop status --journal=<file> [--json].\n' +
+    '             Bounded one-round receipt -> mechanical check -> review -> rework/requester receipt state machine; five separate evidence kinds:\n' +
+    '             process_exit, delivery_received, mechanical_check, review_opinion, requester_receipt.\n' +
+    '             builder/reviewer are caller-supplied labels (not authenticated); record is idempotent and fail-closed; status is read-only;\n' +
+    '             no spawn, no model, no network. Dispatch ids: <loopId>:review:1 and <loopId>:rework:1, each emitted at most once.\n' +
+    '  planner intake  Read-only projection of one explicit JSON snapshot (schemaVersion=1): requirements[],\n' +
+    '             approval{reference,approvedPlanSha256}, plan{id,sha256}, batch[], forks[]; digests are 64 lowercase hex.\n' +
+    '             Prints state=ready|blocked with stable reasons plus batchChecks/forkChecks; always reports\n' +
+    '             authority=advisory-reference-only, ownerConfirmationVerified=false, budgetAuthorized=false,\n' +
+    '             mainPlanPreserved=true. approval.reference is a caller-supplied reference only (never verified).\n' +
+    '             Valid snapshots exit 0 even when blocked; invalid input exits 2 without a stack trace.\n' +
+    '             Reads only --snapshot; writes no files and calls no model, network or host.\n' +
+    '  check-return  Validate a delivery record against the task contract (form only); 11 rules (10 CR + DOC-01), exit 0/1/2.\n' +
+    '            With --json, on success stdout is exactly one report object with schemaVersion=1; a completed check with findings is still a report.\n' +
+    '            --repo is the resolution root for file:line (default: current directory).\n' +
+    '            With --base=<ref>, compare actual changes using git diff <ref>...HEAD + git status --porcelain,\n' +
+    '            require actual changes ⊆ receipt ## 变更文件 declarations (CR-12); extra declarations only warn.\n' +
+    '            Without --base, only declarations are checked and stderr notes the limited scope; invalid --base or a non-git repo exits 2.\n' +
+    '            CR-03 (evidence grading) and CR-10 (separate advice from conclusions) are not in v0.1; humans sample them.\n' +
+    '            CR-11 is included: the receipt must have ## 本次发现 (write "无" when there is nothing).\n' +
+    '            CR-12 is included: with --base, verify actual changes; unreported actual changes exit 1 (CR-12 only).\n' +
+    '            DOC-01: every task-package doc_impact.update path must appear in the receipt ## 变更文件\n' +
+    '            (exact comparison after POSIX normalization); each missing path is an error and exits 1; note-only produces no finding;\n' +
+    '            a task package without doc_impact only warns on stderr (does not change findings/summary/exit code).\n' +
+    '  brief     Generate a reproducible Markdown task book from the task package JSON, injecting the role card and top-3 experience.\n' +
+    '            The task book always includes ## Document impact: doc_impact.update entries are listed and note is shown as a note;\n' +
+    '            without doc_impact the body says "not declared" and stderr warns (exit code unchanged).\n' +
+    '            --role-card defaults to the starter-kit 08-角色卡/ lookup by role; when unreadable, only warn "no role card".\n' +
+    '            --out writes a file (existing file needs --force), otherwise stdout; the same input produces byte-identical ou'... 22062 more characters
+
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-cli-auto-wiring-01/tests/cli-automation-wiring.test.ts:469:10)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'project-flow 0.1.0 — command line for applying starter-kit rules to a project\n\nUsage:\n  flow scaffold <target-dir> [--name=<project-name>] [--kit=<kit-path>] [--force]\n  flow index <dir> [--out=<output-file>] [--write] [--check] [--exclude=<name-or-comma-list>]\n  flow check-return --task=<task.json> --receipt=<delivery-record.md> [--repo=<dir>] [--base=<ref>] [--json]\n  flow brief --task=<task.json> [--role-card=<role-card.md>] [--out=<file>] [--force]\n  flow role-view compile --contract=<file> --role=<builder|auditor|reviewer|ops> --out=<file> [--force] [--json]\n  flow role-view check --contract=<file> --role=<builder|auditor|reviewer|ops> --view=<file> [--json]\n  flow role-view: offline product entry over the accepted role-view core; it does not run models, access the network or call host services.\n  flow dual-seat run --plan=<file> --state-dir=<dir> [--models=<file>] [--dry-run] [--json]\n  flow dual-seat status --state-dir=<dir> [--json]\n  flow dual-seat: offline builder-to-read-only-reviewer workflow over the existing runTask path; isolation is a path/process/role capability layer, not an OS sandbox (it cannot prevent chmod or host-level access); no real model, network, signature identity, concurrency or automatic retry.\n  flow dispatch --task=<task.json> [--role-card=<role-card.md>] [--executor=<name>] [--prompt-format=full|role-view] [--exec-contract=<file>] [--out=<file>] [--force]\n  flow dispatch/run --prompt-format defaults to full (unchanged bytes); role-view requires --exec-contract=<file> bound to the current task/book/role and uses the exact compileRoleView view bytes as the complete prompt; --exec-contract in full mode is an input error (exit 2).\n  flow run --task=<task.json> [--profile=<model-group>] [--models=<file>] [--dir=<dir>] [--prompt-format=full|role-view] [--exec-contract=<file>] [--dry-run] [--policy=off|shadow|v1] [--budget-ledger=<file> --budget-approval-ref=<ref>] [--run-evidence-root=<dir> --run-evidence-label=<id>] [--run-continue-state=<file> --run-continue-observation=<file>] [--json]\n  flow run evidence flags: --run-evidence-root=<dir> and --run-evidence-label=<id> must be paired and non-empty; mutually exclusive with --dry-run and --managed; allowed together with the explicit budget pair on foreground runs (attempt 1 only; reserve -> begin -> executor -> settle -> seal; budget and runEvidence summaries are both reported and ok still requires verified evidence).\n  flow run run-continue flags: --run-continue-state=<file> and --run-continue-observation=<file> must be paired and non-empty; the state JSON is read and validated read-only before any attempt, the observation sidecar is read once after the attempt/fallback loop, and an advisory decision summary is reported only (never re-spawns, never writes nextState/state/observation, never changes ok or exit code); mutually exclusive with --dry-run, --budget-ledger/--budget-approval-ref, --run-evidence-root/--run-evidence-label and --managed; missing or malformed observation reports unknown/stop.\n  flow runs [--dir=<project-dir>] [--task=<task-id>] [--role=<role>] [--limit=20] [--json]\n  flow model-feedback --run=<runId> (--outcome=... --reason=... | --file=<attribution.json> [--preview]) [--dir=<project-dir>] [--json]\n  flow model explain --task=<task.json> [--profile=<model-group>] [--models=<file>] [--dir=<project-dir>] [--json]\n  flow doctor [--dir=<project-dir>] [--check-index=<dir>:<file>] [--fix] [--json]\n  flow score --evidence=<evidence.json> [--standard=<standard.md>] [--checklist=<checklist.md>] [--json]\n  flow lesson add --from=<delivery-record.md> [--to=operator|project] [--allow-unsafe] [--ledger=<ledger.md>] [--dir=<project-dir>]\n  flow lesson list [--source=operator|project|all] [--ledger=<ledger.md>] [--dir=<project-dir>] [--json]\n  flow lesson promote --id=<OP-001|L-001> [--ledger=<ledger.md>] [--dir=<project-dir>] [--out=<proposal.md>] [--force]\n  flow lesson suggest [--role=<role>] [--path=<path>] [--tag=<text>] [--limit=3] [--include-kit] [--dir=<project-dir>] [--json]\n  flow handoff [--dir=<project-dir>] [--out=<file>] [--force] [--gate-report=<file>] [--json]\n  flow review --tasks=<ID[,ID]> [--dir=<project-dir>] [--out=<file>] [--force] [--json]\n  flow project-status --root=<dir> [--root=<dir>]... [--limit=20] [--cursor=<opaque>] [--json]\n  flow scorecard [--root=<authorized-id>]... [--role=<role>] [--from=<ISO>] [--to=<ISO>] [--as-of=<ISO>] [--cursor=<opaque>] [--json]\n  flow guard install [--force] [--dir=<project-dir>] [--json]\n  flow guard status [--dir=<project-dir>] [--json]\n  flow push (<--review=<review-pack.md> | --now --reason="reason">) [--dry-run] [--dir=<project-dir>] [--json] [-- <git push args...>]\n  flow gate [--config=<gate.json>] [--dir=<project-dir>] [--report=<file>] [--dry-run] [--json]\n  flow evidence add --from=<file> --topic=<topic> [--date=YYYY-MM-DD] [--command="command"] [--dir=<project-dir>] [--force] [--json]\n  flow evidence list [--dir=<project-dir>] [--json]\n  flow evidence verify [--dir=<project-dir>] [--fix] [--break-lock] [--json]\n  flow log [--dir=<project-dir>] [--limit=20] [--all] [--since=YYYY-MM-DD] [--actor=<person>] [--command=<command>] [--stats] [--json]\n  flow log prune [--keep=500] [--dir=<project-dir>] [--json]\n  flow auto <status|next|run> [--task=<task.json>] [--dir=<project-dir>] [--base=<ref>] [--yes] [--max-steps=10] [--json]\n  flow audit <init|brief|check|score|mark|status> [--dir=<project-dir>] [--dimension=A—P] [--missing] [--out=<file>] [--strict] [--force] [--json]\n  flow doc init [--dir=<project-dir>] [--json]\n  flow doc check [--dir=<project-dir>] [--json]\n  flow task new --id=<task-id> --role=<role> --commit=<ref> [--allowed=<path>]... [--dir=<project-dir>] [--out=<file|->] [--json]\n  flow task validate --task=<task.json> [--dir=<project-dir>] [--role=<role>] [--json]\n  flow planner intake --snapshot=<file> [--json]\n  flow help | version [--json]\n\nNotes:\n  scaffold  Create the directory tree, write .flow.json (kit path and version) and generate README; do not copy rule text.\n            Set the kit with --kit=<path> or the FLOW_KIT env var; without either, exit 2 and create nothing.\n            No personal path is built in; projects that already have .flow.json are unaffected.\n  index     Scan first-level Markdown files and produce a "file + title" index table.\n            --write writes to --out; --check exits 1 when the index is stale (for gates).\n  ready      Explain read-only task readiness from an explicit local JSON snapshot; never dispatches.\n  loop       Explicit offline event journal: flow loop init --journal=<file> --loop-id=<id> --task-id=<id> --builder=<id> --reviewer=<id> [--json];\n             flow loop record --journal=<file> --event=<file> [--json]; flow loop status --journal=<file> [--json].\n             Bounded one-round receipt -> mechanical check -> review -> rework/requester receipt state machine; five separate evidence kinds:\n             process_exit, delivery_received, mechanical_check, review_opinion, requester_receipt.\n             builder/reviewer are caller-supplied labels (not authenticated); record is idempotent and fail-closed; status is read-only;\n             no spawn, no model, no network. Dispatch ids: <loopId>:review:1 and <loopId>:rework:1, each emitted at most once.\n  planner intake  Read-only projection of one explicit JSON snapshot (schemaVersion=1): requirements[],\n             approval{reference,approvedPlanSha256}, plan{id,sha256}, batch[], forks[]; digests are 64 lowercase hex.\n             Prints state=ready|blocked with stable reasons plus batchChecks/forkChecks; always reports\n             authority=advisory-reference-only, ownerConfirmationVerified=false, budgetAuthorized=false,\n             mainPlanPreserved=true. approval.reference is a caller-supplied reference only (never verified).\n             Valid snapshots exit 0 even when blocked; invalid input exits 2 without a stack trace.\n             Reads only --snapshot; writes no files and calls no model, network or host.\n  check-return  Validate a delivery record against the task contract (form only); 11 rules (10 CR + DOC-01), exit 0/1/2.\n            With --json, on success stdout is exactly one report object with schemaVersion=1; a completed check with findings is still a report.\n            --repo is the resolution root for file:line (default: current directory).\n            With --base=<ref>, compare actual changes using git diff <ref>...HEAD + git status --porcelain,\n            require actual changes ⊆ receipt ## 变更文件 declarations (CR-12); extra declarations only warn.\n            Without --base, only declarations are checked and stderr notes the limited scope; invalid --base or a non-git repo exits 2.\n            CR-03 (evidence grading) and CR-10 (separate advice from conclusions) are not in v0.1; humans sample them.\n            CR-11 is included: the receipt must have ## 本次发现 (write "无" when there is nothing).\n            CR-12 is included: with --base, verify actual changes; unreported actual changes exit 1 (CR-12 only).\n            DOC-01: every task-package doc_impact.update path must appear in the receipt ## 变更文件\n            (exact comparison after POSIX normalization); each missing path is an error and exits 1; note-only produces no finding;\n            a task package without doc_impact only warns on stderr (does not change findings/summary/exit code).\n  brief     Generate a reproducible Markdown task book from the task package JSON, injecting the role card and top-3 experience.\n            The task book always includes ## Document impact: doc_impact.update entries are listed and note is shown as a note;\n            without doc_impact the body says "not declared" and stderr warns (exit code unchanged).\n            --role-card defaults to the starter-kit 08-角色卡/ lookup by role; when unreadable, only warn "no role card".\n            --out writes a file (existing file needs --force), otherwise stdout; the same input produces byte-identical ou'... 22062 more characters,
+    expected: /Usage: flow delivery check/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at tests/cli-automation-wiring.test.ts:473:1
+✖ C2 help: flow help contract prints the contract usage (202.752625ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /flow contract compile/. Input:
+
+  'project-flow 0.1.0 — command line for applying starter-kit rules to a project\n' +
+    '\n' +
+    'Usage:\n' +
+    '  flow scaffold <target-dir> [--name=<project-name>] [--kit=<kit-path>] [--force]\n' +
+    '  flow index <dir> [--out=<output-file>] [--write] [--check] [--exclude=<name-or-comma-list>]\n' +
+    '  flow check-return --task=<task.json> --receipt=<delivery-record.md> [--repo=<dir>] [--base=<ref>] [--json]\n' +
+    '  flow brief --task=<task.json> [--role-card=<role-card.md>] [--out=<file>] [--force]\n' +
+    '  flow role-view compile --contract=<file> --role=<builder|auditor|reviewer|ops> --out=<file> [--force] [--json]\n' +
+    '  flow role-view check --contract=<file> --role=<builder|auditor|reviewer|ops> --view=<file> [--json]\n' +
+    '  flow role-view: offline product entry over the accepted role-view core; it does not run models, access the network or call host services.\n' +
+    '  flow dual-seat run --plan=<file> --state-dir=<dir> [--models=<file>] [--dry-run] [--json]\n' +
+    '  flow dual-seat status --state-dir=<dir> [--json]\n' +
+    '  flow dual-seat: offline builder-to-read-only-reviewer workflow over the existing runTask path; isolation is a path/process/role capability layer, not an OS sandbox (it cannot prevent chmod or host-level access); no real model, network, signature identity, concurrency or automatic retry.\n' +
+    '  flow dispatch --task=<task.json> [--role-card=<role-card.md>] [--executor=<name>] [--prompt-format=full|role-view] [--exec-contract=<file>] [--out=<file>] [--force]\n' +
+    '  flow dispatch/run --prompt-format defaults to full (unchanged bytes); role-view requires --exec-contract=<file> bound to the current task/book/role and uses the exact compileRoleView view bytes as the complete prompt; --exec-contract in full mode is an input error (exit 2).\n' +
+    '  flow run --task=<task.json> [--profile=<model-group>] [--models=<file>] [--dir=<dir>] [--prompt-format=full|role-view] [--exec-contract=<file>] [--dry-run] [--policy=off|shadow|v1] [--budget-ledger=<file> --budget-approval-ref=<ref>] [--run-evidence-root=<dir> --run-evidence-label=<id>] [--run-continue-state=<file> --run-continue-observation=<file>] [--json]\n' +
+    '  flow run evidence flags: --run-evidence-root=<dir> and --run-evidence-label=<id> must be paired and non-empty; mutually exclusive with --dry-run and --managed; allowed together with the explicit budget pair on foreground runs (attempt 1 only; reserve -> begin -> executor -> settle -> seal; budget and runEvidence summaries are both reported and ok still requires verified evidence).\n' +
+    '  flow run run-continue flags: --run-continue-state=<file> and --run-continue-observation=<file> must be paired and non-empty; the state JSON is read and validated read-only before any attempt, the observation sidecar is read once after the attempt/fallback loop, and an advisory decision summary is reported only (never re-spawns, never writes nextState/state/observation, never changes ok or exit code); mutually exclusive with --dry-run, --budget-ledger/--budget-approval-ref, --run-evidence-root/--run-evidence-label and --managed; missing or malformed observation reports unknown/stop.\n' +
+    '  flow runs [--dir=<project-dir>] [--task=<task-id>] [--role=<role>] [--limit=20] [--json]\n' +
+    '  flow model-feedback --run=<runId> (--outcome=... --reason=... | --file=<attribution.json> [--preview]) [--dir=<project-dir>] [--json]\n' +
+    '  flow model explain --task=<task.json> [--profile=<model-group>] [--models=<file>] [--dir=<project-dir>] [--json]\n' +
+    '  flow doctor [--dir=<project-dir>] [--check-index=<dir>:<file>] [--fix] [--json]\n' +
+    '  flow score --evidence=<evidence.json> [--standard=<standard.md>] [--checklist=<checklist.md>] [--json]\n' +
+    '  flow lesson add --from=<delivery-record.md> [--to=operator|project] [--allow-unsafe] [--ledger=<ledger.md>] [--dir=<project-dir>]\n' +
+    '  flow lesson list [--source=operator|project|all] [--ledger=<ledger.md>] [--dir=<project-dir>] [--json]\n' +
+    '  flow lesson promote --id=<OP-001|L-001> [--ledger=<ledger.md>] [--dir=<project-dir>] [--out=<proposal.md>] [--force]\n' +
+    '  flow lesson suggest [--role=<role>] [--path=<path>] [--tag=<text>] [--limit=3] [--include-kit] [--dir=<project-dir>] [--json]\n' +
+    '  flow handoff [--dir=<project-dir>] [--out=<file>] [--force] [--gate-report=<file>] [--json]\n' +
+    '  flow review --tasks=<ID[,ID]> [--dir=<project-dir>] [--out=<file>] [--force] [--json]\n' +
+    '  flow project-status --root=<dir> [--root=<dir>]... [--limit=20] [--cursor=<opaque>] [--json]\n' +
+    '  flow scorecard [--root=<authorized-id>]... [--role=<role>] [--from=<ISO>] [--to=<ISO>] [--as-of=<ISO>] [--cursor=<opaque>] [--json]\n' +
+    '  flow guard install [--force] [--dir=<project-dir>] [--json]\n' +
+    '  flow guard status [--dir=<project-dir>] [--json]\n' +
+    '  flow push (<--review=<review-pack.md> | --now --reason="reason">) [--dry-run] [--dir=<project-dir>] [--json] [-- <git push args...>]\n' +
+    '  flow gate [--config=<gate.json>] [--dir=<project-dir>] [--report=<file>] [--dry-run] [--json]\n' +
+    '  flow evidence add --from=<file> --topic=<topic> [--date=YYYY-MM-DD] [--command="command"] [--dir=<project-dir>] [--force] [--json]\n' +
+    '  flow evidence list [--dir=<project-dir>] [--json]\n' +
+    '  flow evidence verify [--dir=<project-dir>] [--fix] [--break-lock] [--json]\n' +
+    '  flow log [--dir=<project-dir>] [--limit=20] [--all] [--since=YYYY-MM-DD] [--actor=<person>] [--command=<command>] [--stats] [--json]\n' +
+    '  flow log prune [--keep=500] [--dir=<project-dir>] [--json]\n' +
+    '  flow auto <status|next|run> [--task=<task.json>] [--dir=<project-dir>] [--base=<ref>] [--yes] [--max-steps=10] [--json]\n' +
+    '  flow audit <init|brief|check|score|mark|status> [--dir=<project-dir>] [--dimension=A—P] [--missing] [--out=<file>] [--strict] [--force] [--json]\n' +
+    '  flow doc init [--dir=<project-dir>] [--json]\n' +
+    '  flow doc check [--dir=<project-dir>] [--json]\n' +
+    '  flow task new --id=<task-id> --role=<role> --commit=<ref> [--allowed=<path>]... [--dir=<project-dir>] [--out=<file|->] [--json]\n' +
+    '  flow task validate --task=<task.json> [--dir=<project-dir>] [--role=<role>] [--json]\n' +
+    '  flow planner intake --snapshot=<file> [--json]\n' +
+    '  flow help | version [--json]\n' +
+    '\n' +
+    'Notes:\n' +
+    '  scaffold  Create the directory tree, write .flow.json (kit path and version) and generate README; do not copy rule text.\n' +
+    '            Set the kit with --kit=<path> or the FLOW_KIT env var; without either, exit 2 and create nothing.\n' +
+    '            No personal path is built in; projects that already have .flow.json are unaffected.\n' +
+    '  index     Scan first-level Markdown files and produce a "file + title" index table.\n' +
+    '            --write writes to --out; --check exits 1 when the index is stale (for gates).\n' +
+    '  ready      Explain read-only task readiness from an explicit local JSON snapshot; never dispatches.\n' +
+    '  loop       Explicit offline event journal: flow loop init --journal=<file> --loop-id=<id> --task-id=<id> --builder=<id> --reviewer=<id> [--json];\n' +
+    '             flow loop record --journal=<file> --event=<file> [--json]; flow loop status --journal=<file> [--json].\n' +
+    '             Bounded one-round receipt -> mechanical check -> review -> rework/requester receipt state machine; five separate evidence kinds:\n' +
+    '             process_exit, delivery_received, mechanical_check, review_opinion, requester_receipt.\n' +
+    '             builder/reviewer are caller-supplied labels (not authenticated); record is idempotent and fail-closed; status is read-only;\n' +
+    '             no spawn, no model, no network. Dispatch ids: <loopId>:review:1 and <loopId>:rework:1, each emitted at most once.\n' +
+    '  planner intake  Read-only projection of one explicit JSON snapshot (schemaVersion=1): requirements[],\n' +
+    '             approval{reference,approvedPlanSha256}, plan{id,sha256}, batch[], forks[]; digests are 64 lowercase hex.\n' +
+    '             Prints state=ready|blocked with stable reasons plus batchChecks/forkChecks; always reports\n' +
+    '             authority=advisory-reference-only, ownerConfirmationVerified=false, budgetAuthorized=false,\n' +
+    '             mainPlanPreserved=true. approval.reference is a caller-supplied reference only (never verified).\n' +
+    '             Valid snapshots exit 0 even when blocked; invalid input exits 2 without a stack trace.\n' +
+    '             Reads only --snapshot; writes no files and calls no model, network or host.\n' +
+    '  check-return  Validate a delivery record against the task contract (form only); 11 rules (10 CR + DOC-01), exit 0/1/2.\n' +
+    '            With --json, on success stdout is exactly one report object with schemaVersion=1; a completed check with findings is still a report.\n' +
+    '            --repo is the resolution root for file:line (default: current directory).\n' +
+    '            With --base=<ref>, compare actual changes using git diff <ref>...HEAD + git status --porcelain,\n' +
+    '            require actual changes ⊆ receipt ## 变更文件 declarations (CR-12); extra declarations only warn.\n' +
+    '            Without --base, only declarations are checked and stderr notes the limited scope; invalid --base or a non-git repo exits 2.\n' +
+    '            CR-03 (evidence grading) and CR-10 (separate advice from conclusions) are not in v0.1; humans sample them.\n' +
+    '            CR-11 is included: the receipt must have ## 本次发现 (write "无" when there is nothing).\n' +
+    '            CR-12 is included: with --base, verify actual changes; unreported actual changes exit 1 (CR-12 only).\n' +
+    '            DOC-01: every task-package doc_impact.update path must appear in the receipt ## 变更文件\n' +
+    '            (exact comparison after POSIX normalization); each missing path is an error and exits 1; note-only produces no finding;\n' +
+    '            a task package without doc_impact only warns on stderr (does not change findings/summary/exit code).\n' +
+    '  brief     Generate a reproducible Markdown task book from the task package JSON, injecting the role card and top-3 experience.\n' +
+    '            The task book always includes ## Document impact: doc_impact.update entries are listed and note is shown as a note;\n' +
+    '            without doc_impact the body says "not declared" and stderr warns (exit code unchanged).\n' +
+    '            --role-card defaults to the starter-kit 08-角色卡/ lookup by role; when unreadable, only warn "no role card".\n' +
+    '            --out writes a file (existing file needs --force), otherwise stdout; the same input produces byte-identical ou'... 22062 more characters
+
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-cli-auto-wiring-01/tests/cli-automation-wiring.test.ts:477:10)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'project-flow 0.1.0 — command line for applying starter-kit rules to a project\n\nUsage:\n  flow scaffold <target-dir> [--name=<project-name>] [--kit=<kit-path>] [--force]\n  flow index <dir> [--out=<output-file>] [--write] [--check] [--exclude=<name-or-comma-list>]\n  flow check-return --task=<task.json> --receipt=<delivery-record.md> [--repo=<dir>] [--base=<ref>] [--json]\n  flow brief --task=<task.json> [--role-card=<role-card.md>] [--out=<file>] [--force]\n  flow role-view compile --contract=<file> --role=<builder|auditor|reviewer|ops> --out=<file> [--force] [--json]\n  flow role-view check --contract=<file> --role=<builder|auditor|reviewer|ops> --view=<file> [--json]\n  flow role-view: offline product entry over the accepted role-view core; it does not run models, access the network or call host services.\n  flow dual-seat run --plan=<file> --state-dir=<dir> [--models=<file>] [--dry-run] [--json]\n  flow dual-seat status --state-dir=<dir> [--json]\n  flow dual-seat: offline builder-to-read-only-reviewer workflow over the existing runTask path; isolation is a path/process/role capability layer, not an OS sandbox (it cannot prevent chmod or host-level access); no real model, network, signature identity, concurrency or automatic retry.\n  flow dispatch --task=<task.json> [--role-card=<role-card.md>] [--executor=<name>] [--prompt-format=full|role-view] [--exec-contract=<file>] [--out=<file>] [--force]\n  flow dispatch/run --prompt-format defaults to full (unchanged bytes); role-view requires --exec-contract=<file> bound to the current task/book/role and uses the exact compileRoleView view bytes as the complete prompt; --exec-contract in full mode is an input error (exit 2).\n  flow run --task=<task.json> [--profile=<model-group>] [--models=<file>] [--dir=<dir>] [--prompt-format=full|role-view] [--exec-contract=<file>] [--dry-run] [--policy=off|shadow|v1] [--budget-ledger=<file> --budget-approval-ref=<ref>] [--run-evidence-root=<dir> --run-evidence-label=<id>] [--run-continue-state=<file> --run-continue-observation=<file>] [--json]\n  flow run evidence flags: --run-evidence-root=<dir> and --run-evidence-label=<id> must be paired and non-empty; mutually exclusive with --dry-run and --managed; allowed together with the explicit budget pair on foreground runs (attempt 1 only; reserve -> begin -> executor -> settle -> seal; budget and runEvidence summaries are both reported and ok still requires verified evidence).\n  flow run run-continue flags: --run-continue-state=<file> and --run-continue-observation=<file> must be paired and non-empty; the state JSON is read and validated read-only before any attempt, the observation sidecar is read once after the attempt/fallback loop, and an advisory decision summary is reported only (never re-spawns, never writes nextState/state/observation, never changes ok or exit code); mutually exclusive with --dry-run, --budget-ledger/--budget-approval-ref, --run-evidence-root/--run-evidence-label and --managed; missing or malformed observation reports unknown/stop.\n  flow runs [--dir=<project-dir>] [--task=<task-id>] [--role=<role>] [--limit=20] [--json]\n  flow model-feedback --run=<runId> (--outcome=... --reason=... | --file=<attribution.json> [--preview]) [--dir=<project-dir>] [--json]\n  flow model explain --task=<task.json> [--profile=<model-group>] [--models=<file>] [--dir=<project-dir>] [--json]\n  flow doctor [--dir=<project-dir>] [--check-index=<dir>:<file>] [--fix] [--json]\n  flow score --evidence=<evidence.json> [--standard=<standard.md>] [--checklist=<checklist.md>] [--json]\n  flow lesson add --from=<delivery-record.md> [--to=operator|project] [--allow-unsafe] [--ledger=<ledger.md>] [--dir=<project-dir>]\n  flow lesson list [--source=operator|project|all] [--ledger=<ledger.md>] [--dir=<project-dir>] [--json]\n  flow lesson promote --id=<OP-001|L-001> [--ledger=<ledger.md>] [--dir=<project-dir>] [--out=<proposal.md>] [--force]\n  flow lesson suggest [--role=<role>] [--path=<path>] [--tag=<text>] [--limit=3] [--include-kit] [--dir=<project-dir>] [--json]\n  flow handoff [--dir=<project-dir>] [--out=<file>] [--force] [--gate-report=<file>] [--json]\n  flow review --tasks=<ID[,ID]> [--dir=<project-dir>] [--out=<file>] [--force] [--json]\n  flow project-status --root=<dir> [--root=<dir>]... [--limit=20] [--cursor=<opaque>] [--json]\n  flow scorecard [--root=<authorized-id>]... [--role=<role>] [--from=<ISO>] [--to=<ISO>] [--as-of=<ISO>] [--cursor=<opaque>] [--json]\n  flow guard install [--force] [--dir=<project-dir>] [--json]\n  flow guard status [--dir=<project-dir>] [--json]\n  flow push (<--review=<review-pack.md> | --now --reason="reason">) [--dry-run] [--dir=<project-dir>] [--json] [-- <git push args...>]\n  flow gate [--config=<gate.json>] [--dir=<project-dir>] [--report=<file>] [--dry-run] [--json]\n  flow evidence add --from=<file> --topic=<topic> [--date=YYYY-MM-DD] [--command="command"] [--dir=<project-dir>] [--force] [--json]\n  flow evidence list [--dir=<project-dir>] [--json]\n  flow evidence verify [--dir=<project-dir>] [--fix] [--break-lock] [--json]\n  flow log [--dir=<project-dir>] [--limit=20] [--all] [--since=YYYY-MM-DD] [--actor=<person>] [--command=<command>] [--stats] [--json]\n  flow log prune [--keep=500] [--dir=<project-dir>] [--json]\n  flow auto <status|next|run> [--task=<task.json>] [--dir=<project-dir>] [--base=<ref>] [--yes] [--max-steps=10] [--json]\n  flow audit <init|brief|check|score|mark|status> [--dir=<project-dir>] [--dimension=A—P] [--missing] [--out=<file>] [--strict] [--force] [--json]\n  flow doc init [--dir=<project-dir>] [--json]\n  flow doc check [--dir=<project-dir>] [--json]\n  flow task new --id=<task-id> --role=<role> --commit=<ref> [--allowed=<path>]... [--dir=<project-dir>] [--out=<file|->] [--json]\n  flow task validate --task=<task.json> [--dir=<project-dir>] [--role=<role>] [--json]\n  flow planner intake --snapshot=<file> [--json]\n  flow help | version [--json]\n\nNotes:\n  scaffold  Create the directory tree, write .flow.json (kit path and version) and generate README; do not copy rule text.\n            Set the kit with --kit=<path> or the FLOW_KIT env var; without either, exit 2 and create nothing.\n            No personal path is built in; projects that already have .flow.json are unaffected.\n  index     Scan first-level Markdown files and produce a "file + title" index table.\n            --write writes to --out; --check exits 1 when the index is stale (for gates).\n  ready      Explain read-only task readiness from an explicit local JSON snapshot; never dispatches.\n  loop       Explicit offline event journal: flow loop init --journal=<file> --loop-id=<id> --task-id=<id> --builder=<id> --reviewer=<id> [--json];\n             flow loop record --journal=<file> --event=<file> [--json]; flow loop status --journal=<file> [--json].\n             Bounded one-round receipt -> mechanical check -> review -> rework/requester receipt state machine; five separate evidence kinds:\n             process_exit, delivery_received, mechanical_check, review_opinion, requester_receipt.\n             builder/reviewer are caller-supplied labels (not authenticated); record is idempotent and fail-closed; status is read-only;\n             no spawn, no model, no network. Dispatch ids: <loopId>:review:1 and <loopId>:rework:1, each emitted at most once.\n  planner intake  Read-only projection of one explicit JSON snapshot (schemaVersion=1): requirements[],\n             approval{reference,approvedPlanSha256}, plan{id,sha256}, batch[], forks[]; digests are 64 lowercase hex.\n             Prints state=ready|blocked with stable reasons plus batchChecks/forkChecks; always reports\n             authority=advisory-reference-only, ownerConfirmationVerified=false, budgetAuthorized=false,\n             mainPlanPreserved=true. approval.reference is a caller-supplied reference only (never verified).\n             Valid snapshots exit 0 even when blocked; invalid input exits 2 without a stack trace.\n             Reads only --snapshot; writes no files and calls no model, network or host.\n  check-return  Validate a delivery record against the task contract (form only); 11 rules (10 CR + DOC-01), exit 0/1/2.\n            With --json, on success stdout is exactly one report object with schemaVersion=1; a completed check with findings is still a report.\n            --repo is the resolution root for file:line (default: current directory).\n            With --base=<ref>, compare actual changes using git diff <ref>...HEAD + git status --porcelain,\n            require actual changes ⊆ receipt ## 变更文件 declarations (CR-12); extra declarations only warn.\n            Without --base, only declarations are checked and stderr notes the limited scope; invalid --base or a non-git repo exits 2.\n            CR-03 (evidence grading) and CR-10 (separate advice from conclusions) are not in v0.1; humans sample them.\n            CR-11 is included: the receipt must have ## 本次发现 (write "无" when there is nothing).\n            CR-12 is included: with --base, verify actual changes; unreported actual changes exit 1 (CR-12 only).\n            DOC-01: every task-package doc_impact.update path must appear in the receipt ## 变更文件\n            (exact comparison after POSIX normalization); each missing path is an error and exits 1; note-only produces no finding;\n            a task package without doc_impact only warns on stderr (does not change findings/summary/exit code).\n  brief     Generate a reproducible Markdown task book from the task package JSON, injecting the role card and top-3 experience.\n            The task book always includes ## Document impact: doc_impact.update entries are listed and note is shown as a note;\n            without doc_impact the body says "not declared" and stderr warns (exit code unchanged).\n            --role-card defaults to the starter-kit 08-角色卡/ lookup by role; when unreadable, only warn "no role card".\n            --out writes a file (existing file needs --force), otherwise stdout; the same input produces byte-identical ou'... 22062 more characters,
+    expected: /flow contract compile/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at tests/cli-automation-wiring.test.ts:481:1
+✖ C2 help: flow help receipt prints the receipt usage (196.219584ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /flow receipt skeleton/. Input:
+
+  'project-flow 0.1.0 — command line for applying starter-kit rules to a project\n' +
+    '\n' +
+    'Usage:\n' +
+    '  flow scaffold <target-dir> [--name=<project-name>] [--kit=<kit-path>] [--force]\n' +
+    '  flow index <dir> [--out=<output-file>] [--write] [--check] [--exclude=<name-or-comma-list>]\n' +
+    '  flow check-return --task=<task.json> --receipt=<delivery-record.md> [--repo=<dir>] [--base=<ref>] [--json]\n' +
+    '  flow brief --task=<task.json> [--role-card=<role-card.md>] [--out=<file>] [--force]\n' +
+    '  flow role-view compile --contract=<file> --role=<builder|auditor|reviewer|ops> --out=<file> [--force] [--json]\n' +
+    '  flow role-view check --contract=<file> --role=<builder|auditor|reviewer|ops> --view=<file> [--json]\n' +
+    '  flow role-view: offline product entry over the accepted role-view core; it does not run models, access the network or call host services.\n' +
+    '  flow dual-seat run --plan=<file> --state-dir=<dir> [--models=<file>] [--dry-run] [--json]\n' +
+    '  flow dual-seat status --state-dir=<dir> [--json]\n' +
+    '  flow dual-seat: offline builder-to-read-only-reviewer workflow over the existing runTask path; isolation is a path/process/role capability layer, not an OS sandbox (it cannot prevent chmod or host-level access); no real model, network, signature identity, concurrency or automatic retry.\n' +
+    '  flow dispatch --task=<task.json> [--role-card=<role-card.md>] [--executor=<name>] [--prompt-format=full|role-view] [--exec-contract=<file>] [--out=<file>] [--force]\n' +
+    '  flow dispatch/run --prompt-format defaults to full (unchanged bytes); role-view requires --exec-contract=<file> bound to the current task/book/role and uses the exact compileRoleView view bytes as the complete prompt; --exec-contract in full mode is an input error (exit 2).\n' +
+    '  flow run --task=<task.json> [--profile=<model-group>] [--models=<file>] [--dir=<dir>] [--prompt-format=full|role-view] [--exec-contract=<file>] [--dry-run] [--policy=off|shadow|v1] [--budget-ledger=<file> --budget-approval-ref=<ref>] [--run-evidence-root=<dir> --run-evidence-label=<id>] [--run-continue-state=<file> --run-continue-observation=<file>] [--json]\n' +
+    '  flow run evidence flags: --run-evidence-root=<dir> and --run-evidence-label=<id> must be paired and non-empty; mutually exclusive with --dry-run and --managed; allowed together with the explicit budget pair on foreground runs (attempt 1 only; reserve -> begin -> executor -> settle -> seal; budget and runEvidence summaries are both reported and ok still requires verified evidence).\n' +
+    '  flow run run-continue flags: --run-continue-state=<file> and --run-continue-observation=<file> must be paired and non-empty; the state JSON is read and validated read-only before any attempt, the observation sidecar is read once after the attempt/fallback loop, and an advisory decision summary is reported only (never re-spawns, never writes nextState/state/observation, never changes ok or exit code); mutually exclusive with --dry-run, --budget-ledger/--budget-approval-ref, --run-evidence-root/--run-evidence-label and --managed; missing or malformed observation reports unknown/stop.\n' +
+    '  flow runs [--dir=<project-dir>] [--task=<task-id>] [--role=<role>] [--limit=20] [--json]\n' +
+    '  flow model-feedback --run=<runId> (--outcome=... --reason=... | --file=<attribution.json> [--preview]) [--dir=<project-dir>] [--json]\n' +
+    '  flow model explain --task=<task.json> [--profile=<model-group>] [--models=<file>] [--dir=<project-dir>] [--json]\n' +
+    '  flow doctor [--dir=<project-dir>] [--check-index=<dir>:<file>] [--fix] [--json]\n' +
+    '  flow score --evidence=<evidence.json> [--standard=<standard.md>] [--checklist=<checklist.md>] [--json]\n' +
+    '  flow lesson add --from=<delivery-record.md> [--to=operator|project] [--allow-unsafe] [--ledger=<ledger.md>] [--dir=<project-dir>]\n' +
+    '  flow lesson list [--source=operator|project|all] [--ledger=<ledger.md>] [--dir=<project-dir>] [--json]\n' +
+    '  flow lesson promote --id=<OP-001|L-001> [--ledger=<ledger.md>] [--dir=<project-dir>] [--out=<proposal.md>] [--force]\n' +
+    '  flow lesson suggest [--role=<role>] [--path=<path>] [--tag=<text>] [--limit=3] [--include-kit] [--dir=<project-dir>] [--json]\n' +
+    '  flow handoff [--dir=<project-dir>] [--out=<file>] [--force] [--gate-report=<file>] [--json]\n' +
+    '  flow review --tasks=<ID[,ID]> [--dir=<project-dir>] [--out=<file>] [--force] [--json]\n' +
+    '  flow project-status --root=<dir> [--root=<dir>]... [--limit=20] [--cursor=<opaque>] [--json]\n' +
+    '  flow scorecard [--root=<authorized-id>]... [--role=<role>] [--from=<ISO>] [--to=<ISO>] [--as-of=<ISO>] [--cursor=<opaque>] [--json]\n' +
+    '  flow guard install [--force] [--dir=<project-dir>] [--json]\n' +
+    '  flow guard status [--dir=<project-dir>] [--json]\n' +
+    '  flow push (<--review=<review-pack.md> | --now --reason="reason">) [--dry-run] [--dir=<project-dir>] [--json] [-- <git push args...>]\n' +
+    '  flow gate [--config=<gate.json>] [--dir=<project-dir>] [--report=<file>] [--dry-run] [--json]\n' +
+    '  flow evidence add --from=<file> --topic=<topic> [--date=YYYY-MM-DD] [--command="command"] [--dir=<project-dir>] [--force] [--json]\n' +
+    '  flow evidence list [--dir=<project-dir>] [--json]\n' +
+    '  flow evidence verify [--dir=<project-dir>] [--fix] [--break-lock] [--json]\n' +
+    '  flow log [--dir=<project-dir>] [--limit=20] [--all] [--since=YYYY-MM-DD] [--actor=<person>] [--command=<command>] [--stats] [--json]\n' +
+    '  flow log prune [--keep=500] [--dir=<project-dir>] [--json]\n' +
+    '  flow auto <status|next|run> [--task=<task.json>] [--dir=<project-dir>] [--base=<ref>] [--yes] [--max-steps=10] [--json]\n' +
+    '  flow audit <init|brief|check|score|mark|status> [--dir=<project-dir>] [--dimension=A—P] [--missing] [--out=<file>] [--strict] [--force] [--json]\n' +
+    '  flow doc init [--dir=<project-dir>] [--json]\n' +
+    '  flow doc check [--dir=<project-dir>] [--json]\n' +
+    '  flow task new --id=<task-id> --role=<role> --commit=<ref> [--allowed=<path>]... [--dir=<project-dir>] [--out=<file|->] [--json]\n' +
+    '  flow task validate --task=<task.json> [--dir=<project-dir>] [--role=<role>] [--json]\n' +
+    '  flow planner intake --snapshot=<file> [--json]\n' +
+    '  flow help | version [--json]\n' +
+    '\n' +
+    'Notes:\n' +
+    '  scaffold  Create the directory tree, write .flow.json (kit path and version) and generate README; do not copy rule text.\n' +
+    '            Set the kit with --kit=<path> or the FLOW_KIT env var; without either, exit 2 and create nothing.\n' +
+    '            No personal path is built in; projects that already have .flow.json are unaffected.\n' +
+    '  index     Scan first-level Markdown files and produce a "file + title" index table.\n' +
+    '            --write writes to --out; --check exits 1 when the index is stale (for gates).\n' +
+    '  ready      Explain read-only task readiness from an explicit local JSON snapshot; never dispatches.\n' +
+    '  loop       Explicit offline event journal: flow loop init --journal=<file> --loop-id=<id> --task-id=<id> --builder=<id> --reviewer=<id> [--json];\n' +
+    '             flow loop record --journal=<file> --event=<file> [--json]; flow loop status --journal=<file> [--json].\n' +
+    '             Bounded one-round receipt -> mechanical check -> review -> rework/requester receipt state machine; five separate evidence kinds:\n' +
+    '             process_exit, delivery_received, mechanical_check, review_opinion, requester_receipt.\n' +
+    '             builder/reviewer are caller-supplied labels (not authenticated); record is idempotent and fail-closed; status is read-only;\n' +
+    '             no spawn, no model, no network. Dispatch ids: <loopId>:review:1 and <loopId>:rework:1, each emitted at most once.\n' +
+    '  planner intake  Read-only projection of one explicit JSON snapshot (schemaVersion=1): requirements[],\n' +
+    '             approval{reference,approvedPlanSha256}, plan{id,sha256}, batch[], forks[]; digests are 64 lowercase hex.\n' +
+    '             Prints state=ready|blocked with stable reasons plus batchChecks/forkChecks; always reports\n' +
+    '             authority=advisory-reference-only, ownerConfirmationVerified=false, budgetAuthorized=false,\n' +
+    '             mainPlanPreserved=true. approval.reference is a caller-supplied reference only (never verified).\n' +
+    '             Valid snapshots exit 0 even when blocked; invalid input exits 2 without a stack trace.\n' +
+    '             Reads only --snapshot; writes no files and calls no model, network or host.\n' +
+    '  check-return  Validate a delivery record against the task contract (form only); 11 rules (10 CR + DOC-01), exit 0/1/2.\n' +
+    '            With --json, on success stdout is exactly one report object with schemaVersion=1; a completed check with findings is still a report.\n' +
+    '            --repo is the resolution root for file:line (default: current directory).\n' +
+    '            With --base=<ref>, compare actual changes using git diff <ref>...HEAD + git status --porcelain,\n' +
+    '            require actual changes ⊆ receipt ## 变更文件 declarations (CR-12); extra declarations only warn.\n' +
+    '            Without --base, only declarations are checked and stderr notes the limited scope; invalid --base or a non-git repo exits 2.\n' +
+    '            CR-03 (evidence grading) and CR-10 (separate advice from conclusions) are not in v0.1; humans sample them.\n' +
+    '            CR-11 is included: the receipt must have ## 本次发现 (write "无" when there is nothing).\n' +
+    '            CR-12 is included: with --base, verify actual changes; unreported actual changes exit 1 (CR-12 only).\n' +
+    '            DOC-01: every task-package doc_impact.update path must appear in the receipt ## 变更文件\n' +
+    '            (exact comparison after POSIX normalization); each missing path is an error and exits 1; note-only produces no finding;\n' +
+    '            a task package without doc_impact only warns on stderr (does not change findings/summary/exit code).\n' +
+    '  brief     Generate a reproducible Markdown task book from the task package JSON, injecting the role card and top-3 experience.\n' +
+    '            The task book always includes ## Document impact: doc_impact.update entries are listed and note is shown as a note;\n' +
+    '            without doc_impact the body says "not declared" and stderr warns (exit code unchanged).\n' +
+    '            --role-card defaults to the starter-kit 08-角色卡/ lookup by role; when unreadable, only warn "no role card".\n' +
+    '            --out writes a file (existing file needs --force), otherwise stdout; the same input produces byte-identical ou'... 22062 more characters
+
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-cli-auto-wiring-01/tests/cli-automation-wiring.test.ts:485:10)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'project-flow 0.1.0 — command line for applying starter-kit rules to a project\n\nUsage:\n  flow scaffold <target-dir> [--name=<project-name>] [--kit=<kit-path>] [--force]\n  flow index <dir> [--out=<output-file>] [--write] [--check] [--exclude=<name-or-comma-list>]\n  flow check-return --task=<task.json> --receipt=<delivery-record.md> [--repo=<dir>] [--base=<ref>] [--json]\n  flow brief --task=<task.json> [--role-card=<role-card.md>] [--out=<file>] [--force]\n  flow role-view compile --contract=<file> --role=<builder|auditor|reviewer|ops> --out=<file> [--force] [--json]\n  flow role-view check --contract=<file> --role=<builder|auditor|reviewer|ops> --view=<file> [--json]\n  flow role-view: offline product entry over the accepted role-view core; it does not run models, access the network or call host services.\n  flow dual-seat run --plan=<file> --state-dir=<dir> [--models=<file>] [--dry-run] [--json]\n  flow dual-seat status --state-dir=<dir> [--json]\n  flow dual-seat: offline builder-to-read-only-reviewer workflow over the existing runTask path; isolation is a path/process/role capability layer, not an OS sandbox (it cannot prevent chmod or host-level access); no real model, network, signature identity, concurrency or automatic retry.\n  flow dispatch --task=<task.json> [--role-card=<role-card.md>] [--executor=<name>] [--prompt-format=full|role-view] [--exec-contract=<file>] [--out=<file>] [--force]\n  flow dispatch/run --prompt-format defaults to full (unchanged bytes); role-view requires --exec-contract=<file> bound to the current task/book/role and uses the exact compileRoleView view bytes as the complete prompt; --exec-contract in full mode is an input error (exit 2).\n  flow run --task=<task.json> [--profile=<model-group>] [--models=<file>] [--dir=<dir>] [--prompt-format=full|role-view] [--exec-contract=<file>] [--dry-run] [--policy=off|shadow|v1] [--budget-ledger=<file> --budget-approval-ref=<ref>] [--run-evidence-root=<dir> --run-evidence-label=<id>] [--run-continue-state=<file> --run-continue-observation=<file>] [--json]\n  flow run evidence flags: --run-evidence-root=<dir> and --run-evidence-label=<id> must be paired and non-empty; mutually exclusive with --dry-run and --managed; allowed together with the explicit budget pair on foreground runs (attempt 1 only; reserve -> begin -> executor -> settle -> seal; budget and runEvidence summaries are both reported and ok still requires verified evidence).\n  flow run run-continue flags: --run-continue-state=<file> and --run-continue-observation=<file> must be paired and non-empty; the state JSON is read and validated read-only before any attempt, the observation sidecar is read once after the attempt/fallback loop, and an advisory decision summary is reported only (never re-spawns, never writes nextState/state/observation, never changes ok or exit code); mutually exclusive with --dry-run, --budget-ledger/--budget-approval-ref, --run-evidence-root/--run-evidence-label and --managed; missing or malformed observation reports unknown/stop.\n  flow runs [--dir=<project-dir>] [--task=<task-id>] [--role=<role>] [--limit=20] [--json]\n  flow model-feedback --run=<runId> (--outcome=... --reason=... | --file=<attribution.json> [--preview]) [--dir=<project-dir>] [--json]\n  flow model explain --task=<task.json> [--profile=<model-group>] [--models=<file>] [--dir=<project-dir>] [--json]\n  flow doctor [--dir=<project-dir>] [--check-index=<dir>:<file>] [--fix] [--json]\n  flow score --evidence=<evidence.json> [--standard=<standard.md>] [--checklist=<checklist.md>] [--json]\n  flow lesson add --from=<delivery-record.md> [--to=operator|project] [--allow-unsafe] [--ledger=<ledger.md>] [--dir=<project-dir>]\n  flow lesson list [--source=operator|project|all] [--ledger=<ledger.md>] [--dir=<project-dir>] [--json]\n  flow lesson promote --id=<OP-001|L-001> [--ledger=<ledger.md>] [--dir=<project-dir>] [--out=<proposal.md>] [--force]\n  flow lesson suggest [--role=<role>] [--path=<path>] [--tag=<text>] [--limit=3] [--include-kit] [--dir=<project-dir>] [--json]\n  flow handoff [--dir=<project-dir>] [--out=<file>] [--force] [--gate-report=<file>] [--json]\n  flow review --tasks=<ID[,ID]> [--dir=<project-dir>] [--out=<file>] [--force] [--json]\n  flow project-status --root=<dir> [--root=<dir>]... [--limit=20] [--cursor=<opaque>] [--json]\n  flow scorecard [--root=<authorized-id>]... [--role=<role>] [--from=<ISO>] [--to=<ISO>] [--as-of=<ISO>] [--cursor=<opaque>] [--json]\n  flow guard install [--force] [--dir=<project-dir>] [--json]\n  flow guard status [--dir=<project-dir>] [--json]\n  flow push (<--review=<review-pack.md> | --now --reason="reason">) [--dry-run] [--dir=<project-dir>] [--json] [-- <git push args...>]\n  flow gate [--config=<gate.json>] [--dir=<project-dir>] [--report=<file>] [--dry-run] [--json]\n  flow evidence add --from=<file> --topic=<topic> [--date=YYYY-MM-DD] [--command="command"] [--dir=<project-dir>] [--force] [--json]\n  flow evidence list [--dir=<project-dir>] [--json]\n  flow evidence verify [--dir=<project-dir>] [--fix] [--break-lock] [--json]\n  flow log [--dir=<project-dir>] [--limit=20] [--all] [--since=YYYY-MM-DD] [--actor=<person>] [--command=<command>] [--stats] [--json]\n  flow log prune [--keep=500] [--dir=<project-dir>] [--json]\n  flow auto <status|next|run> [--task=<task.json>] [--dir=<project-dir>] [--base=<ref>] [--yes] [--max-steps=10] [--json]\n  flow audit <init|brief|check|score|mark|status> [--dir=<project-dir>] [--dimension=A—P] [--missing] [--out=<file>] [--strict] [--force] [--json]\n  flow doc init [--dir=<project-dir>] [--json]\n  flow doc check [--dir=<project-dir>] [--json]\n  flow task new --id=<task-id> --role=<role> --commit=<ref> [--allowed=<path>]... [--dir=<project-dir>] [--out=<file|->] [--json]\n  flow task validate --task=<task.json> [--dir=<project-dir>] [--role=<role>] [--json]\n  flow planner intake --snapshot=<file> [--json]\n  flow help | version [--json]\n\nNotes:\n  scaffold  Create the directory tree, write .flow.json (kit path and version) and generate README; do not copy rule text.\n            Set the kit with --kit=<path> or the FLOW_KIT env var; without either, exit 2 and create nothing.\n            No personal path is built in; projects that already have .flow.json are unaffected.\n  index     Scan first-level Markdown files and produce a "file + title" index table.\n            --write writes to --out; --check exits 1 when the index is stale (for gates).\n  ready      Explain read-only task readiness from an explicit local JSON snapshot; never dispatches.\n  loop       Explicit offline event journal: flow loop init --journal=<file> --loop-id=<id> --task-id=<id> --builder=<id> --reviewer=<id> [--json];\n             flow loop record --journal=<file> --event=<file> [--json]; flow loop status --journal=<file> [--json].\n             Bounded one-round receipt -> mechanical check -> review -> rework/requester receipt state machine; five separate evidence kinds:\n             process_exit, delivery_received, mechanical_check, review_opinion, requester_receipt.\n             builder/reviewer are caller-supplied labels (not authenticated); record is idempotent and fail-closed; status is read-only;\n             no spawn, no model, no network. Dispatch ids: <loopId>:review:1 and <loopId>:rework:1, each emitted at most once.\n  planner intake  Read-only projection of one explicit JSON snapshot (schemaVersion=1): requirements[],\n             approval{reference,approvedPlanSha256}, plan{id,sha256}, batch[], forks[]; digests are 64 lowercase hex.\n             Prints state=ready|blocked with stable reasons plus batchChecks/forkChecks; always reports\n             authority=advisory-reference-only, ownerConfirmationVerified=false, budgetAuthorized=false,\n             mainPlanPreserved=true. approval.reference is a caller-supplied reference only (never verified).\n             Valid snapshots exit 0 even when blocked; invalid input exits 2 without a stack trace.\n             Reads only --snapshot; writes no files and calls no model, network or host.\n  check-return  Validate a delivery record against the task contract (form only); 11 rules (10 CR + DOC-01), exit 0/1/2.\n            With --json, on success stdout is exactly one report object with schemaVersion=1; a completed check with findings is still a report.\n            --repo is the resolution root for file:line (default: current directory).\n            With --base=<ref>, compare actual changes using git diff <ref>...HEAD + git status --porcelain,\n            require actual changes ⊆ receipt ## 变更文件 declarations (CR-12); extra declarations only warn.\n            Without --base, only declarations are checked and stderr notes the limited scope; invalid --base or a non-git repo exits 2.\n            CR-03 (evidence grading) and CR-10 (separate advice from conclusions) are not in v0.1; humans sample them.\n            CR-11 is included: the receipt must have ## 本次发现 (write "无" when there is nothing).\n            CR-12 is included: with --base, verify actual changes; unreported actual changes exit 1 (CR-12 only).\n            DOC-01: every task-package doc_impact.update path must appear in the receipt ## 变更文件\n            (exact comparison after POSIX normalization); each missing path is an error and exits 1; note-only produces no finding;\n            a task package without doc_impact only warns on stderr (does not change findings/summary/exit code).\n  brief     Generate a reproducible Markdown task book from the task package JSON, injecting the role card and top-3 experience.\n            The task book always includes ## Document impact: doc_impact.update entries are listed and note is shown as a note;\n            without doc_impact the body says "not declared" and stderr warns (exit code unchanged).\n            --role-card defaults to the starter-kit 08-角色卡/ lookup by role; when unreadable, only warn "no role card".\n            --out writes a file (existing file needs --force), otherwise stdout; the same input produces byte-identical ou'... 22062 more characters,
+    expected: /flow receipt skeleton/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at tests/cli-automation-wiring.test.ts:489:1
+✖ C2 help: flow task preflight --help and its aliases exit 0 without writing (192.920709ms)
+  AssertionError [ERR_ASSERTION]: task preflight --help Unknown task subcommand: preflight
+
+  Usage: flow task new --id=<task-id> --role=<builder|auditor|reviewer|ops> --commit=<ref> [--allowed=<path>]... [--title=<text>] [--objective=<text>] [--reviewer=<name>] [--dir=<project-dir>] [--out=<file|->] [--json]
+    Generate one minimal role-bound task package from the shared parser/brief contract: resolves --commit to an existing git commit OID, binds this role's receipt (docs/engineering/tasks/交付-<id>.md) and evidence (docs/engineering/evidence/<id>/**), and never overwrites an existing file (the original is preserved).
+  Usage: flow task validate --task=<task.json> [--dir=<project-dir>] [--role=<role>] [--json]
+    Read-only field-level validation: reuses the shared task-package parser and brief parser/renderer, resolves repo.head/delivery.base to existing commits, rejects placeholders (TBD/TODO), unsupported/middle-wildcard paths, malformed doc_impact, and cross-role write paths; each finding names the field and a concrete repair example. Exit 0 valid / 1 findings / 2 usage or read error; never writes or expands the write set.
+  Fix: retry with corrected arguments; run flow help for full usage.
+
+
+  2 !== 0
+
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-cli-auto-wiring-01/tests/cli-automation-wiring.test.ts:496:12)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/cli-automation-wiring.test.ts:502:1
+✖ C2 help: flow evidence manifest --help and its aliases exit 0 without writing (195.404167ms)
+  AssertionError [ERR_ASSERTION]: evidence manifest --help Unknown evidence subcommand: manifest
+
+  Usage: flow evidence add --from=<file> --topic=<topic> [--date=YYYY-MM-DD] [--command="command"] [--dir=<project-dir>] [--force] [--break-lock] [--no-wait] [--json]
+  Usage: flow evidence list [--dir=<project-dir>] [--limit=100] [--all] [--json]
+  Usage: flow evidence verify [--dir=<project-dir>] [--fix] [--break-lock] [--json]
+  Fix: retry with corrected arguments; run flow help for full usage.
+
+
+  2 !== 0
+
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-cli-auto-wiring-01/tests/cli-automation-wiring.test.ts:511:12)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/cli-automation-wiring.test.ts:521:1
+✖ C2 chain A: flow contract compile then check both exit 0 (341.777458ms)
+  AssertionError [ERR_ASSERTION]: {"schemaVersion":1,"ok":false,"runId":"daf0c82a","error":{"code":"usage","message":"Unknown command: contract","hint":"Retry with corrected arguments; run flow help for full usage."}}
+
+
+  2 !== 0
+
+      at compileContract (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-cli-auto-wiring-01/tests/cli-automation-wiring.test.ts:281:10)
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-cli-auto-wiring-01/tests/cli-automation-wiring.test.ts:523:20)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/cli-automation-wiring.test.ts:535:1
+✖ C2 chain A: flow role-view compile accepts the flow contract compiled output (313.930208ms)
+  AssertionError [ERR_ASSERTION]: {"schemaVersion":1,"ok":false,"runId":"abfc49d2","error":{"code":"usage","message":"Unknown command: contract","hint":"Retry with corrected arguments; run flow help for full usage."}}
+
+
+  2 !== 0
+
+      at compileContract (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-cli-auto-wiring-01/tests/cli-automation-wiring.test.ts:281:10)
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-cli-auto-wiring-01/tests/cli-automation-wiring.test.ts:537:3)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/cli-automation-wiring.test.ts:545:1
+✖ C2 chain A: flow dispatch --prompt-format=role-view prompt bytes equal the role view file (315.495541ms)
+  AssertionError [ERR_ASSERTION]: {"schemaVersion":1,"ok":false,"runId":"e445a7bb","error":{"code":"usage","message":"Unknown command: contract","hint":"Retry with corrected arguments; run flow help for full usage."}}
+
+
+  2 !== 0
+
+      at compileContract (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-cli-auto-wiring-01/tests/cli-automation-wiring.test.ts:281:10)
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-cli-auto-wiring-01/tests/cli-automation-wiring.test.ts:547:3)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/cli-automation-wiring.test.ts:566:1
+✖ C2 chain B: flow task preflight passes a frozen read-only script check without executing it (311.653708ms)
+  AssertionError [ERR_ASSERTION]: {"schemaVersion":1,"ok":false,"runId":"ac94e1b2","error":{"code":"usage","message":"Unknown task subcommand: preflight","hint":"Retry with corrected arguments; run flow help for full usage."}}
+
+
+  2 !== 0
+
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-cli-auto-wiring-01/tests/cli-automation-wiring.test.ts:569:10)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/cli-automation-wiring.test.ts:583:1
+✖ C2 chain B: flow receipt skeleton writes the deterministic 待填 skeleton (309.815042ms)
+  AssertionError [ERR_ASSERTION]: {"schemaVersion":1,"ok":false,"runId":"d4de9065","error":{"code":"usage","message":"Unknown command: receipt","hint":"Retry with corrected arguments; run flow help for full usage."}}
+
+
+  2 !== 0
+
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-cli-auto-wiring-01/tests/cli-automation-wiring.test.ts:586:10)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/cli-automation-wiring.test.ts:600:1
+✖ C2 chain B: filled and committed receipt passes flow receipt check (306.127209ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  2 !== 0
+
+      at fillAndCommitDelivery (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-cli-auto-wiring-01/tests/cli-automation-wiring.test.ts:394:10)
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-cli-auto-wiring-01/tests/cli-automation-wiring.test.ts:602:3)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/cli-automation-wiring.test.ts:615:1
+✖ C2 chain B: flow delivery check --base=<S> exits 0 on the committed receipt and reports all four steps (299.921042ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  2 !== 0
+
+      at fillAndCommitDelivery (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-cli-auto-wiring-01/tests/cli-automation-wiring.test.ts:394:10)
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-cli-auto-wiring-01/tests/cli-automation-wiring.test.ts:617:20)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/cli-automation-wiring.test.ts:646:1
+✖ C2 manifest: create is byte-identical across two runs and verify exits 0 (194.977833ms)
+  AssertionError [ERR_ASSERTION]: {"schemaVersion":1,"ok":false,"runId":"b4445c65","error":{"code":"usage","message":"Unknown evidence subcommand: manifest","hint":"Retry with corrected arguments; run flow help for full usage."}}
+
+
+  2 !== 0
+
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-cli-auto-wiring-01/tests/cli-automation-wiring.test.ts:649:10)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/cli-automation-wiring.test.ts:674:1
+✖ C2 manifest: a tampered file makes verify exit 1 with SHA256_MISMATCH (207.067625ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  2 !== 0
+
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-cli-auto-wiring-01/tests/cli-automation-wiring.test.ts:676:10)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/cli-automation-wiring.test.ts:686:1
+✖ C2 manifest: a deleted file makes verify exit 1 with MISSING_FILE (197.518958ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  2 !== 0
+
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-cli-auto-wiring-01/tests/cli-automation-wiring.test.ts:688:10)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/cli-automation-wiring.test.ts:698:1
+✖ C2 manifest: an extra file makes verify exit 1 with EXTRA_FILE (196.860292ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  2 !== 0
+
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-cli-auto-wiring-01/tests/cli-automation-wiring.test.ts:700:10)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/cli-automation-wiring.test.ts:714:1
+✖ C2 negative: flow delivery check exits 2 on usage input and exit 1 on a mechanical failure (196.105666ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + undefined
+  - 'delivery-check'
+
+      at assertJsonError (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-cli-auto-wiring-01/tests/cli-automation-wiring.test.ts:128:10)
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-cli-auto-wiring-01/tests/cli-automation-wiring.test.ts:716:3)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: 'delivery-check',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/cli-automation-wiring.test.ts:731:1
+✖ C2 negative: flow task preflight exits 2 on input error and exit 1 on a frozen sha mismatch (193.704542ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + undefined
+  - 'task-preflight'
+
+      at assertJsonError (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-cli-auto-wiring-01/tests/cli-automation-wiring.test.ts:128:10)
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-cli-auto-wiring-01/tests/cli-automation-wiring.test.ts:733:3)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: 'task-preflight',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/cli-automation-wiring.test.ts:751:1
+✖ C2 negative: flow evidence manifest exits 2 on a missing subcommand (192.359834ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + undefined
+  - 'evidence-manifest'
+
+      at assertJsonError (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-cli-auto-wiring-01/tests/cli-automation-wiring.test.ts:128:10)
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-cli-auto-wiring-01/tests/cli-automation-wiring.test.ts:753:3)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: 'evidence-manifest',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/cli-automation-wiring.test.ts:760:1
+✖ C2 negative: flow contract exits 2 on usage input and exit 1 on a tampered contract (189.916333ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + undefined
+  - 'contract'
+
+      at assertJsonError (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-cli-auto-wiring-01/tests/cli-automation-wiring.test.ts:128:10)
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-cli-auto-wiring-01/tests/cli-automation-wiring.test.ts:762:3)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: 'contract',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/cli-automation-wiring.test.ts:781:1
+✖ C2 negative: flow receipt exits 2 on overwrite refusal and exit 1 on placeholders (310.678667ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + undefined
+  - 'receipt'
+
+      at assertJsonError (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-cli-auto-wiring-01/tests/cli-automation-wiring.test.ts:128:10)
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-cli-auto-wiring-01/tests/cli-automation-wiring.test.ts:785:20)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: 'receipt',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/cli-automation-wiring.test.ts:805:1
+✖ C2/L-001: flow delivery check equals standalone task validate, receipt helper, check-return and git (301.827333ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  2 !== 0
+
+      at fillAndCommitDelivery (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-cli-auto-wiring-01/tests/cli-automation-wiring.test.ts:394:10)
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-cli-auto-wiring-01/tests/cli-automation-wiring.test.ts:807:3)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/cli-automation-wiring.test.ts:839:1
+✖ C2/L-001: flow contract compile bytes and check findings equal node src/tools/exec-contract.ts (318.165666ms)
+  AssertionError [ERR_ASSERTION]: {"schemaVersion":1,"ok":false,"runId":"ba3d595b","error":{"code":"usage","message":"Unknown command: contract","hint":"Retry with corrected arguments; run flow help for full usage."}}
+
+
+  2 !== 0
+
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-cli-auto-wiring-01/tests/cli-automation-wiring.test.ts:844:10)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/cli-automation-wiring.test.ts:862:1
+✖ C2/L-001: flow receipt skeleton bytes and check findings equal node src/tools/receipt-helper.ts (304.007541ms)
+  AssertionError [ERR_ASSERTION]: {"schemaVersion":1,"ok":false,"runId":"36335440","error":{"code":"usage","message":"Unknown command: receipt","hint":"Retry with corrected arguments; run flow help for full usage."}}
+
+
+  2 !== 0
+
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-cli-auto-wiring-01/tests/cli-automation-wiring.test.ts:867:10)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/cli-automation-wiring.test.ts:969:1
+✖ C3/OP-002: flow check-return keeps its exit 0 JSON report for the committed receipt (300.097417ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  2 !== 0
+
+      at fillAndCommitDelivery (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-cli-auto-wiring-01/tests/cli-automation-wiring.test.ts:394:10)
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-cli-auto-wiring-01/tests/cli-automation-wiring.test.ts:971:3)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+real 8.65
+user 12.46
+sys 1.74
+EXIT:1
