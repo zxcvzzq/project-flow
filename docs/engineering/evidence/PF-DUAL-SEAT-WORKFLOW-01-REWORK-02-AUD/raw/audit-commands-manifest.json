@@ -1,0 +1,296 @@
+{
+  "schemaVersion": 1,
+  "generated_at_utc": "2026-12-23T13:48:08.348Z",
+  "runner": "audit-runner.mjs",
+  "runs": [
+    {
+      "label": "c3-docs-check-d3",
+      "argv": [
+        "npm",
+        "run",
+        "docs:check"
+      ],
+      "cwd": "/Applications/My_everything/dsh/project-flow/.worktrees/pf-dual-seat-workflow-01-rework-02",
+      "node": "v24.14.1",
+      "started_utc": "2026-12-23T13:40:32.658Z",
+      "ended_utc": "2026-12-23T13:40:32.815Z",
+      "duration_ms": 157,
+      "exit_code": 0,
+      "signal": null,
+      "stdout": {
+        "path": "c3-docs-check-d3.stdout.log",
+        "bytes": 121,
+        "sha256": "bde2c7b4683dcac51a49250bbb221463c343833faa8a44b2e68a24fd88516880"
+      },
+      "stderr": {
+        "path": "c3-docs-check-d3.stderr.log",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "label": "c3-green-custody-d3",
+      "argv": [
+        "node",
+        "--test",
+        "tests/fixed-layout-custody.test.ts"
+      ],
+      "cwd": "/Applications/My_everything/dsh/project-flow/.worktrees/pf-dual-seat-workflow-01-rework-02",
+      "node": "v24.14.1",
+      "started_utc": "2026-12-23T13:39:52.797Z",
+      "ended_utc": "2026-12-23T13:39:58.193Z",
+      "duration_ms": 5396,
+      "exit_code": 0,
+      "signal": null,
+      "stdout": {
+        "path": "c3-green-custody-d3.stdout.log",
+        "bytes": 45321,
+        "sha256": "993cc1325e290eea79a55dbc7af75154744d36a001f967a4e72f1cad5b009a73"
+      },
+      "stderr": {
+        "path": "c3-green-custody-d3.stderr.log",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "label": "c3-green-fixed-layout-d3",
+      "argv": [
+        "node",
+        "--test",
+        "tests/fixed-layout.test.ts"
+      ],
+      "cwd": "/Applications/My_everything/dsh/project-flow/.worktrees/pf-dual-seat-workflow-01-rework-02",
+      "node": "v24.14.1",
+      "started_utc": "2026-12-23T13:39:37.376Z",
+      "ended_utc": "2026-12-23T13:39:49.563Z",
+      "duration_ms": 12187,
+      "exit_code": 0,
+      "signal": null,
+      "stdout": {
+        "path": "c3-green-fixed-layout-d3.stdout.log",
+        "bytes": 1139,
+        "sha256": "1525e41325e2194c398db44b4985e3f91ab308589a5e34ee64ac357c41ef407e"
+      },
+      "stderr": {
+        "path": "c3-green-fixed-layout-d3.stderr.log",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "label": "c3-red-fixed-layout-d2",
+      "argv": [
+        "node",
+        "--test",
+        "tests/fixed-layout.test.ts"
+      ],
+      "cwd": "/Applications/My_everything/dsh/project-flow/.worktrees/pf-dual-seat-workflow-01-rework-01",
+      "node": "v24.14.1",
+      "started_utc": "2026-12-23T13:39:30.355Z",
+      "ended_utc": "2026-12-23T13:39:35.062Z",
+      "duration_ms": 4707,
+      "exit_code": 1,
+      "signal": null,
+      "stdout": {
+        "path": "c3-red-fixed-layout-d2.stdout.log",
+        "bytes": 3639,
+        "sha256": "9d5e06bdbefa88dd48fd9f8258f51dfe1ecf17ea08136b0dfe495c08c72e9c40"
+      },
+      "stderr": {
+        "path": "c3-red-fixed-layout-d2.stderr.log",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "label": "c3-targeted-6-files-d3",
+      "argv": [
+        "node",
+        "--test",
+        "tests/dual-seat.test.ts",
+        "tests/run.test.ts",
+        "tests/dispatch.test.ts",
+        "tests/role-view-wiring.test.ts",
+        "tests/model-routing.test.ts",
+        "tests/routing-shadow.test.ts"
+      ],
+      "cwd": "/Applications/My_everything/dsh/project-flow/.worktrees/pf-dual-seat-workflow-01-rework-02",
+      "node": "v24.14.1",
+      "started_utc": "2026-12-23T13:39:58.240Z",
+      "ended_utc": "2026-12-23T13:40:31.795Z",
+      "duration_ms": 33555,
+      "exit_code": 0,
+      "signal": null,
+      "stdout": {
+        "path": "c3-targeted-6-files-d3.stdout.log",
+        "bytes": 15149,
+        "sha256": "f9acf18d85a125948084ded0bd26349e616f98eb71bdece156e3b420efd8b14c"
+      },
+      "stderr": {
+        "path": "c3-targeted-6-files-d3.stderr.log",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "label": "c3-typecheck-d3",
+      "argv": [
+        "npm",
+        "run",
+        "typecheck"
+      ],
+      "cwd": "/Applications/My_everything/dsh/project-flow/.worktrees/pf-dual-seat-workflow-01-rework-02",
+      "node": "v24.14.1",
+      "started_utc": "2026-12-23T13:40:31.840Z",
+      "ended_utc": "2026-12-23T13:40:32.581Z",
+      "duration_ms": 741,
+      "exit_code": 0,
+      "signal": null,
+      "stdout": {
+        "path": "c3-typecheck-d3.stdout.log",
+        "bytes": 48,
+        "sha256": "a49c5e2592f30dbe130a4a477f1c1ebc4be43978f9c02d548bf255b715a5c024"
+      },
+      "stderr": {
+        "path": "c3-typecheck-d3.stderr.log",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "label": "c4-exclusive-full-check-d3",
+      "argv": [
+        "npm",
+        "run",
+        "check"
+      ],
+      "cwd": "/Applications/My_everything/dsh/project-flow/.worktrees/pf-dual-seat-workflow-01-rework-02",
+      "node": "v24.14.1",
+      "started_utc": "2026-12-23T13:40:45.599Z",
+      "ended_utc": "2026-12-23T13:46:27.321Z",
+      "duration_ms": 341722,
+      "exit_code": 0,
+      "signal": null,
+      "stdout": {
+        "path": "c4-exclusive-full-check-d3.stdout.log",
+        "bytes": 308568,
+        "sha256": "b823b5fbc595b31e3def92c5667668f2a04ad95c8e6b3bcc756f4c7931b54ff9"
+      },
+      "stderr": {
+        "path": "c4-exclusive-full-check-d3.stderr.log",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "label": "c6-check-return-d3",
+      "argv": [
+        "node",
+        "src/cli.ts",
+        "check-return",
+        "--task=docs/engineering/tasks/PF-DUAL-SEAT-WORKFLOW-01-REWORK-02.task.json",
+        "--receipt=docs/engineering/tasks/交付-PF-DUAL-SEAT-WORKFLOW-01-REWORK-02.md",
+        "--base=ecd7fc991489bb5c038239d8ee83f00eb83bc52d",
+        "--json"
+      ],
+      "cwd": "/Applications/My_everything/dsh/project-flow/.worktrees/pf-dual-seat-workflow-01-rework-02",
+      "node": "v24.14.1",
+      "started_utc": "2026-12-23T13:46:47.675Z",
+      "ended_utc": "2026-12-23T13:46:48.086Z",
+      "duration_ms": 411,
+      "exit_code": 0,
+      "signal": null,
+      "stdout": {
+        "path": "c6-check-return-d3.stdout.log",
+        "bytes": 452,
+        "sha256": "bb1a6ffe2bc6899f6d64829fb0dd73007fbbe12111c89adaf9e2f3da54e448a3"
+      },
+      "stderr": {
+        "path": "c6-check-return-d3.stderr.log",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "label": "c6-receipt-helper-d3",
+      "argv": [
+        "node",
+        "src/tools/receipt-helper.ts",
+        "check",
+        "--task=docs/engineering/tasks/PF-DUAL-SEAT-WORKFLOW-01-REWORK-02.task.json",
+        "--receipt=docs/engineering/tasks/交付-PF-DUAL-SEAT-WORKFLOW-01-REWORK-02.md",
+        "--json"
+      ],
+      "cwd": "/Applications/My_everything/dsh/project-flow/.worktrees/pf-dual-seat-workflow-01-rework-02",
+      "node": "v24.14.1",
+      "started_utc": "2026-12-23T13:46:47.521Z",
+      "ended_utc": "2026-12-23T13:46:47.614Z",
+      "duration_ms": 93,
+      "exit_code": 0,
+      "signal": null,
+      "stdout": {
+        "path": "c6-receipt-helper-d3.stdout.log",
+        "bytes": 532,
+        "sha256": "b96b2a90ad9b21d804e343333cad86b3a694ba049ac1f44783f5665861354b06"
+      },
+      "stderr": {
+        "path": "c6-receipt-helper-d3.stderr.log",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "label": "c6-task-validate-d3",
+      "argv": [
+        "node",
+        "src/cli.ts",
+        "task",
+        "validate",
+        "--task=docs/engineering/tasks/PF-DUAL-SEAT-WORKFLOW-01-REWORK-02.task.json",
+        "--json"
+      ],
+      "cwd": "/Applications/My_everything/dsh/project-flow/.worktrees/pf-dual-seat-workflow-01-rework-02",
+      "node": "v24.14.1",
+      "started_utc": "2026-12-23T13:46:47.185Z",
+      "ended_utc": "2026-12-23T13:46:47.462Z",
+      "duration_ms": 277,
+      "exit_code": 0,
+      "signal": null,
+      "stdout": {
+        "path": "c6-task-validate-d3.stdout.log",
+        "bytes": 296,
+        "sha256": "0f48b32b8137ea53b7ab2d1b72e55219cb14db1b59d25349f74d7d7f4abd9d4e"
+      },
+      "stderr": {
+        "path": "c6-task-validate-d3.stderr.log",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "label": "sanity-node-version",
+      "argv": [
+        "node",
+        "--version"
+      ],
+      "cwd": "/Applications/My_everything/dsh/project-flow",
+      "node": "v24.14.1",
+      "started_utc": "2026-12-23T13:39:27.883Z",
+      "ended_utc": "2026-12-23T13:39:27.903Z",
+      "duration_ms": 20,
+      "exit_code": 0,
+      "signal": null,
+      "stdout": {
+        "path": "sanity-node-version.stdout.log",
+        "bytes": 9,
+        "sha256": "50956a2c27b1a442408131f86103ff1df8a7f4a29502df81d216ba19e2c2f4a6"
+      },
+      "stderr": {
+        "path": "sanity-node-version.stderr.log",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    }
+  ]
+}

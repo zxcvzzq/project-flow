@@ -1,0 +1,30 @@
+{
+  "label": "c6-task-validate-d3",
+  "argv": [
+    "node",
+    "src/cli.ts",
+    "task",
+    "validate",
+    "--task=docs/engineering/tasks/PF-DUAL-SEAT-WORKFLOW-01-REWORK-02.task.json",
+    "--json"
+  ],
+  "cwd": "/Applications/My_everything/dsh/project-flow/.worktrees/pf-dual-seat-workflow-01-rework-02",
+  "node": "v24.14.1",
+  "platform": "darwin",
+  "started_utc": "2026-12-23T13:46:47.185Z",
+  "ended_utc": "2026-12-23T13:46:47.462Z",
+  "duration_ms": 277,
+  "exit_code": 0,
+  "signal": null,
+  "error": null,
+  "stdout": {
+    "path": "c6-task-validate-d3.stdout.log",
+    "bytes": 296,
+    "sha256": "0f48b32b8137ea53b7ab2d1b72e55219cb14db1b59d25349f74d7d7f4abd9d4e"
+  },
+  "stderr": {
+    "path": "c6-task-validate-d3.stderr.log",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  }
+}

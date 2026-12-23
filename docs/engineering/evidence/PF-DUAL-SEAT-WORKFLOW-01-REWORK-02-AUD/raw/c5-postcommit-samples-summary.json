@@ -1,0 +1,30 @@
+{
+  "first": "2026-12-23T13:30:59Z",
+  "last": "2026-12-23T13:37:01Z",
+  "blocks": 119,
+  "gaps": {
+    "max_ms": 4000,
+    "min_ms": 3000
+  },
+  "kinds": {
+    "builder wrapper": 118,
+    "npm run check": 111,
+    "npm test": 222,
+    "node test runner": 862,
+    "other": 28
+  },
+  "other_examples": [
+    "/usr/local/bin/node /Applications/My_everything/dsh/project-flow/.worktrees/pf-dual-seat-workflow-01-rework-02/src/cli.ts brief --task=/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/flow-brief-TWEAE",
+    "/usr/local/bin/node /Applications/My_everything/dsh/project-flow/.worktrees/pf-dual-seat-workflow-01-rework-02/src/cli.ts dispatch --task=/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/flow-brief-dr",
+    "/usr/local/bin/node /Applications/My_everything/dsh/project-flow/.worktrees/pf-dual-seat-workflow-01-rework-02/src/cli.ts brief --task=/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/flow-brief-knLRb",
+    "/usr/local/bin/node /Applications/My_everything/dsh/project-flow/.worktrees/pf-dual-seat-workflow-01-rework-02/src/cli.ts dispatch --task=/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/flow-brief-7f",
+    "/usr/local/bin/node /Applications/My_everything/dsh/project-flow/.worktrees/pf-dual-seat-workflow-01-rework-02/src/cli.ts brief --task=/Applications/My_everything/dsh/project-flow/.worktrees/pf-dual-s",
+    "/usr/local/bin/node /Applications/My_everything/dsh/project-flow/.worktrees/pf-dual-seat-workflow-01-rework-02/src/cli.ts brief --task=/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/flow-brief-jEOoe",
+    "/usr/local/bin/node /Applications/My_everything/dsh/project-flow/.worktrees/pf-dual-seat-workflow-01-rework-02/src/cli.ts check-return --task=tests/fixtures/check-return/bad-08/task.json --receipt=tes",
+    "/usr/local/bin/node /Applications/My_everything/dsh/project-flow/.worktrees/pf-dual-seat-workflow-01-rework-02/src/cli.ts check-return --task=/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/flow-cr-e",
+    "/usr/local/bin/node /Applications/My_everything/dsh/project-flow/.worktrees/pf-dual-seat-workflow-01-rework-02/src/cli.ts score --evidence=/Applications/My_everything/dsh/project-flow/.worktrees/pf-du",
+    "/usr/local/bin/node /Applications/My_everything/dsh/project-flow/.worktrees/pf-dual-seat-workflow-01-rework-02/src/cli.ts lesson add --to=project --from=/Applications/My_everything/dsh/project-flow/.w"
+  ],
+  "other_count": 28
+}
+max npm-run-check lines in one block: 1

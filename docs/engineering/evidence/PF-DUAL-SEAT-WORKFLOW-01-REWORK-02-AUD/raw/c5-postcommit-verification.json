@@ -1,0 +1,172 @@
+{
+  "manifest_sha256": "446bec8b7ea45ce5331c3c97c56d95d716b867d6bfa657458c9ecb73f014180d",
+  "manifest_bytes": 6383,
+  "refs_checked": 18,
+  "mismatches": 0,
+  "undeclared": [],
+  "missing": [],
+  "results": [
+    {
+      "name": "pre-procs.log",
+      "path": "pre-procs.log",
+      "expected_bytes": 109142,
+      "actual_bytes": 109142,
+      "expected_sha256": "4b8c84540e631d6c54bfcdfa9ee37765ee93bea5fbf2cff2e51d120b570a899b",
+      "actual_sha256": "4b8c84540e631d6c54bfcdfa9ee37765ee93bea5fbf2cff2e51d120b570a899b",
+      "ok": true
+    },
+    {
+      "name": "process-samples.log",
+      "path": "process-samples.log",
+      "expected_bytes": 1256918,
+      "actual_bytes": 1256918,
+      "expected_sha256": "88f334558ca2694c0acdd344e76cc40122d55f530eb52547fba9e9f477e7e729",
+      "actual_sha256": "88f334558ca2694c0acdd344e76cc40122d55f530eb52547fba9e9f477e7e729",
+      "ok": true
+    },
+    {
+      "name": "d3-tree-meta.txt",
+      "path": "d3-tree-meta.txt",
+      "expected_bytes": 1900,
+      "actual_bytes": 1900,
+      "expected_sha256": "51baff70f5e04603aa55ef1a3efc873a856d1e6a13b80e20e5e6756f448488e2",
+      "actual_sha256": "51baff70f5e04603aa55ef1a3efc873a856d1e6a13b80e20e5e6756f448488e2",
+      "ok": true
+    },
+    {
+      "name": "check-return-postcommit.stdout.log",
+      "path": "check-return-postcommit.stdout.log",
+      "expected_bytes": 452,
+      "actual_bytes": 452,
+      "expected_sha256": "bb1a6ffe2bc6899f6d64829fb0dd73007fbbe12111c89adaf9e2f3da54e448a3",
+      "actual_sha256": "bb1a6ffe2bc6899f6d64829fb0dd73007fbbe12111c89adaf9e2f3da54e448a3",
+      "ok": true
+    },
+    {
+      "name": "check-return-postcommit.stderr.log",
+      "path": "check-return-postcommit.stderr.log",
+      "expected_bytes": 0,
+      "actual_bytes": 0,
+      "expected_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "actual_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "ok": true
+    },
+    {
+      "name": "check-return-postcommit.exit",
+      "path": "check-return-postcommit.exit",
+      "expected_bytes": 2,
+      "actual_bytes": 2,
+      "expected_sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "actual_sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "ok": true
+    },
+    {
+      "name": "full-check.stdout_log",
+      "path": "full-check.stdout.log",
+      "expected_bytes": 308608,
+      "actual_bytes": 308608,
+      "expected_sha256": "b41e2b2f9431cd4c7851ab02b5ac919776387d093f5b418598885a246092a04a",
+      "actual_sha256": "b41e2b2f9431cd4c7851ab02b5ac919776387d093f5b418598885a246092a04a",
+      "ok": true
+    },
+    {
+      "name": "full-check.stderr_log",
+      "path": "full-check.stderr.log",
+      "expected_bytes": 0,
+      "actual_bytes": 0,
+      "expected_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "actual_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "ok": true
+    },
+    {
+      "name": "full-check.exit_file",
+      "path": "full-check.exit",
+      "expected_bytes": 2,
+      "actual_bytes": 2,
+      "expected_sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "actual_sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "ok": true
+    },
+    {
+      "name": "fixed-layout.stdout_log",
+      "path": "fixed-layout.stdout.log",
+      "expected_bytes": 1135,
+      "actual_bytes": 1135,
+      "expected_sha256": "37155899e51a3bc61aa5794b4e5eb422e6fc4f9d94520b45989929e4b9975b4c",
+      "actual_sha256": "37155899e51a3bc61aa5794b4e5eb422e6fc4f9d94520b45989929e4b9975b4c",
+      "ok": true
+    },
+    {
+      "name": "fixed-layout.stderr_log",
+      "path": "fixed-layout.stderr.log",
+      "expected_bytes": 0,
+      "actual_bytes": 0,
+      "expected_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "actual_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "ok": true
+    },
+    {
+      "name": "fixed-layout.exit_file",
+      "path": "fixed-layout.exit",
+      "expected_bytes": 2,
+      "actual_bytes": 2,
+      "expected_sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "actual_sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "ok": true
+    },
+    {
+      "name": "fixed-layout-custody.stdout_log",
+      "path": "fixed-layout-custody.stdout.log",
+      "expected_bytes": 45328,
+      "actual_bytes": 45328,
+      "expected_sha256": "4436bec929504ecefa53a581f6035df9cff98a1112a6938f70c4592ec69e7bb2",
+      "actual_sha256": "4436bec929504ecefa53a581f6035df9cff98a1112a6938f70c4592ec69e7bb2",
+      "ok": true
+    },
+    {
+      "name": "fixed-layout-custody.stderr_log",
+      "path": "fixed-layout-custody.stderr.log",
+      "expected_bytes": 0,
+      "actual_bytes": 0,
+      "expected_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "actual_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "ok": true
+    },
+    {
+      "name": "fixed-layout-custody.exit_file",
+      "path": "fixed-layout-custody.exit",
+      "expected_bytes": 2,
+      "actual_bytes": 2,
+      "expected_sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "actual_sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "ok": true
+    },
+    {
+      "name": "check_return_postcommit.stdout_log",
+      "path": "check-return-postcommit.stdout.log",
+      "expected_bytes": 452,
+      "actual_bytes": 452,
+      "expected_sha256": "bb1a6ffe2bc6899f6d64829fb0dd73007fbbe12111c89adaf9e2f3da54e448a3",
+      "actual_sha256": "bb1a6ffe2bc6899f6d64829fb0dd73007fbbe12111c89adaf9e2f3da54e448a3",
+      "ok": true
+    },
+    {
+      "name": "check_return_postcommit.stderr_log",
+      "path": "check-return-postcommit.stderr.log",
+      "expected_bytes": 0,
+      "actual_bytes": 0,
+      "expected_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "actual_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "ok": true
+    },
+    {
+      "name": "check_return_postcommit.exit_file",
+      "path": "check-return-postcommit.exit",
+      "expected_bytes": 2,
+      "actual_bytes": 2,
+      "expected_sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "actual_sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "ok": true
+    }
+  ]
+}

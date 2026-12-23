@@ -1,0 +1,40 @@
+set +e
+echo '=== AUD C1 binding / ancestry (read-only git) ==='
+date -u +%Y-%m-%dT%H:%M:%SZ
+echo '--- main HEAD/tree ---'
+git -C "/Applications/My_everything/dsh/project-flow" rev-parse HEAD main; git -C "/Applications/My_everything/dsh/project-flow" rev-parse 'main^{tree}'
+echo '--- D3 identity (sha, parents, subject, tree) ---'
+git -C "/Applications/My_everything/dsh/project-flow" show -s --format='%H%n%P%n%s%n%ci%n%T' 9d6c7d3ead0242ed964a00d71bee16a720a009a3
+echo '--- S3 identity ---'
+git -C "/Applications/My_everything/dsh/project-flow" show -s --format='%H%n%P%n%s%n%ci%n%T' ecd7fc991489bb5c038239d8ee83f00eb83bc52d
+echo '--- D2 identity ---'
+git -C "/Applications/My_everything/dsh/project-flow" show -s --format='%H%n%P%n%s%n%ci%n%T' 85be21205762f76eb71fdd2bffac849f0b568ff2
+echo '--- D0 identity ---'
+git -C "/Applications/My_everything/dsh/project-flow" show -s --format='%H%n%P%n%s%n%ci%n%T' 7ecb548ac10778d6201ccdfc41cf11b5e23d5afc
+echo '--- ancestry exits ---'
+git -C "/Applications/My_everything/dsh/project-flow" merge-base --is-ancestor 85be21205762f76eb71fdd2bffac849f0b568ff2 9d6c7d3ead0242ed964a00d71bee16a720a009a3; echo D2-ancestor-of-D3=$?
+git -C "/Applications/My_everything/dsh/project-flow" merge-base --is-ancestor 7ecb548ac10778d6201ccdfc41cf11b5e23d5afc 9d6c7d3ead0242ed964a00d71bee16a720a009a3; echo D0-ancestor-of-D3=$?
+git -C "/Applications/My_everything/dsh/project-flow" merge-base --is-ancestor ecd7fc991489bb5c038239d8ee83f00eb83bc52d 9d6c7d3ead0242ed964a00d71bee16a720a009a3; echo S3-ancestor-of-D3=$?
+git -C "/Applications/My_everything/dsh/project-flow" merge-base --is-ancestor 9d6c7d3ead0242ed964a00d71bee16a720a009a3 main; echo D3-is-ancestor-of-main=$?
+echo '--- original branch ---'
+git -C "/Applications/My_everything/dsh/project-flow" rev-parse refs/heads/pf-dual-seat-workflow-01
+echo '--- S3 old/new setup ---'
+git -C "/Applications/My_everything/dsh/project-flow" show -s --format='%H %P %s' 5667bda1395623d82b84e71ebe199f9e46d55d79
+echo '--- branches ---'
+git -C "/Applications/My_everything/dsh/project-flow" branch --list 'pf-dual-seat-workflow-01*' -v --no-abbrev
+echo '--- worktrees ---'
+git -C "/Applications/My_everything/dsh/project-flow" worktree list --porcelain | head -40
+echo '--- D3 worktree HEAD and status (porcelain v1, -uall) ---'
+git -C "/Applications/My_everything/dsh/project-flow"/.worktrees/pf-dual-seat-workflow-01-rework-02 rev-parse HEAD
+git -C "/Applications/My_everything/dsh/project-flow"/.worktrees/pf-dual-seat-workflow-01-rework-02 status --porcelain=v1 -uall; echo 'status-exit='$?
+echo '--- D2 worktree HEAD and status ---'
+git -C "/Applications/My_everything/dsh/project-flow"/.worktrees/pf-dual-seat-workflow-01-rework-01 rev-parse HEAD
+git -C "/Applications/My_everything/dsh/project-flow"/.worktrees/pf-dual-seat-workflow-01-rework-01 status --porcelain=v1 -uall; echo 'status-exit='$?
+echo '--- main worktree status ---'
+git -C "/Applications/My_everything/dsh/project-flow" status --porcelain=v1 -uall | head -20; echo 'status-exit='$?
+echo '--- widened AUD task equality main vs D3 (should be empty) ---'
+git -C "/Applications/My_everything/dsh/project-flow" diff --name-status main 9d6c7d3ead0242ed964a00d71bee16a720a009a3 -- docs/engineering/tasks/PF-DUAL-SEAT-WORKFLOW-01-REWORK-02-AUD.task.json docs/engineering/tasks/PF-DUAL-SEAT-WORKFLOW-01-REWORK-02.task.json docs/engineering/tasks/任务书-PF-DUAL-SEAT-WORKFLOW-01-REWORK-02-AUD.md docs/engineering/tasks/任务书-PF-DUAL-SEAT-WORKFLOW-01-REWORK-02.md
+echo '--- external postcommit dir presence/stat ---'
+ls -la "/Applications/My_everything/dsh/project-flow"/.scratch/next-phase-20261222/rework-02-postcommit | head -30
+echo '--- D3 receipt status? ---'
+git -C "/Applications/My_everything/dsh/project-flow" log --oneline -1 main

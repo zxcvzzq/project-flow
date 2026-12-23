@@ -1,0 +1,27 @@
+{
+  "label": "c4-exclusive-full-check-d3",
+  "argv": [
+    "npm",
+    "run",
+    "check"
+  ],
+  "cwd": "/Applications/My_everything/dsh/project-flow/.worktrees/pf-dual-seat-workflow-01-rework-02",
+  "node": "v24.14.1",
+  "platform": "darwin",
+  "started_utc": "2026-12-23T13:40:45.599Z",
+  "ended_utc": "2026-12-23T13:46:27.321Z",
+  "duration_ms": 341722,
+  "exit_code": 0,
+  "signal": null,
+  "error": null,
+  "stdout": {
+    "path": "c4-exclusive-full-check-d3.stdout.log",
+    "bytes": 308568,
+    "sha256": "b823b5fbc595b31e3def92c5667668f2a04ad95c8e6b3bcc756f4c7931b54ff9"
+  },
+  "stderr": {
+    "path": "c4-exclusive-full-check-d3.stderr.log",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  }
+}

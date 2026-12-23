@@ -1,0 +1,30 @@
+{
+  "label": "c6-receipt-helper-d3",
+  "argv": [
+    "node",
+    "src/tools/receipt-helper.ts",
+    "check",
+    "--task=docs/engineering/tasks/PF-DUAL-SEAT-WORKFLOW-01-REWORK-02.task.json",
+    "--receipt=docs/engineering/tasks/交付-PF-DUAL-SEAT-WORKFLOW-01-REWORK-02.md",
+    "--json"
+  ],
+  "cwd": "/Applications/My_everything/dsh/project-flow/.worktrees/pf-dual-seat-workflow-01-rework-02",
+  "node": "v24.14.1",
+  "platform": "darwin",
+  "started_utc": "2026-12-23T13:46:47.521Z",
+  "ended_utc": "2026-12-23T13:46:47.614Z",
+  "duration_ms": 93,
+  "exit_code": 0,
+  "signal": null,
+  "error": null,
+  "stdout": {
+    "path": "c6-receipt-helper-d3.stdout.log",
+    "bytes": 532,
+    "sha256": "b96b2a90ad9b21d804e343333cad86b3a694ba049ac1f44783f5665861354b06"
+  },
+  "stderr": {
+    "path": "c6-receipt-helper-d3.stderr.log",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  }
+}

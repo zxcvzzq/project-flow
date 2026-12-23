@@ -1,0 +1,11 @@
+d6b24a1a9c54da02bd2596b1e1305efb9a30a200f4af902ab6c185a32060e153  -
+5c3d5e3752fad419953d4516c7b60c9c10313b3a740b8feb63309eacdda32898  -
+  'tests/fixed-layout.test.ts': 'd6b24a1a9c54da02bd2596b1e1305efb9a30a200f4af902ab6c185a32060e153',
+ 72099840
+ 68485120
+ 68331520
+--- old-evidence diff D2..D3 ---
+       0
+--- run.ts readonly gate presence ---
+--- D3 src diff S3 ---
+       0

@@ -1,0 +1,13 @@
+{
+  "first": "2026-12-23T13:40:45Z",
+  "last": "2026-12-23T13:46:33Z",
+  "blocks": 169,
+  "gap_max_ms": 3000,
+  "gap_min_ms": 2000,
+  "max_npm_run_check_lines": 3,
+  "max_root_node_test_lines": 1,
+  "root_node_test_distinct": 1,
+  "root_examples": [
+    "node --test tests/adjudicate.test.ts tests/agent-runs.test.ts tests/approval-draft.test.ts tests/archive-inventory.test.ts tests/archive-res"
+  ]
+}

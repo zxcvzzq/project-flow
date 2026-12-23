@@ -1,0 +1,118 @@
+=== AUD C1 binding / ancestry (read-only git) ===
+2026-12-23T13:39:03Z
+--- main HEAD/tree ---
+2a3ec178ee172929299c895489414dafab82deed
+2a3ec178ee172929299c895489414dafab82deed
+99b3b24aa58a98a62b89df8e2123c6a7840a52ce
+--- D3 identity (sha, parents, subject, tree) ---
+9d6c7d3ead0242ed964a00d71bee16a720a009a3
+ecd7fc991489bb5c038239d8ee83f00eb83bc52d
+PF-DUAL-SEAT-WORKFLOW-01-REWORK-02: fix C7 archive buffer and sync custody digest
+2026-12-23 21:30:42 +0800
+2373e9e11c2cc502f2733a100f15b35ac250eb17
+--- S3 identity ---
+ecd7fc991489bb5c038239d8ee83f00eb83bc52d
+5667bda1395623d82b84e71ebe199f9e46d55d79
+chore(pf): freeze widened dual-seat rework-02 scope on rework branch
+2026-12-23 21:21:14 +0800
+1fce4c83e4d2b139888a70ca66e2942728da68f1
+--- D2 identity ---
+85be21205762f76eb71fdd2bffac849f0b568ff2
+10991526f9bf0a04fc0051edaabe3e00877e31fb
+PF-DUAL-SEAT-WORKFLOW-01-REWORK-01: close no-estimate writable reviewer bypass and record F1/F2 evidence
+2026-12-23 20:28:56 +0800
+f5987131589d2241f2dbf721ea1760e72ee033f0
+--- D0 identity ---
+7ecb548ac10778d6201ccdfc41cf11b5e23d5afc
+ab1b87087837b06501fe323f6a2ffdcd9870467a
+PF-DUAL-SEAT-WORKFLOW-01: offline dual-seat run/status MVP
+2026-12-23 19:21:41 +0800
+f35d86cad16dd64ee7ecd7a7d16488dd4a574fcc
+--- ancestry exits ---
+D2-ancestor-of-D3=0
+D0-ancestor-of-D3=0
+S3-ancestor-of-D3=0
+D3-is-ancestor-of-main=1
+--- original branch ---
+7ecb548ac10778d6201ccdfc41cf11b5e23d5afc
+--- S3 old/new setup ---
+5667bda1395623d82b84e71ebe199f9e46d55d79 85be21205762f76eb71fdd2bffac849f0b568ff2 chore(pf): freeze dual-seat rework-02 setup task on rework branch
+--- branches ---
++ pf-dual-seat-workflow-01           7ecb548ac10778d6201ccdfc41cf11b5e23d5afc PF-DUAL-SEAT-WORKFLOW-01: offline dual-seat run/status MVP
++ pf-dual-seat-workflow-01-rework-01 85be21205762f76eb71fdd2bffac849f0b568ff2 PF-DUAL-SEAT-WORKFLOW-01-REWORK-01: close no-estimate writable reviewer bypass and record F1/F2 evidence
++ pf-dual-seat-workflow-01-rework-02 9d6c7d3ead0242ed964a00d71bee16a720a009a3 PF-DUAL-SEAT-WORKFLOW-01-REWORK-02: fix C7 archive buffer and sync custody digest
+--- worktrees ---
+worktree /Applications/My_everything/dsh/project-flow
+HEAD 2a3ec178ee172929299c895489414dafab82deed
+branch refs/heads/main
+
+worktree /Applications/My_everything/dsh/project-flow/.worktrees/pf-dual-seat-workflow-01
+HEAD 7ecb548ac10778d6201ccdfc41cf11b5e23d5afc
+branch refs/heads/pf-dual-seat-workflow-01
+
+worktree /Applications/My_everything/dsh/project-flow/.worktrees/pf-dual-seat-workflow-01-rework-01
+HEAD 85be21205762f76eb71fdd2bffac849f0b568ff2
+branch refs/heads/pf-dual-seat-workflow-01-rework-01
+
+worktree /Applications/My_everything/dsh/project-flow/.worktrees/pf-dual-seat-workflow-01-rework-02
+HEAD 9d6c7d3ead0242ed964a00d71bee16a720a009a3
+branch refs/heads/pf-dual-seat-workflow-01-rework-02
+
+worktree /Applications/My_everything/dsh/project-flow/.worktrees/pf-token-02-eval-01
+HEAD bb16722f49d661e0fd5e95584fe13daad461e815
+branch refs/heads/pf-token-02-eval-01
+
+worktree /Applications/My_everything/dsh/project-flow/.worktrees/pf-token-02-eval-01-r2-setup
+HEAD b08bd629d3d9b3a9939b290d650830c03add0678
+branch refs/heads/pf-token-02-eval-01-r2-setup
+
+worktree /Applications/My_everything/dsh/project-flow/.worktrees/project-flow-eff-01
+HEAD af26f2a388ed347ed93756fda3cb24365740bb8d
+branch refs/heads/eff-01
+
+worktree /Applications/My_everything/dsh/project-flow/.worktrees/project-flow-eff-01-aud
+HEAD a45dc9073a847ef52de260fd971af033b4052879
+branch refs/heads/eff-01-aud
+
+worktree /Applications/My_everything/dsh/project-flow/.worktrees/project-flow-eff-01-fix
+HEAD 550995e97188c855ac03854f5c4ae16fce572f00
+branch refs/heads/eff-01-fix
+
+worktree /Applications/My_everything/dsh/project-flow/.worktrees/project-flow-eff-03
+HEAD ba6785b92ef9efacc3ba7a4c6e135ee6e7071eec
+branch refs/heads/eff-03
+
+--- D3 worktree HEAD and status (porcelain v1, -uall) ---
+9d6c7d3ead0242ed964a00d71bee16a720a009a3
+status-exit=0
+--- D2 worktree HEAD and status ---
+85be21205762f76eb71fdd2bffac849f0b568ff2
+status-exit=0
+--- main worktree status ---
+?? docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01-REWORK-02-AUD/raw/c1-binding.log
+?? docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01-REWORK-02-AUD/raw/c1-binding.out.log
+status-exit=0
+--- widened AUD task equality main vs D3 (should be empty) ---
+--- external postcommit dir presence/stat ---
+total 5368
+drwxr-xr-x@ 19 zhuzhaoqi  staff      608 Dec 23 21:37 .
+drwxr-xr-x@ 27 zhuzhaoqi  staff      864 Dec 23 21:30 ..
+-rw-r--r--@  1 zhuzhaoqi  staff        2 Dec 23 21:37 check-return-postcommit.exit
+-rw-r--r--@  1 zhuzhaoqi  staff        0 Dec 23 21:37 check-return-postcommit.stderr.log
+-rw-r--r--@  1 zhuzhaoqi  staff      452 Dec 23 21:37 check-return-postcommit.stdout.log
+-rw-r--r--@  1 zhuzhaoqi  staff     1900 Dec 23 21:37 d3-tree-meta.txt
+-rw-r--r--@  1 zhuzhaoqi  staff        2 Dec 23 21:36 fixed-layout-custody.exit
+-rw-r--r--@  1 zhuzhaoqi  staff        0 Dec 23 21:36 fixed-layout-custody.stderr.log
+-rw-r--r--@  1 zhuzhaoqi  staff    45328 Dec 23 21:36 fixed-layout-custody.stdout.log
+-rw-r--r--@  1 zhuzhaoqi  staff        2 Dec 23 21:36 fixed-layout.exit
+-rw-r--r--@  1 zhuzhaoqi  staff        0 Dec 23 21:36 fixed-layout.stderr.log
+-rw-r--r--@  1 zhuzhaoqi  staff     1135 Dec 23 21:36 fixed-layout.stdout.log
+-rw-r--r--@  1 zhuzhaoqi  staff        2 Dec 23 21:36 full-check.exit
+-rw-r--r--@  1 zhuzhaoqi  staff        0 Dec 23 21:36 full-check.stderr.log
+-rw-r--r--@  1 zhuzhaoqi  staff   308608 Dec 23 21:36 full-check.stdout.log
+-rw-r--r--@  1 zhuzhaoqi  staff     6383 Dec 23 21:37 manifest.json
+-rw-r--r--@  1 zhuzhaoqi  staff       80 Dec 23 21:37 manifest.json.sha256
+-rw-r--r--@  1 zhuzhaoqi  staff   109142 Dec 23 21:30 pre-procs.log
+-rw-r--r--@  1 zhuzhaoqi  staff  1256918 Dec 23 21:37 process-samples.log
+--- D3 receipt status? ---
+2a3ec17 chore(pf): widen dual-seat rework-02 scope to sync custody digest

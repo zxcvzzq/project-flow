@@ -1,0 +1,29 @@
+diff --git a/tests/fixed-layout-custody.test.ts b/tests/fixed-layout-custody.test.ts
+index 2c0a915..7fcddcc 100644
+--- a/tests/fixed-layout-custody.test.ts
++++ b/tests/fixed-layout-custody.test.ts
+@@ -745,7 +745,7 @@ const HISTORICAL_TEST_SHA256: Readonly<Record<string, string>> = Object.freeze({
+ // Reviewed new SHA-256 bindings for the migrated 01/02 tests inside private V' only.
+ // Never refreshed dynamically from the candidate file at runtime.
+ const MIGRATED_TEST_SHA256: Readonly<Record<string, string>> = Object.freeze({
+-  'tests/fixed-layout.test.ts': '5c3d5e3752fad419953d4516c7b60c9c10313b3a740b8feb63309eacdda32898',
++  'tests/fixed-layout.test.ts': 'd6b24a1a9c54da02bd2596b1e1305efb9a30a200f4af902ab6c185a32060e153',
+   'tests/fixed-layout-init.test.ts': 'd6c8aab7520778dcafb80ed81d69d9a1d82823ba1a07bbe3b87090affcbc3365',
+ });
+ 
+diff --git a/tests/fixed-layout.test.ts b/tests/fixed-layout.test.ts
+index e9e9185..397565a 100644
+--- a/tests/fixed-layout.test.ts
++++ b/tests/fixed-layout.test.ts
+@@ -932,8 +932,10 @@ test('C7 independent temp restore: removing only this slice leaves baseline S by
+   const tarPath = join(work, 'snapshot.tar');
+   const copyDir = join(work, 'copy');
+   mkdirSync(copyDir);
++  // REWORK-02 F3: the repository archive now exceeds 64MiB because committed evidence grows the tree.
++  // Keep the same byte-level snapshot comparison and raise only this archive capture buffer headroom.
+   const archive = execFileSync('git', ['--no-optional-locks', '-C', repoRoot, 'archive', '--format=tar', snapshotCommit], {
+-    env: isoEnv, maxBuffer: 64 * 1024 * 1024, stdio: ['ignore', 'pipe', 'pipe'],
++    env: isoEnv, maxBuffer: 256 * 1024 * 1024, stdio: ['ignore', 'pipe', 'pipe'],
+   });
+   writeFileSync(tarPath, archive);
+   execFileSync('tar', ['-xf', tarPath, '-C', copyDir], { stdio: ['ignore', 'pipe', 'pipe'] });

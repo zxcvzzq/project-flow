@@ -1,0 +1,31 @@
+{
+  "label": "aud-check-return",
+  "argv": [
+    "node",
+    "src/cli.ts",
+    "check-return",
+    "--task=docs/engineering/tasks/PF-DUAL-SEAT-WORKFLOW-01-REWORK-02-AUD.task.json",
+    "--receipt=docs/engineering/tasks/交付-PF-DUAL-SEAT-WORKFLOW-01-REWORK-02-AUD.md",
+    "--base=2a3ec178ee172929299c895489414dafab82deed",
+    "--json"
+  ],
+  "cwd": "/Applications/My_everything/dsh/project-flow",
+  "node": "v24.14.1",
+  "platform": "darwin",
+  "started_utc": "2026-12-23T13:49:44.259Z",
+  "ended_utc": "2026-12-23T13:49:44.577Z",
+  "duration_ms": 318,
+  "exit_code": 0,
+  "signal": null,
+  "error": null,
+  "stdout": {
+    "path": "aud-check-return.stdout.log",
+    "bytes": 460,
+    "sha256": "bb5a566b89b3d341f21f1a35f131216cc49bc6959ac114b42b007e7292609061"
+  },
+  "stderr": {
+    "path": "aud-check-return.stderr.log",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  }
+}

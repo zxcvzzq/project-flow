@@ -1,0 +1,108 @@
+=== AUD C2 F3 diff review evidence ===
+2026-12-23T13:39:10Z
+--- diff S3..D3 tests ---
+diff --git a/tests/fixed-layout-custody.test.ts b/tests/fixed-layout-custody.test.ts
+index 2c0a915..7fcddcc 100644
+--- a/tests/fixed-layout-custody.test.ts
++++ b/tests/fixed-layout-custody.test.ts
+@@ -745,7 +745,7 @@ const HISTORICAL_TEST_SHA256: Readonly<Record<string, string>> = Object.freeze({
+ // Reviewed new SHA-256 bindings for the migrated 01/02 tests inside private V' only.
+ // Never refreshed dynamically from the candidate file at runtime.
+ const MIGRATED_TEST_SHA256: Readonly<Record<string, string>> = Object.freeze({
+-  'tests/fixed-layout.test.ts': '5c3d5e3752fad419953d4516c7b60c9c10313b3a740b8feb63309eacdda32898',
++  'tests/fixed-layout.test.ts': 'd6b24a1a9c54da02bd2596b1e1305efb9a30a200f4af902ab6c185a32060e153',
+   'tests/fixed-layout-init.test.ts': 'd6c8aab7520778dcafb80ed81d69d9a1d82823ba1a07bbe3b87090affcbc3365',
+ });
+ 
+diff --git a/tests/fixed-layout.test.ts b/tests/fixed-layout.test.ts
+index e9e9185..397565a 100644
+--- a/tests/fixed-layout.test.ts
++++ b/tests/fixed-layout.test.ts
+@@ -932,8 +932,10 @@ test('C7 independent temp restore: removing only this slice leaves baseline S by
+   const tarPath = join(work, 'snapshot.tar');
+   const copyDir = join(work, 'copy');
+   mkdirSync(copyDir);
++  // REWORK-02 F3: the repository archive now exceeds 64MiB because committed evidence grows the tree.
++  // Keep the same byte-level snapshot comparison and raise only this archive capture buffer headroom.
+   const archive = execFileSync('git', ['--no-optional-locks', '-C', repoRoot, 'archive', '--format=tar', snapshotCommit], {
+-    env: isoEnv, maxBuffer: 64 * 1024 * 1024, stdio: ['ignore', 'pipe', 'pipe'],
++    env: isoEnv, maxBuffer: 256 * 1024 * 1024, stdio: ['ignore', 'pipe', 'pipe'],
+   });
+   writeFileSync(tarPath, archive);
+   execFileSync('tar', ['-xf', tarPath, '-C', copyDir], { stdio: ['ignore', 'pipe', 'pipe'] });
+--- removed lines in fixed-layout.test.ts diff ---
+-    env: isoEnv, maxBuffer: 64 * 1024 * 1024, stdio: ['ignore', 'pipe', 'pipe'],
+--- added lines in custody diff ---
+-  'tests/fixed-layout.test.ts': '5c3d5e3752fad419953d4516c7b60c9c10313b3a740b8feb63309eacdda32898',
++  'tests/fixed-layout.test.ts': 'd6b24a1a9c54da02bd2596b1e1305efb9a30a200f4af902ab6c185a32060e153',
+--- numstat S3..D3 tests+src ---
+1	1	tests/fixed-layout-custody.test.ts
+3	1	tests/fixed-layout.test.ts
+--- name-only tests/src S3..D3 ---
+tests/fixed-layout-custody.test.ts
+tests/fixed-layout.test.ts
+--- sha256 D3 fixed-layout.test.ts (git show) ---
+d6b24a1a9c54da02bd2596b1e1305efb9a30a200f4af902ab6c185a32060e153  -
+--- sha256 worktree file ---
+d6b24a1a9c54da02bd2596b1e1305efb9a30a200f4af902ab6c185a32060e153  /Applications/My_everything/dsh/project-flow/.worktrees/pf-dual-seat-workflow-01-rework-02/tests/fixed-layout.test.ts
+--- sha256 D3 fixed-layout-custody.test.ts ---
+8909f5a6d085baa6333dddaa7c4fbe77d775189073e15b6aa731ff9285f24bc6  -
+--- custody constant lines D3 ---
+const HISTORICAL_TEST_SHA256: Readonly<Record<string, string>> = Object.freeze({
+  'tests/fixed-layout.test.ts': '8e271525de24c51847e76001c96b2c6e60a0f0c829d47152bc526cee70cd5ac1',
+  'tests/fixed-layout-init.test.ts': 'b047936964ce30d14dcbeae297c0ca34daa08b47f9e34dec3a561f619d9bc6ea',
+});
+// Reviewed new SHA-256 bindings for the migrated 01/02 tests inside private V' only.
+// Never refreshed dynamically from the candidate file at runtime.
+const MIGRATED_TEST_SHA256: Readonly<Record<string, string>> = Object.freeze({
+  'tests/fixed-layout.test.ts': 'd6b24a1a9c54da02bd2596b1e1305efb9a30a200f4af902ab6c185a32060e153',
+  'tests/fixed-layout-init.test.ts': 'd6c8aab7520778dcafb80ed81d69d9a1d82823ba1a07bbe3b87090affcbc3365',
+});
+
+--- old D2/S3 fixed-layout sha256 ---
+5c3d5e3752fad419953d4516c7b60c9c10313b3a740b8feb63309eacdda32898  -
+5c3d5e3752fad419953d4516c7b60c9c10313b3a740b8feb63309eacdda32898  -
+--- archive byte sizes S3, D3, D2 ---
+ 68485120
+ 72099840
+ 68331520
+--- C7 slice/assertion markers in D3 file ---
+830:  const slicePaths = [
+837:  const isInSlice = (relPath: string): boolean => slicePaths.some((item) =>
+843:  assert.equal(isInSlice('docs/engineering/evidence/PF-LAYOUT-01'), true);
+844:  assert.equal(isInSlice('docs/engineering/evidence/PF-LAYOUT-01/manifest.json'), true);
+845:  assert.equal(isInSlice('docs/engineering/evidence/PF-LAYOUT-01-other/manifest.json'), false);
+846:  assert.equal(isInSlice('docs/engineering/tasks/PF-LAYOUT-01.task.json'), false);
+850:    env: isoEnv, maxBuffer: 64 * 1024 * 1024, stdio: ['ignore', 'pipe', 'pipe'],
+862:    if (isInSlice(record.path)) {
+863:      for (const item of slicePaths) {
+872:  assert.deepEqual([...matchedSlice].sort(), [...slicePaths].sort(), 'all 5 original slice items must be present in snapshot');
+877:    env: isoEnv, input: batchInput, maxBuffer: 128 * 1024 * 1024, stdio: ['pipe', 'pipe', 'pipe'],
+918:  const compareMaps = (exp: Map<string, { type: string; size?: number; sha?: string }>, act: Map<string, { type: string; size?: number; sha?: string }>): string[] => {
+938:    env: isoEnv, maxBuffer: 256 * 1024 * 1024, stdio: ['ignore', 'pipe', 'pipe'],
+942:  for (const path of slicePaths) {
+945:  for (const path of slicePaths) rmSync(join(copyDir, path), { recursive: true, force: true });
+948:  assert.deepEqual(compareMaps(expected, restored), []);
+956:  const makeMutated = (label: string, mutate: (dir: string) => void): string[] => {
+960:    return compareMaps(expected, fileMap(dir));
+962:  const byteEditDiffs = makeMutated('byte-edit', (dir) => {
+970:  const extraFileDiffs = makeMutated('extra-file', (dir) => {
+975:  const missingFileDiffs = makeMutated('missing-file', (dir) => {
+980:  const neighborDiffs = makeMutated('over-deleted-neighbor', (dir) => {
+--- test() count in D3 fixed-layout.test.ts ---
+9
+--- C1-C7 test titles ---
+209:test('C1 registry: 122 original rows, policy/role validation, 92 resolvable / 30 describe-only, copies and contract', () => {
+320:test('C2 positive paths: all 92 resolvable rows round-trip, stable repeats, boundaries and required examples', () => {
+420:test('C3 generator negatives: raw invalid names, types, ranges, reserved slots and describe-only refusals', () => {
+478:test('C3 classifier negatives: raw checks before normalization, boundaries, reserved names and mismatch', () => {
+555:test('C3 matched directory negatives without trailing slash preserve invalid reasons', () => {
+583:test('C4 real temp non-bare Git: four start positions, linked worktree identity and existing APIs', () => {
+657:test('C5 real failures and controllable probe doubles fail closed and name a stage and reason', () => {
+757:test('C6 isolation: pure import/locator leave trees, git metadata, sentinels and directories byte-identical', () => {
+824:test('C7 independent temp restore: removing only this slice leaves baseline S byte-identical', () => {
+--- D2..D3 src diff (F1 shared runTask gate unchanged) ---
+src-diff-lines-done
+--- D2..D3 tests diff numstat ---
+1	1	tests/fixed-layout-custody.test.ts
+3	1	tests/fixed-layout.test.ts

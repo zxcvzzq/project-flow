@@ -1,0 +1,31 @@
+{
+  "label": "c6-check-return-d3",
+  "argv": [
+    "node",
+    "src/cli.ts",
+    "check-return",
+    "--task=docs/engineering/tasks/PF-DUAL-SEAT-WORKFLOW-01-REWORK-02.task.json",
+    "--receipt=docs/engineering/tasks/交付-PF-DUAL-SEAT-WORKFLOW-01-REWORK-02.md",
+    "--base=ecd7fc991489bb5c038239d8ee83f00eb83bc52d",
+    "--json"
+  ],
+  "cwd": "/Applications/My_everything/dsh/project-flow/.worktrees/pf-dual-seat-workflow-01-rework-02",
+  "node": "v24.14.1",
+  "platform": "darwin",
+  "started_utc": "2026-12-23T13:46:47.675Z",
+  "ended_utc": "2026-12-23T13:46:48.086Z",
+  "duration_ms": 411,
+  "exit_code": 0,
+  "signal": null,
+  "error": null,
+  "stdout": {
+    "path": "c6-check-return-d3.stdout.log",
+    "bytes": 452,
+    "sha256": "bb1a6ffe2bc6899f6d64829fb0dd73007fbbe12111c89adaf9e2f3da54e448a3"
+  },
+  "stderr": {
+    "path": "c6-check-return-d3.stderr.log",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  }
+}

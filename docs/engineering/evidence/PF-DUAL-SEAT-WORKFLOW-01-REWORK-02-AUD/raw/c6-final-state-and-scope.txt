@@ -1,0 +1,102 @@
+== main status ==
+?? docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01-REWORK-02-AUD/
+== D3 status/head ==
+9d6c7d3ead0242ed964a00d71bee16a720a009a3
+       0
+== D2 status/head ==
+85be21205762f76eb71fdd2bffac849f0b568ff2
+       0
+== write set S3..D3 ==
+A	docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01-REWORK-02/BLOCKED-scope-custody-digest.md
+A	docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01-REWORK-02/C1-baseline-commit-scope.md
+A	docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01-REWORK-02/C2-f3-buffer-fix.md
+A	docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01-REWORK-02/C3-red-green-and-targeted.md
+A	docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01-REWORK-02/C4-f4-correction-and-history.md
+A	docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01-REWORK-02/C5-postcommit-exclusive-full-check.md
+A	docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01-REWORK-02/C6-scope-receipt-delivery.md
+A	docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01-REWORK-02/logs/archive-size-s3.stderr.log
+A	docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01-REWORK-02/logs/archive-size-s3.stdout.log
+A	docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01-REWORK-02/logs/check-return-precommit.stderr.log
+A	docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01-REWORK-02/logs/check-return-precommit.stdout.log
+A	docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01-REWORK-02/logs/docs-check-final.stderr.log
+A	docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01-REWORK-02/logs/docs-check-final.stdout.log
+A	docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01-REWORK-02/logs/docs-check.stderr.log
+A	docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01-REWORK-02/logs/docs-check.stdout.log
+A	docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01-REWORK-02/logs/post-fix-green-custody.stderr.log
+A	docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01-REWORK-02/logs/post-fix-green-custody.stdout.log
+A	docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01-REWORK-02/logs/post-fix-green-fixed-layout-v2.stderr.log
+A	docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01-REWORK-02/logs/post-fix-green-fixed-layout-v2.stdout.log
+A	docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01-REWORK-02/logs/post-fix-green-fixed-layout.stderr.log
+A	docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01-REWORK-02/logs/post-fix-green-fixed-layout.stdout.log
+A	docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01-REWORK-02/logs/pre-fix-custody-red.stderr.log
+A	docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01-REWORK-02/logs/pre-fix-custody-red.stdout.log
+A	docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01-REWORK-02/logs/pre-fix-red-fixed-layout.stderr.log
+A	docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01-REWORK-02/logs/pre-fix-red-fixed-layout.stdout.log
+A	docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01-REWORK-02/logs/precommit-full-check-exclusive.process-sampling.log
+A	docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01-REWORK-02/logs/precommit-full-check-exclusive.stderr.log
+A	docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01-REWORK-02/logs/precommit-full-check-exclusive.stdout.log
+A	docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01-REWORK-02/logs/precommit-full-check-final-pre-procs.stderr.log
+A	docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01-REWORK-02/logs/precommit-full-check-final-pre-procs.stdout.log
+A	docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01-REWORK-02/logs/precommit-full-check-final.process-sampling.log
+A	docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01-REWORK-02/logs/precommit-full-check-final.stderr.log
+A	docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01-REWORK-02/logs/precommit-full-check-final.stdout.log
+A	docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01-REWORK-02/logs/precommit-pre-procs.stderr.log
+A	docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01-REWORK-02/logs/precommit-pre-procs.stdout.log
+A	docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01-REWORK-02/logs/receipt-helper-check-final.stderr.log
+A	docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01-REWORK-02/logs/receipt-helper-check-final.stdout.log
+A	docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01-REWORK-02/logs/targeted-6-files-final.stderr.log
+A	docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01-REWORK-02/logs/targeted-6-files-final.stdout.log
+A	docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01-REWORK-02/logs/targeted-6-files.stderr.log
+A	docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01-REWORK-02/logs/targeted-6-files.stdout.log
+A	docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01-REWORK-02/logs/task-validate-final.stderr.log
+A	docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01-REWORK-02/logs/task-validate-final.stdout.log
+A	docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01-REWORK-02/logs/task-validate.stderr.log
+A	docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01-REWORK-02/logs/task-validate.stdout.log
+A	docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01-REWORK-02/logs/typecheck-final.stderr.log
+A	docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01-REWORK-02/logs/typecheck-final.stdout.log
+A	docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01-REWORK-02/logs/typecheck.stderr.log
+A	docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01-REWORK-02/logs/typecheck.stdout.log
+A	docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01-REWORK-02/manifests/archive-size-s3.json
+A	docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01-REWORK-02/manifests/check-return-precommit.json
+A	docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01-REWORK-02/manifests/docs-check-final.json
+A	docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01-REWORK-02/manifests/docs-check.json
+A	docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01-REWORK-02/manifests/post-fix-green-custody.json
+A	docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01-REWORK-02/manifests/post-fix-green-fixed-layout-v2.json
+A	docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01-REWORK-02/manifests/post-fix-green-fixed-layout.json
+A	docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01-REWORK-02/manifests/pre-fix-custody-red.json
+A	docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01-REWORK-02/manifests/pre-fix-red-fixed-layout.json
+A	docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01-REWORK-02/manifests/precommit-full-check-exclusive.json
+A	docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01-REWORK-02/manifests/precommit-full-check-final-pre-procs.json
+A	docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01-REWORK-02/manifests/precommit-full-check-final.json
+A	docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01-REWORK-02/manifests/precommit-pre-procs.json
+A	docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01-REWORK-02/manifests/receipt-helper-check-final.json
+A	docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01-REWORK-02/manifests/targeted-6-files-final.json
+A	docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01-REWORK-02/manifests/targeted-6-files.json
+A	docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01-REWORK-02/manifests/task-validate-final.json
+A	docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01-REWORK-02/manifests/task-validate.json
+A	docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01-REWORK-02/manifests/typecheck-final.json
+A	docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01-REWORK-02/manifests/typecheck.json
+A	docs/engineering/tasks/交付-PF-DUAL-SEAT-WORKFLOW-01-REWORK-02.md
+M	tests/fixed-layout-custody.test.ts
+M	tests/fixed-layout.test.ts
+== diff check exit ==
+exit=0
+== diff summary (modes/symlinks/binary) ==
+ create mode 100644 docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01-REWORK-02/BLOCKED-scope-custody-digest.md
+ create mode 100644 docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01-REWORK-02/C1-baseline-commit-scope.md
+ create mode 100644 docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01-REWORK-02/C2-f3-buffer-fix.md
+ create mode 100644 docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01-REWORK-02/C3-red-green-and-targeted.md
+ create mode 100644 docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01-REWORK-02/C4-f4-correction-and-history.md
+ create mode 100644 docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01-REWORK-02/C5-postcommit-exclusive-full-check.md
+ create mode 100644 docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01-REWORK-02/C6-scope-receipt-delivery.md
+ create mode 100644 docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01-REWORK-02/logs/archive-size-s3.stderr.log
+ create mode 100644 docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01-REWORK-02/logs/archive-size-s3.stdout.log
+ create mode 100644 docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01-REWORK-02/logs/check-return-precommit.stderr.log
+== D2..D3 changed path categories ==
+A	docs/engineering/tasks/PF-DUAL-SEAT-WORKFLOW-01-REWORK-02-AUD.task.json
+A	docs/engineering/tasks/PF-DUAL-SEAT-WORKFLOW-01-REWORK-02.task.json
+A	docs/engineering/tasks/交付-PF-DUAL-SEAT-WORKFLOW-01-REWORK-02.md
+A	docs/engineering/tasks/任务书-PF-DUAL-SEAT-WORKFLOW-01-REWORK-02-AUD.md
+A	docs/engineering/tasks/任务书-PF-DUAL-SEAT-WORKFLOW-01-REWORK-02.md
+M	tests/fixed-layout-custody.test.ts
+M	tests/fixed-layout.test.ts
