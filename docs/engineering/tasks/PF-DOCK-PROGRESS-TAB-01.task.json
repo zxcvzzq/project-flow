@@ -1,0 +1,248 @@
+{
+  "id": "PF-DOCK-PROGRESS-TAB-01",
+  "title": "DSH 路由配置 Dock 面板整合只读「进度」Tab（@local/dsh-pf-route-config 双 Tab 消费 flow progress --json）",
+  "plan_version": 1,
+  "preparation_status": "prepared",
+  "depends_on_steps": [
+    "PF-CLI-PROGRESS-01",
+    "PF-CLI-PROGRESS-01-REWORK-01"
+  ],
+  "role": "builder",
+  "owner": "builder-dock-progress-tab-01",
+  "reviewer": "lead",
+  "risk": "L2",
+  "review_level": "L2",
+  "read_only": false,
+  "repo": {
+    "path": "/Applications/My_everything/dsh/project-flow",
+    "branch": "main",
+    "head": "d503b271631c7b7622196a3ef07a7b917fbd5ca9",
+    "tree": "b5d2415a0d789e282152c2cf68cabdb666e2ec44"
+  },
+  "objective": "按已定案设计 docs/engineering/plans/next-phase-20261224/DOCK-PROGRESS-TAB.md（采纳 lead 全部技术决策：方案 A1、严格显式路径配置、标题「PF 模型路由与进度」、折叠头仅在成功加载后追加进度且不阻塞路由 Tab、零轮询只读），将项目进度展示整合进既有 DSH Web 插件 @local/dsh-pf-route-config 的 conversation.input.dock 面板，做成两个 Tab（默认「路由配置」，第二 Tab「进度」），取代手工调用 dsh-genui render_ui 的独立常驻进度面板。在 Host 侧新增严格只读模块 dsh-pf-route-config/src/progress-service.js 并于 index.js 新增唯一只读端点 GET /pf-route-config/progress（沿用同源 owner 鉴权，以异步 execFile shell:false 调用公开 flow progress --json 并做白名单脱敏投影，无写盘、无隐式回退、无动态 ESM 导入）；在 client.js 复用同一折叠头与 DSH CSS 变量增加双 Tab 与只读进度视图。严禁改动 src/service.js、src/routing.js、package.json、cordis.patch.yml 及既有路由保存/预览/撤回语义，严禁修改 project-flow 主源码/旧测试/MCP/skills，不新增任何外部依赖。",
+  "dependencies": [
+    "已满足前置：PF-CLI-PROGRESS-01 与 PF-CLI-PROGRESS-01-REWORK-01 均已通过独立审计并合入 main（d503b271631c7b7622196a3ef07a7b917fbd5ca9），flow progress --json 已就绪。",
+    "待 lead 审签并将 DOCK-PROGRESS-TAB.md、本任务包/书与成对审计任务包/书 PF-DOCK-PROGRESS-TAB-01-AUD 移入正式目录并提交冻结 setup 提交 S 后派工。",
+    "开工前须核对 lead 绑定的 PF_SETUP_OID（S 完整 40 位 OID）与独立干净工作树 PF_WORKTREE；缺绑定或工作树非 clean 立即停报 BLOCKED。"
+  ],
+  "required_reading": [
+    {
+      "path": "AGENTS.md",
+      "section": "角色边界、写集、经验闭环与硬规则"
+    },
+    {
+      "path": "skills/project-flow-builder/SKILL.md",
+      "section": "builder 施工、证据留存、十节回执与机械自检流程"
+    },
+    {
+      "path": "docs/engineering/plans/next-phase-20261224/DOCK-PROGRESS-TAB.md",
+      "section": "已定案设计、文件变更矩阵、Host/Client 详细签名与离线验收清单"
+    },
+    {
+      "path": "dsh-pf-route-config/index.js",
+      "section": "Host 鉴权 verifySameOriginBrowserCaller 与既有 7 个路由端点"
+    },
+    {
+      "path": "dsh-pf-route-config/src/service.js",
+      "section": "inspectModelsPath / hasUnsafeAncestorSymlink 安全校验参照（只读不改）"
+    },
+    {
+      "path": "dsh-pf-route-config/client.js",
+      "section": "PfRouteConfigPanel、CSS_TEXT、内联 en/zh locale 与 conversation.input.dock 槽位注册"
+    },
+    {
+      "path": "dsh-pf-route-config/test/bundle.test.mjs",
+      "section": "既有包结构与静态安全守卫断言"
+    },
+    {
+      "path": "src/core/progress.ts",
+      "section": "ProgressReport JSON 字段与枚举契约（只读不改）"
+    }
+  ],
+  "allowed_paths": [
+    "dsh-pf-route-config/src/progress-service.js",
+    "dsh-pf-route-config/index.js",
+    "dsh-pf-route-config/client.js",
+    "dsh-pf-route-config/locale/zh.json",
+    "dsh-pf-route-config/locale/en.json",
+    "dsh-pf-route-config/README.md",
+    "dsh-pf-route-config/docs/DETAIL.md",
+    "dsh-pf-route-config/test/bundle.test.mjs",
+    "dsh-pf-route-config/test/progress-service.test.mjs",
+    "dsh-pf-route-config/test/host-progress-endpoint.test.mjs",
+    "docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01/**",
+    "docs/engineering/tasks/交付-PF-DOCK-PROGRESS-TAB-01.md"
+  ],
+  "forbidden_paths": [
+    ".git/**",
+    ".worktrees/**",
+    "dsh-pf-route-config/src/service.js",
+    "dsh-pf-route-config/src/routing.js",
+    "dsh-pf-route-config/package.json",
+    "dsh-pf-route-config/cordis.patch.yml",
+    "dsh-pf-route-config/icon.svg",
+    "dsh-pf-route-config/test/routing.test.mjs",
+    "dsh-pf-route-config/test/service.test.mjs",
+    "src/**",
+    "tests/**",
+    "plugin/**",
+    "skills/**",
+    "scripts/**",
+    "package.json",
+    "package-lock.json",
+    "tsconfig.json",
+    "tsconfig.build.json",
+    ".flow.json",
+    "gate.json",
+    "models.json",
+    "models.example.json",
+    "README.md",
+    "docs/DESIGN.md",
+    "docs/kit/**",
+    "docs/engineering/plans/**",
+    "docs/engineering/review/**",
+    "docs/engineering/ledger/**",
+    "docs/engineering/experience/**",
+    "docs/engineering/audit/**",
+    "docs/engineering/tasks/PF-DOCK-PROGRESS-TAB-01.task.json",
+    "docs/engineering/tasks/任务书-PF-DOCK-PROGRESS-TAB-01.md",
+    "docs/engineering/tasks/PF-DOCK-PROGRESS-TAB-01-AUD.task.json",
+    "docs/engineering/tasks/任务书-PF-DOCK-PROGRESS-TAB-01-AUD.md",
+    "docs/engineering/tasks/交付-PF-DOCK-PROGRESS-TAB-01-AUD.md",
+    "docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01-AUD/**"
+  ],
+  "criteria": [
+    {
+      "id": "C1",
+      "statement": "Host 只读进度服务与受控 GET 端点（方案 A1 定案）。新增 dsh-pf-route-config/src/progress-service.js，导出 inspectProgressConfig(cfg)、projectProgressForPanel(rawReport, meta) 与 createProgressService(options)：仅使用 node:child_process 的异步 execFile（显式 shell:false、默认 timeout 10s、maxBuffer 2MB、GIT_OPTIONAL_LOCKS=0、严禁 exec/execSync/spawn shell/动态 ESM 导入内部 progress 模块/任何写盘 fs API）调用公开 CLI `flow progress --dir=<projectDir> --review-scope=<scope> --review-limit=<n> --json`；严格显式校验 PF_PROGRESS_PROJECT_DIR（缺省返 PROGRESS_DIR_MISSING，绝不回退 cwd/~/.dsh/models 目录；非绝对/符号链接/非系统祖先链接/非目录/异 UID/group-world 可写均返 PROGRESS_DIR_UNSAFE）与 PF_PROGRESS_CLI_ENTRY（缺省返 PROGRESS_CLI_MISSING；仅允许 basename 匹配 ^cli\\.(js|mjs|ts)$ 的合法普通文件）；实现同 (reviewScope, reviewLimit) 的 in-flight 并发合并、白名单字段投影（剥离宿主机绝对路径与超限诊断）及错误脱敏（503/504/502）。在 dsh-pf-route-config/index.js 仅新增 GET /pf-route-config/progress（沿用 verifySameOriginBrowserCaller 同源 owner+cookie+x-pf-route-ui 鉴权，严格校验 reviewScope=all|plan 与 reviewLimit=1..20，非 GET 返回 405+Allow:GET，不注册 ctx.tools）；既有 7 个路由端点及 src/service.js、src/routing.js 零字节改动。",
+      "evidence": "docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01/C1-host-progress-service.md"
+    },
+    {
+      "id": "C2",
+      "statement": "同一 Dock 面板双 Tab 整合、折叠头约束与只读进度视图。修改 dsh-pf-route-config/client.js，复用 conversation.input.dock 槽位、折叠头 .pf-rc-header 与 DSH CSS 变量，标题更新为「PF 模型路由与进度」（en: PF Routing & Progress），新增 WAI-ARIA 双 Tab（role=tablist/tab/tabpanel，默认 activeTab='routing'，按钮具备 data-testid='pf-rc-tab-routing' 与 'pf-rc-tab-progress'）。严格遵守按需加载与零阻塞：挂载时只加载原路由配置，绝不在挂载时拉取进度；仅在首次切至进度 Tab 或显式点击刷新/切换 reviewScope(all|plan) 时发 GET /pf-route-config/progress（零 setInterval/setTimeout 轮询、零 localStorage/sessionStorage）；折叠头摘要仅在进度成功加载且 plan.state==='known' 时在路由摘要后轻度追加「· 进度 X/Y」，加载失败绝不覆盖路由摘要或阻塞路由 Tab。抽离只读视图 PfProgressTabView，完整呈现任务完成度、状态分布、并行当前/下一项/后续任务、未采纳审计回执、最近审核单与审核通过率（诚实呈现 unknown/partial，绝不把 unknown 显示成 0/0 或 0%）。路由 Tab 的预览/确认保存/取消重试/撤回与 Escape 交互零回归，切 Tab 绝不触发 apply/rollback 或泄露内存 token。",
+      "evidence": "docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01/C2-client-dual-tab-ui.md"
+    },
+    {
+      "id": "C3",
+      "statement": "中英文文案、插件文档与静态安全守卫更新。同步更新 dsh-pf-route-config/client.js 内置 en/zh 文案表、dsh-pf-route-config/locale/zh.json 与 en.json（meta.title 统一为「PF 模型路由与进度」/「PF Routing & Progress」）、dsh-pf-route-config/README.md 与 dsh-pf-route-config/docs/DETAIL.md（补齐双 Tab、显式环境变量 PF_PROGRESS_PROJECT_DIR 与 PF_PROGRESS_CLI_ENTRY、只读边界与停用/撤回说明，满足 DOC-01）。更新 dsh-pf-route-config/test/bundle.test.mjs：对 ['index.js','client.js','src/routing.js','src/service.js'] 维持既有零 child_process / 零 src/cli.ts / 零 localStorage / 零 sessionStorage 禁令一字不松；对新增 src/progress-service.js 增加 node --check 与专项安全守卫（禁止 exec(/execSync(/shell:true/写盘 fs API/动态 import progress/ctx.tools）；对 client.js 增加默认 routing Tab、tablist、两枚 tab testid 与零定时器轮询守卫断言。",
+      "evidence": "docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01/C3-locale-docs-guards.md"
+    },
+    {
+      "id": "C4",
+      "statement": "离线测试、先红后绿原件落仓、插件全测与 OP-008 独占根仓全量门禁。新增 dsh-pf-route-config/test/progress-service.test.mjs（>=16 个独立 test）与 dsh-pf-route-config/test/host-progress-endpoint.test.mjs（>=8 个独立 test），仅用 Node 内置 node:test/node:assert 与临时目录/临时 git 仓，覆盖：inspectProgressConfig 全负例（缺失/相对/符号链接/非系统祖先链接/0777 权限/非法 CLI 后缀）；白名单投影（6/6、并行 nextParallel、changes_requested、plan.state='unknown'、passRate 'partial'/'unknown'、unadoptedAuditReceipts、绝对路径零泄露）；并发去重；CLI 非 0/超时/坏 JSON/错 schema 脱敏错误；GET/405/400/401/403 端点契约与原有 7 路由零受影响；以及真实 `node src/cli.ts progress --json` 临时仓集成与前后目录 SHA-256 零写入证明。先写测试记录真实首红（exit 1）→ 实现后同命令转绿（exit 0），全部红/绿/插件测试/语法检查/typecheck/docs:check/独占全量日志持久保存至 docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01/。运行插件全部 5 份测试（含未改动 routing.test.mjs、service.test.mjs）、5 份插件 JS 的 node --check、npm run typecheck、npm run docs:check 与 OP-008 独占根仓 npm run check（含 pre/mid/post ps 采样）全部真实 exit 0。",
+      "evidence": "docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01/C4-tests-and-full-check.md"
+    },
+    {
+      "id": "C5",
+      "statement": "窄写集、机械自检、十节回执与 READY_FOR_REVIEW 本地交付提交。相对 `${PF_SETUP_OID:?}` 的 `git -c core.quotePath=false diff --name-status --no-renames` 严格仅含 allowed_paths 12 类路径，src/service.js、src/routing.js、package.json、cordis.patch.yml 及根仓 src/**、tests/** 零字节变动，无新增依赖/符号链接/二进制，`git diff --check ${PF_SETUP_OID:?}` exit 0。实跑 `task validate`、`task preflight`、`receipt check` 与 `delivery check --task=docs/engineering/tasks/PF-DOCK-PROGRESS-TAB-01.task.json --receipt=docs/engineering/tasks/交付-PF-DOCK-PROGRESS-TAB-01.md --base=${PF_SETUP_OID:?} --json`（覆盖 DOC-01 两份插件文档）全部 exit 0；十节回执完整写齐未验证（含未在真实 DSH 浏览器宿主视觉实测）、自决、经验与本次发现，状态仅标 `READY_FOR_REVIEW`，独立交付分支本地 commit，绝不触碰 main/gate/push。",
+      "evidence": "docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01/C5-scope-and-delivery.md"
+    }
+  ],
+  "non_goals": [
+    "不修改 dsh-pf-route-config/src/service.js、src/routing.js、package.json、cordis.patch.yml、icon.svg、test/routing.test.mjs 或 test/service.test.mjs，不新增任何外部依赖。",
+    "不采用动态 ESM 导入 project-flow 内部模块，不在插件内复制第二份进度推导逻辑。",
+    "不实现定时轮询、WebSocket 推送、浏览器存储持久化或任何进度 Tab 写操作按钮。",
+    "不修改 project-flow 主 CLI（src/**、tests/**）、plugin/mcp-server.mjs 或 skills/**，不调用真实模型/网络/DSH 浏览器宿主。"
+  ],
+  "estimate": {
+    "minutes": 90,
+    "extensionMinutes": 45,
+    "basis": "新增 Host 只读进度服务模块（execFile+路径校验+并发合并+脱敏投影）+ 1 个 GET 端点 + client.js 双 Tab React/CSS/i18n 改造 + >=24 个离线单测 + 独占全量门禁，零外部依赖。",
+    "confidence": "high"
+  },
+  "delivery": {
+    "requireCommit": true,
+    "checkReturn": true,
+    "base": "HEAD"
+  },
+  "output_schema": {
+    "sections": [
+      "一句话结果",
+      "变更文件",
+      "逐条判据结论",
+      "验证证据",
+      "未验证",
+      "自决记录",
+      "需要人工复核",
+      "需要决定",
+      "经验系统交付检查",
+      "本次发现"
+    ],
+    "receipt": "docs/engineering/tasks/交付-PF-DOCK-PROGRESS-TAB-01.md",
+    "format": "delivery_receipt",
+    "status_values": [
+      "READY_FOR_REVIEW",
+      "DONE_WITH_UNVERIFIED",
+      "BLOCKED"
+    ],
+    "max_words": 3000
+  },
+  "experience": {
+    "note": "2026-12-24 在仓库根只读执行三源 `lesson suggest --include-kit`（builder + src/commands + 兼容；builder + src/core + 测试；auditor + 证据；均 exit 0）：operator.state=ok（entries=12），project 命中 L-001，kit.state=unavailable（/Applications/My_everything/dsh/多Agent动态并行工程启动包/06-通用经验 不存在，未检索，不称无匹配）。选入 L-001、OP-002、OP-008；拒绝 OP-003、OP-009、OP-012。",
+    "candidates": [
+      {
+        "id": "L-001",
+        "rule": "跨入口复用判定时，先加“同一份无记录输入分别跑两个入口”的一致性测试，再考虑抽共享纯函数；只复制条件分支必须可见、可测、可回收。",
+        "why": "Host 进度服务必须直接消费 `flow progress --json` 输出并做真实 CLI 子进程集成测试验证口径一致，严禁在插件侧重写第二套进度判定逻辑。",
+        "hit": "project; tag 测试",
+        "evidence": "project ledger L-001；2026-12-24 `lesson suggest --include-kit --role=builder --path=src/core --tag=测试 --limit=6 --json`"
+      },
+      {
+        "id": "OP-002",
+        "rule": "新增非阻断 warning 前先枚举 stderr 消费者（透传层、“无警告”夹具、空 stderr 断言），给夹具补“显式无”内容再落实现；不要把“不改退出码”当成“无兼容成本”。",
+        "why": "Host 仅解析 `flow progress --json` 的单行 stdout 且要求 stderr 为空，同时保证进度错误不影响既有路由 `/state` 响应与 UI 提示。",
+        "hit": "operator; tag 兼容",
+        "evidence": "operator ledger OP-002；2026-12-24 `lesson suggest --include-kit --role=builder --path=src/commands --tag=兼容 --limit=6 --json`"
+      },
+      {
+        "id": "OP-008",
+        "rule": "全量测试门禁必须在独占且无重复进程的负载环境下运行；每次只保留一个全量 check 进程，其余会话先等待或分时复跑，失败时先核对并发进程再归因代码",
+        "why": "提交前跑根仓 `npm run check` 必须先采样 `ps` 确认零并发并落盘 pre/mid/post 采样日志。",
+        "hit": "operator; tag 测试",
+        "evidence": "operator ledger OP-008；2026-12-24 `lesson suggest --include-kit --role=builder --path=src/core --tag=测试 --limit=6 --json`"
+      }
+    ],
+    "rejected": [
+      {
+        "id": "OP-003",
+        "reason": "linked worktree git hooks 路径经验；本任务不操作 git hooks。"
+      },
+      {
+        "id": "OP-009",
+        "reason": "封存临时锁与清单顺序经验；本任务新增进度端点严格只读，不写锁或清单。"
+      },
+      {
+        "id": "OP-012",
+        "reason": "预算 reserve/begin 生命周期经验；本任务不涉及运行预算闸。"
+      }
+    ]
+  },
+  "doc_impact": {
+    "update": [
+      "dsh-pf-route-config/README.md",
+      "dsh-pf-route-config/docs/DETAIL.md"
+    ],
+    "note": "同步更新插件文档中的双 Tab 入口、显式环境变量 PF_PROGRESS_PROJECT_DIR / PF_PROGRESS_CLI_ENTRY 与只读边界；不修改仓库根 README、docs/DESIGN.md、AGENTS.md 或 skills。"
+  },
+  "decision": {
+    "needs": "lead",
+    "blocking": true,
+    "question": "是否审签 PF-DOCK-PROGRESS-TAB-01 与成对审计 PF-DOCK-PROGRESS-TAB-01-AUD，并将最终设计/任务迁入正式目录冻结 setup 提交 S 后派工？",
+    "options": [
+      "A（迁入正式目录冻结 setup S，派 builder 实现并交付 D 后再绑定对象派独立审计）",
+      "B（微调 UI 文案或白名单字段上限后再冻结）"
+    ],
+    "recommendation": "A：全部技术选型已按 LEAD-DECISIONS-LATER-TASKS.md 定案，写集与路由写服务严格隔离，可立即进入实施。",
+    "consequence": "签收仅授权离线实现与交付 READY_FOR_REVIEW，不替代独立审计、真实 DSH 隔离 profile 联调、gate 或 push。"
+  },
+  "authoring": {
+    "seat": "agy neon xhigh",
+    "output_ref": "agy-neon-xhigh/PF-DOCK-PROGRESS-TAB-01/v1",
+    "content_sha256": "a7ddae09ec94d6ee638911caac3fc2c46cef501a695db30b625392c6e4de21fe",
+    "waiver": {
+      "approval_ref": "owner-session-2026-12-23-planner-agy-neon-xhigh (负责人2026-12-23会话指示改用 agy neon xhigh 做 planner)",
+      "reason": "负责人 2026-12-23 在会话中明确指示：『之后planner 没有astra了，用agy的neon xhigh做planner吧』。本任务包与任务书由 agy neon xhigh 实际起草，不冒充 Astra，亦不替代 lead 审签、独立审计或 gate。",
+      "substitute": "agy neon xhigh"
+    }
+  }
+}
