@@ -1,0 +1,117 @@
+# run 2026-12-23T21:08:50Z
+# baseline S=35709be90fa08549eee84c9bb0ff76b7c1eb1732
+# command: git status --porcelain=v1 -uall
+A  docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01/C1-host-progress-service.md
+A  docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01/C2-client-dual-tab-ui.md
+A  docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01/C3-locale-docs-guards.md
+A  docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01/C4-tests-and-full-check.md
+A  docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01/C5-check-return.log
+A  docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01/C5-delivery-check.log
+A  docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01/C5-receipt-check.log
+A  docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01/C5-scope-and-delivery.md
+AM docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01/C5-scope-check.log
+A  docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01/C5-task-preflight.log
+A  docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01/C5-task-validate.log
+A  docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01/docs-check.log
+A  docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01/full-check.log
+A  docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01/green-post-implementation.log
+A  docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01/op008-driver.log
+A  docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01/op008-ps-mid.log
+A  docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01/op008-ps-post.log
+A  docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01/op008-ps-pre.log
+A  docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01/plugin-all-tests.log
+A  docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01/red-pre-implementation.log
+A  docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01/syntax-check.log
+A  docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01/typecheck.log
+A  "docs/engineering/tasks/\344\272\244\344\273\230-PF-DOCK-PROGRESS-TAB-01.md"
+M  dsh-pf-route-config/README.md
+M  dsh-pf-route-config/client.js
+M  dsh-pf-route-config/docs/DETAIL.md
+M  dsh-pf-route-config/index.js
+M  dsh-pf-route-config/locale/en.json
+M  dsh-pf-route-config/locale/zh.json
+A  dsh-pf-route-config/src/progress-service.js
+M  dsh-pf-route-config/test/bundle.test.mjs
+A  dsh-pf-route-config/test/host-progress-endpoint.test.mjs
+A  dsh-pf-route-config/test/progress-service.test.mjs
+# command: git -c core.quotePath=false diff --cached --name-status --no-renames S
+A	docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01/C1-host-progress-service.md
+A	docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01/C2-client-dual-tab-ui.md
+A	docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01/C3-locale-docs-guards.md
+A	docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01/C4-tests-and-full-check.md
+A	docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01/C5-check-return.log
+A	docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01/C5-delivery-check.log
+A	docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01/C5-receipt-check.log
+A	docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01/C5-scope-and-delivery.md
+A	docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01/C5-scope-check.log
+A	docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01/C5-task-preflight.log
+A	docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01/C5-task-validate.log
+A	docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01/docs-check.log
+A	docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01/full-check.log
+A	docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01/green-post-implementation.log
+A	docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01/op008-driver.log
+A	docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01/op008-ps-mid.log
+A	docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01/op008-ps-post.log
+A	docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01/op008-ps-pre.log
+A	docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01/plugin-all-tests.log
+A	docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01/red-pre-implementation.log
+A	docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01/syntax-check.log
+A	docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01/typecheck.log
+A	docs/engineering/tasks/交付-PF-DOCK-PROGRESS-TAB-01.md
+M	dsh-pf-route-config/README.md
+M	dsh-pf-route-config/client.js
+M	dsh-pf-route-config/docs/DETAIL.md
+M	dsh-pf-route-config/index.js
+M	dsh-pf-route-config/locale/en.json
+M	dsh-pf-route-config/locale/zh.json
+A	dsh-pf-route-config/src/progress-service.js
+M	dsh-pf-route-config/test/bundle.test.mjs
+A	dsh-pf-route-config/test/host-progress-endpoint.test.mjs
+A	dsh-pf-route-config/test/progress-service.test.mjs
+# command: git -c core.quotePath=false diff --cached --stat S
+ .../C1-host-progress-service.md                    |   36 +
+ .../C2-client-dual-tab-ui.md                       |   36 +
+ .../C3-locale-docs-guards.md                       |   29 +
+ .../C4-tests-and-full-check.md                     |   34 +
+ .../PF-DOCK-PROGRESS-TAB-01/C5-check-return.log    |    4 +
+ .../PF-DOCK-PROGRESS-TAB-01/C5-delivery-check.log  |    4 +
+ .../PF-DOCK-PROGRESS-TAB-01/C5-receipt-check.log   |    4 +
+ .../C5-scope-and-delivery.md                       |   39 +
+ .../PF-DOCK-PROGRESS-TAB-01/C5-scope-check.log     |  116 +
+ .../PF-DOCK-PROGRESS-TAB-01/C5-task-preflight.log  |    4 +
+ .../PF-DOCK-PROGRESS-TAB-01/C5-task-validate.log   |    4 +
+ .../PF-DOCK-PROGRESS-TAB-01/docs-check.log         |    8 +
+ .../PF-DOCK-PROGRESS-TAB-01/full-check.log         | 2739 ++++++++++++++++++++
+ .../green-post-implementation.log                  |   46 +
+ .../PF-DOCK-PROGRESS-TAB-01/op008-driver.log       |    2 +
+ .../PF-DOCK-PROGRESS-TAB-01/op008-ps-mid.log       |  471 ++++
+ .../PF-DOCK-PROGRESS-TAB-01/op008-ps-post.log      |    3 +
+ .../PF-DOCK-PROGRESS-TAB-01/op008-ps-pre.log       |    3 +
+ .../PF-DOCK-PROGRESS-TAB-01/plugin-all-tests.log   |   75 +
+ .../red-pre-implementation.log                     |  175 ++
+ .../PF-DOCK-PROGRESS-TAB-01/syntax-check.log       |   12 +
+ .../evidence/PF-DOCK-PROGRESS-TAB-01/typecheck.log |    8 +
+ .../tasks/交付-PF-DOCK-PROGRESS-TAB-01.md        |  105 +
+ dsh-pf-route-config/README.md                      |   20 +-
+ dsh-pf-route-config/client.js                      |  716 ++++-
+ dsh-pf-route-config/docs/DETAIL.md                 |   11 +-
+ dsh-pf-route-config/index.js                       |   50 +
+ dsh-pf-route-config/locale/en.json                 |    4 +-
+ dsh-pf-route-config/locale/zh.json                 |    4 +-
+ dsh-pf-route-config/src/progress-service.js        |  545 ++++
+ dsh-pf-route-config/test/bundle.test.mjs           |  102 +
+ .../test/host-progress-endpoint.test.mjs           |  453 ++++
+ dsh-pf-route-config/test/progress-service.test.mjs |  735 ++++++
+ 33 files changed, 6573 insertions(+), 24 deletions(-)
+# command: node /tmp/pf-scope-verify.mjs . S
+{
+ "total": 33,
+ "outsideAllowed": [],
+ "forbiddenTouched": [],
+ "symlinks": [],
+ "binary": []
+}
+SCOPE_VERIFY_EXIT=0
+FORBIDDEN_DIFF_LINES_COUNT=0
+# command: git diff --cached --check S
+DIFF_CHECK_EXIT=0

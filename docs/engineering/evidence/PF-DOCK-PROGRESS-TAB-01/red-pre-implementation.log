@@ -1,0 +1,175 @@
+# red: pre-implementation run 2026-12-23T20:53:23Z
+# command: node --test dsh-pf-route-config/test/progress-service.test.mjs dsh-pf-route-config/test/host-progress-endpoint.test.mjs
+✔ registration: a single required prefix handler is registered and ctx.tools is never touched (2.734667ms)
+✖ GET /progress defaults to all/5 and returns the sanitized progress projection (2.358ms)
+✖ GET /progress passes explicit plan scope and limit 20 through to the CLI (1.533708ms)
+✖ GET /progress rejects invalid reviewScope/reviewLimit with 400 and never invokes the CLI (1.410375ms)
+✖ non-GET /progress returns 405 with Allow: GET and never invokes the CLI (1.442ms)
+✔ unauthenticated progress requests return 401 before running the progress service (1.396167ms)
+✔ cross-origin, wrong marker and non-owner progress requests return 403 (2.490208ms)
+✖ missing progress env config returns 503 PROGRESS_DIR_MISSING without invoking the CLI (1.530333ms)
+✖ CLI failure through the endpoint returns 502 PROGRESS_CLI_FAILED with redacted message (1.6635ms)
+✖ the existing seven routing endpoints still dispatch unchanged and work before/after a progress call (7.987833ms)
+node:internal/modules/esm/resolve:275
+    throw new ERR_MODULE_NOT_FOUND(
+          ^
+
+Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/Applications/My_everything/dsh/project-flow/.worktrees/pf-dock-progress-tab-01/dsh-pf-route-config/src/progress-service.js' imported from /Applications/My_everything/dsh/project-flow/.worktrees/pf-dock-progress-tab-01/dsh-pf-route-config/test/progress-service.test.mjs
+    at finalizeResolution (node:internal/modules/esm/resolve:275:11)
+    at moduleResolve (node:internal/modules/esm/resolve:865:10)
+    at defaultResolve (node:internal/modules/esm/resolve:991:11)
+    at #cachedDefaultResolve (node:internal/modules/esm/loader:719:20)
+    at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:736:38)
+    at ModuleLoader.resolveSync (node:internal/modules/esm/loader:765:52)
+    at #resolve (node:internal/modules/esm/loader:701:17)
+    at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:621:35)
+    at ModuleJob.syncLink (node:internal/modules/esm/module_job:160:33)
+    at ModuleJob.link (node:internal/modules/esm/module_job:245:17) {
+  code: 'ERR_MODULE_NOT_FOUND',
+  url: 'file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-dock-progress-tab-01/dsh-pf-route-config/src/progress-service.js'
+}
+
+Node.js v24.14.1
+✖ dsh-pf-route-config/test/progress-service.test.mjs (57.700208ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 3
+ℹ fail 8
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 105.616083
+
+✖ failing tests:
+
+test at dsh-pf-route-config/test/host-progress-endpoint.test.mjs:208:1
+✖ GET /progress defaults to all/5 and returns the sanitized progress projection (2.358ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  404 !== 200
+
+      at file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-dock-progress-tab-01/dsh-pf-route-config/test/host-progress-endpoint.test.mjs:217:12
+      at async TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-dock-progress-tab-01/dsh-pf-route-config/test/host-progress-endpoint.test.mjs:211:3)
+      at async Test.run (node:internal/test_runner/test:1125:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 404,
+    expected: 200,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at dsh-pf-route-config/test/host-progress-endpoint.test.mjs:235:1
+✖ GET /progress passes explicit plan scope and limit 20 through to the CLI (1.533708ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  404 !== 200
+
+      at file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-dock-progress-tab-01/dsh-pf-route-config/test/host-progress-endpoint.test.mjs:244:12
+      at async TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-dock-progress-tab-01/dsh-pf-route-config/test/host-progress-endpoint.test.mjs:238:3)
+      at async Test.run (node:internal/test_runner/test:1125:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 404,
+    expected: 200,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at dsh-pf-route-config/test/host-progress-endpoint.test.mjs:255:1
+✖ GET /progress rejects invalid reviewScope/reviewLimit with 400 and never invokes the CLI (1.410375ms)
+  AssertionError [ERR_ASSERTION]: /pf-route-config/progress?reviewScope=bogus
+
+  404 !== 400
+
+      at file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-dock-progress-tab-01/dsh-pf-route-config/test/host-progress-endpoint.test.mjs:276:14
+      at async TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-dock-progress-tab-01/dsh-pf-route-config/test/host-progress-endpoint.test.mjs:258:3)
+      at async Test.run (node:internal/test_runner/test:1125:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 404,
+    expected: 400,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at dsh-pf-route-config/test/host-progress-endpoint.test.mjs:284:1
+✖ non-GET /progress returns 405 with Allow: GET and never invokes the CLI (1.442ms)
+  AssertionError [ERR_ASSERTION]: POST
+
+  404 !== 405
+
+      at file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-dock-progress-tab-01/dsh-pf-route-config/test/host-progress-endpoint.test.mjs:298:14
+      at async TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-dock-progress-tab-01/dsh-pf-route-config/test/host-progress-endpoint.test.mjs:287:3)
+      at async Test.run (node:internal/test_runner/test:1125:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 404,
+    expected: 405,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at dsh-pf-route-config/test/host-progress-endpoint.test.mjs:354:1
+✖ missing progress env config returns 503 PROGRESS_DIR_MISSING without invoking the CLI (1.530333ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  404 !== 503
+
+      at file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-dock-progress-tab-01/dsh-pf-route-config/test/host-progress-endpoint.test.mjs:363:12
+      at async TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-dock-progress-tab-01/dsh-pf-route-config/test/host-progress-endpoint.test.mjs:357:3)
+      at async Test.run (node:internal/test_runner/test:1125:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 404,
+    expected: 503,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at dsh-pf-route-config/test/host-progress-endpoint.test.mjs:371:1
+✖ CLI failure through the endpoint returns 502 PROGRESS_CLI_FAILED with redacted message (1.6635ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  404 !== 502
+
+      at file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-dock-progress-tab-01/dsh-pf-route-config/test/host-progress-endpoint.test.mjs:380:12
+      at async TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-dock-progress-tab-01/dsh-pf-route-config/test/host-progress-endpoint.test.mjs:374:3)
+      at async Test.run (node:internal/test_runner/test:1125:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 404,
+    expected: 502,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at dsh-pf-route-config/test/host-progress-endpoint.test.mjs:388:1
+✖ the existing seven routing endpoints still dispatch unchanged and work before/after a progress call (7.987833ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  404 !== 200
+
+      at file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-dock-progress-tab-01/dsh-pf-route-config/test/host-progress-endpoint.test.mjs:411:12
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-dock-progress-tab-01/dsh-pf-route-config/test/host-progress-endpoint.test.mjs:391:3)
+      at async Test.run (node:internal/test_runner/test:1125:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 404,
+    expected: 200,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at dsh-pf-route-config/test/progress-service.test.mjs:1:1
+✖ dsh-pf-route-config/test/progress-service.test.mjs (57.700208ms)
+  'test failed'
+EXIT_CODE=1

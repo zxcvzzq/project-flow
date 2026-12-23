@@ -1,0 +1,12 @@
+# run 2026-12-23T20:57:35Z
+# command: node --check dsh-pf-route-config/index.js dsh-pf-route-config/client.js dsh-pf-route-config/src/routing.js dsh-pf-route-config/src/service.js dsh-pf-route-config/src/progress-service.js (checked one file per invocation)
+node --check dsh-pf-route-config/index.js
+EXIT_CODE=0
+node --check dsh-pf-route-config/client.js
+EXIT_CODE=0
+node --check dsh-pf-route-config/src/routing.js
+EXIT_CODE=0
+node --check dsh-pf-route-config/src/service.js
+EXIT_CODE=0
+node --check dsh-pf-route-config/src/progress-service.js
+EXIT_CODE=0

@@ -138,3 +138,105 @@ test('C1/C4-R2 (P2-05): client.js retains in-memory token on transient cancel fa
 
   assert.match(clientSrc, /panel\.retryCancelBtn/, 'client.js must expose a Retry Cancel button label when cancel fails transiently');
 });
+
+test('C1: progress-service.js passes node --check and only uses async execFile with explicit env, no write APIs, shell:true, dynamic imports or ctx.tools', () => {
+  const abs = path.join(pkgRoot, 'src/progress-service.js');
+  assert.ok(fs.existsSync(abs), 'missing src/progress-service.js');
+  execFileSync(process.execPath, ['--check', abs], { stdio: 'pipe' });
+  const src = fs.readFileSync(abs, 'utf8');
+  assert.match(src, /import\s*\{\s*execFile\s*\}\s*from\s*'node:child_process'/, 'must import only async execFile from node:child_process');
+  assert.match(src, /\bshell:\s*false\b/, 'execFile options must set shell:false explicitly');
+  for (const pat of [
+    /\bexec\s*\(/,
+    /\bexecSync\b/,
+    /\bexecFileSync\b/,
+    /\bspawn\s*\(/,
+    /\bspawnSync\b/,
+    /\bfork\s*\(/,
+    /shell\s*:\s*true/,
+    /ctx\.tools/,
+    /\bimport\s*\(/,
+    /\brequire\s*\(/,
+    /src\/cli\.ts/,
+    /src\/core\/progress/,
+    /src\/commands\/progress/,
+    /writeFile/,
+    /appendFile/,
+    /createWriteStream/,
+    /openSync/,
+    /writeSync/,
+    /mkdirSync/,
+    /mkdtemp/,
+    /renameSync/,
+    /unlinkSync/,
+    /rmSync/,
+    /rmdirSync/,
+    /copyFileSync/,
+    /chmodSync/,
+    /chownSync/,
+    /symlinkSync/,
+    /truncateSync/,
+  ]) {
+    assert.equal(pat.test(src), false, `src/progress-service.js matched forbidden pattern ${pat}`);
+  }
+  assert.match(src, /GIT_OPTIONAL_LOCKS:\s*'0'/);
+  assert.match(src, /DEFAULT_TIMEOUT_MS\s*=\s*10_000/);
+  assert.match(src, /DEFAULT_MAX_BUFFER_BYTES\s*=\s*2\s*\*\s*1024\s*\*\s*1024/);
+  assert.match(src, /export function inspectProgressConfig/);
+  assert.match(src, /export function projectProgressForPanel/);
+  assert.match(src, /export function createProgressService/);
+});
+
+test('C2/C3: client.js declares the default routing tab, WAI-ARIA tablist with both testids, on-demand progress loading and zero timer polling', () => {
+  const clientSrc = readText('client.js');
+  assert.match(clientSrc, /useState\('routing'\)/, 'activeTab must default to routing');
+  assert.match(clientSrc, /role:\s*'tablist'/);
+  assert.ok((clientSrc.match(/role:\s*'tab'/g) || []).length >= 2, 'must declare two role=tab buttons');
+  assert.match(clientSrc, /'data-testid':\s*'pf-rc-tab-routing'/);
+  assert.match(clientSrc, /'data-testid':\s*'pf-rc-tab-progress'/);
+  assert.match(clientSrc, /'aria-selected':\s*activeTab === 'routing'/);
+  assert.match(clientSrc, /'aria-selected':\s*activeTab === 'progress'/);
+  assert.match(clientSrc, /role:\s*'tabpanel'/);
+  assert.match(clientSrc, /PfProgressTabView/);
+  assert.equal(/setInterval|setTimeout/.test(clientSrc), false, 'client must not poll with timers');
+  assert.equal(/localStorage|sessionStorage/.test(clientSrc), false, 'client must not persist progress state in browser storage');
+  const progressCalls = clientSrc.match(/callHost\(`\/progress\?/g) || [];
+  assert.equal(progressCalls.length, 1, 'only loadProgress may call the progress endpoint');
+  const loadProgressBlock = clientSrc.slice(clientSrc.indexOf('const loadProgress'), clientSrc.indexOf('const handleScopeChange'));
+  assert.match(loadProgressBlock, /callHost\(`\/progress\?reviewScope=\$\{encodeURIComponent\(scope\)\}&reviewLimit=5`/);
+  const mountEffectStart = clientSrc.indexOf('void loadState();');
+  assert.ok(mountEffectStart > 0);
+  const mountEffectEnd = clientSrc.indexOf('}, []);', mountEffectStart);
+  assert.ok(mountEffectEnd > mountEffectStart);
+  const mountEffect = clientSrc.slice(mountEffectStart, mountEffectEnd);
+  assert.equal(mountEffect.includes('/progress'), false, 'mount must only load routing state');
+  assert.equal(mountEffect.includes('loadProgress'), false);
+  assert.match(clientSrc, /activeTab === 'progress' && h\(PfProgressTabView/);
+  assert.match(clientSrc, /panel\.progressSummary/);
+  assert.match(clientSrc, /progressData\.plan\.state === 'known'/);
+  assert.match(clientSrc, /progressData\.summary\.completedCount !== null/);
+  assert.match(clientSrc, /progressData\.summary\.plannedCount !== null/);
+  assert.match(clientSrc, /panel\.progress\.unknown/);
+  assert.match(clientSrc, /completion\.state === 'partial'/);
+  assert.match(clientSrc, /passRate\.state === 'partial'/);
+  assert.match(clientSrc, /\.pf-rc-prog-body\s*\{[^}]*max-height:\s*320px;/);
+  assert.match(clientSrc, /\.pf-rc-prog-body\s*\{[^}]*overflow-y:\s*auto;/);
+  assert.match(clientSrc, /\.pf-rc-tabs\s*\{/);
+  assert.match(clientSrc, /\.pf-rc-prog-kpis\s*\{/);
+});
+
+test('C3: plugin locale metadata titles match the dual-tab names and both plugin docs cover progress env vars and read-only boundary', () => {
+  const en = JSON.parse(readText('locale/en.json'));
+  const zh = JSON.parse(readText('locale/zh.json'));
+  assert.equal(en.meta?.title, 'PF Routing & Progress');
+  assert.equal(zh.meta?.title, 'PF 模型路由与进度');
+  const clientSrc = readText('client.js');
+  assert.match(clientSrc, /'panel\.title': 'PF Routing & Progress'/);
+  assert.match(clientSrc, /'panel\.title': 'PF 模型路由与进度'/);
+  for (const doc of [readText('README.md'), readText('docs/DETAIL.md')]) {
+    assert.match(doc, /PF_PROGRESS_PROJECT_DIR/);
+    assert.match(doc, /PF_PROGRESS_CLI_ENTRY/);
+    assert.match(doc, /进度/);
+    assert.match(doc, /只读|read-only/i);
+  }
+});

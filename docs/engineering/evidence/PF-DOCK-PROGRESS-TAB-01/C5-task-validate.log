@@ -1,0 +1,4 @@
+# run 2026-12-23T21:08:49Z
+# command: node src/cli.ts task validate --task=docs/engineering/tasks/PF-DOCK-PROGRESS-TAB-01.task.json --json
+{"schemaVersion":1,"ok":true,"taskPath":"docs/engineering/tasks/PF-DOCK-PROGRESS-TAB-01.task.json","id":"PF-DOCK-PROGRESS-TAB-01","role":"builder","head":"d503b271631c7b7622196a3ef07a7b917fbd5ca9","base":"35709be90fa08549eee84c9bb0ff76b7c1eb1732","errors":[],"warnings":[]}
+EXIT_CODE=0

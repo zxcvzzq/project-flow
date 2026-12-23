@@ -1,0 +1,8 @@
+# run 2026-12-23T20:57:29Z
+# cwd: /Applications/My_everything/dsh/project-flow/.worktrees/pf-dock-progress-tab-01
+# command: npm run typecheck
+
+> project-flow@0.1.0 typecheck
+> tsc --noEmit
+
+EXIT_CODE=0

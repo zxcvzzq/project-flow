@@ -1,0 +1,46 @@
+# green: post-implementation run 2026-12-23T20:57:34Z
+# command: node --test dsh-pf-route-config/test/progress-service.test.mjs dsh-pf-route-config/test/host-progress-endpoint.test.mjs
+✔ registration: a single required prefix handler is registered and ctx.tools is never touched (2.514916ms)
+✔ GET /progress defaults to all/5 and returns the sanitized progress projection (41.721208ms)
+✔ GET /progress passes explicit plan scope and limit 20 through to the CLI (72.695291ms)
+✔ GET /progress rejects invalid reviewScope/reviewLimit with 400 and never invokes the CLI (2.212208ms)
+✔ non-GET /progress returns 405 with Allow: GET and never invokes the CLI (2.100625ms)
+✔ unauthenticated progress requests return 401 before running the progress service (1.559375ms)
+✔ cross-origin, wrong marker and non-owner progress requests return 403 (1.196708ms)
+✔ missing progress env config returns 503 PROGRESS_DIR_MISSING without invoking the CLI (1.204833ms)
+✔ CLI failure through the endpoint returns 502 PROGRESS_CLI_FAILED with redacted message (36.456583ms)
+✔ the existing seven routing endpoints still dispatch unchanged and work before/after a progress call (41.479416ms)
+✔ inspectProgressConfig: missing or empty projectDir returns PROGRESS_DIR_MISSING (2.211583ms)
+✔ inspectProgressConfig: missing or empty cliEntry returns PROGRESS_CLI_MISSING (0.858916ms)
+✔ inspectProgressConfig: relative paths are rejected as unsafe (1.245541ms)
+✔ inspectProgressConfig: projectDir symlink and non-system ancestor symlink are rejected (1.487584ms)
+✔ inspectProgressConfig: group/world-writable or non-directory projectDir is rejected (1.154792ms)
+✔ inspectProgressConfig: cliEntry basename, type, symlink and writable checks are enforced (2.404333ms)
+✔ inspectProgressConfig: valid config is accepted and normalized (1.80525ms)
+✔ projectProgressForPanel: known 6/6 report keeps counts, percent, asOfShort and fetchedAt (0.758583ms)
+✔ projectProgressForPanel: parallel nextParallel, current/next/upcoming stay whitelisted and complete (0.202292ms)
+✔ projectProgressForPanel: changes_requested status and plan unknown are projected honestly with nulls (0.215834ms)
+✔ projectProgressForPanel: passRate partial and unknown keep null percent and full breakdown (0.1975ms)
+✔ projectProgressForPanel: unadopted receipts and recent review shape drop raw-only fields (0.1315ms)
+✔ projectProgressForPanel: absolute paths and over-limit arrays are stripped (0.444333ms)
+✔ createProgressService: missing config returns 503 and never invokes the runner (0.212375ms)
+✔ createProgressService: default execFile args, timeout, maxBuffer and explicit env are exact (2.136584ms)
+✔ createProgressService: re-asserts owner same-origin auth before running the CLI (1.176875ms)
+✔ createProgressService: invalid reviewScope or reviewLimit returns 400 without invoking the runner (0.813625ms)
+✔ createProgressService: in-flight calls with the same scope/limit share one runner invocation (1.388334ms)
+✔ createProgressService: different scope/limit is not coalesced (1.708042ms)
+✔ createProgressService: CLI non-zero exit maps to 502 with absolute paths redacted and truncated (0.684584ms)
+✔ createProgressService: timeout maps to 504 PROGRESS_TIMEOUT (1.065584ms)
+✔ createProgressService: bad JSON and wrong report schema map to 502 PROGRESS_INVALID_OUTPUT (1.917042ms)
+✔ createProgressService: real default execFile runner parses argv and does not leak the absolute dir (40.188542ms)
+✔ createProgressService: real execFile timeout kills a slow CLI and returns 504 (205.888292ms)
+✔ integration: real node src/cli.ts progress --json on a temp git repo returns a projection and writes zero bytes (530.057542ms)
+ℹ tests 35
+ℹ suites 0
+ℹ pass 35
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 892.034667
+EXIT_CODE=0
