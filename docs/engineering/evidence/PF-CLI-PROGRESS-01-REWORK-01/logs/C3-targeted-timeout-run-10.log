@@ -1,0 +1,13 @@
+✔ executor timeout and nonzero exit are arm-level failures: every arm is attempted and the matrix does not stop (76067.818083ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 82362.121334
+real 82.41
+user 15.67
+sys 29.11
+EXIT=0

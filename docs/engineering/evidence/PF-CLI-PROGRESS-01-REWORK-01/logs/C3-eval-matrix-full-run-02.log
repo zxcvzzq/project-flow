@@ -1,0 +1,24 @@
+✔ prepare creates 8 fixed clean clones, runtimes and the 8 actual prompts with hash/byte records (28358.208375ms)
+✔ prepare rejects frozen input hash drift before creating any clone (2.545583ms)
+✔ prepare rejects an existing clone whose HEAD or cleanliness drifted (209.946167ms)
+✔ run preflight drift in any prompt/runtime/frozen file/clone rejects before any begin, ledger or spawn (12034.745042ms)
+✔ happy path: 8 arms get raw prompt stdin, fresh isolated HOME/DSH_HOME, begin -> executor -> seal -> verify and honest metrics (8549.565208ms)
+✔ metrics unknown: missing upstream usage settles worst-case, never zero and never success (8628.86ms)
+✔ single-arm budget_truncated stops only that arm: every arm is still attempted and the matrix continues (8684.97675ms)
+✔ global total cap refusal before the next arm stops the whole matrix and marks remaining arms not_run (5267.125ms)
+✔ provider auth failure stops the whole matrix; vendor quota failure stops it the same way (10741.047292ms)
+✔ executor timeout and nonzero exit are arm-level failures: every arm is attempted and the matrix does not stop (56311.016041ms)
+✔ seal failure or verify integrity failure stops the entire matrix and records the failed arm (9939.520625ms)
+✔ run refuses existing results or ledger before any begin/spawn, and the CLI prepare/run entry points work (18050.871375ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 12
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 173119.7675
+real 173.18
+user 99.00
+sys 65.72
+EXIT=0

@@ -1,0 +1,36 @@
+date_utc: 2026-12-23T19:35:32Z
+HEAD: 8b4426569b1336e881be293895ef83eef510ff87
+test_sha256: 6121c4e3b3fb1fd7555f18b399e13f13cad8f58b01214c6f1f2550df91ee5acf
+status_porcelain_lines: 30
+staged_summary:
+A  docs/engineering/evidence/PF-CLI-PROGRESS-01-REWORK-01/C1-baseline-and-root-cause.md
+A  docs/engineering/evidence/PF-CLI-PROGRESS-01-REWORK-01/C2-minimal-fixture-fix.md
+A  docs/engineering/evidence/PF-CLI-PROGRESS-01-REWORK-01/C3-stability-and-regression.md
+A  docs/engineering/evidence/PF-CLI-PROGRESS-01-REWORK-01/logs/C1-baseline-state.log
+A  docs/engineering/evidence/PF-CLI-PROGRESS-01-REWORK-01/logs/C1-prefix-timeout-fixture-run1.log
+A  docs/engineering/evidence/PF-CLI-PROGRESS-01-REWORK-01/logs/C2-fixture-fix-stats.log
+A  docs/engineering/evidence/PF-CLI-PROGRESS-01-REWORK-01/logs/C2-fixture-fix.diff
+A  docs/engineering/evidence/PF-CLI-PROGRESS-01-REWORK-01/logs/C2-postfix-timeout-fixture-run1.log
+A  docs/engineering/evidence/PF-CLI-PROGRESS-01-REWORK-01/logs/C3-docs-check.log
+A  docs/engineering/evidence/PF-CLI-PROGRESS-01-REWORK-01/logs/C3-eval-matrix-full-run-01.log
+A  docs/engineering/evidence/PF-CLI-PROGRESS-01-REWORK-01/logs/C3-eval-matrix-full-run-02.log
+A  docs/engineering/evidence/PF-CLI-PROGRESS-01-REWORK-01/logs/C3-eval-matrix-full-run-03.log
+A  docs/engineering/evidence/PF-CLI-PROGRESS-01-REWORK-01/logs/C3-eval-matrix-full-summary.log
+A  docs/engineering/evidence/PF-CLI-PROGRESS-01-REWORK-01/logs/C3-pre-repeat-ps.log
+A  docs/engineering/evidence/PF-CLI-PROGRESS-01-REWORK-01/logs/C3-targeted-regression-summary.log
+A  docs/engineering/evidence/PF-CLI-PROGRESS-01-REWORK-01/logs/C3-targeted-regression.log
+A  docs/engineering/evidence/PF-CLI-PROGRESS-01-REWORK-01/logs/C3-targeted-timeout-run-01.log
+A  docs/engineering/evidence/PF-CLI-PROGRESS-01-REWORK-01/logs/C3-targeted-timeout-run-02.log
+A  docs/engineering/evidence/PF-CLI-PROGRESS-01-REWORK-01/logs/C3-targeted-timeout-run-03.log
+A  docs/engineering/evidence/PF-CLI-PROGRESS-01-REWORK-01/logs/C3-targeted-timeout-run-04.log
+A  docs/engineering/evidence/PF-CLI-PROGRESS-01-REWORK-01/logs/C3-targeted-timeout-run-05.log
+A  docs/engineering/evidence/PF-CLI-PROGRESS-01-REWORK-01/logs/C3-targeted-timeout-run-06.log
+A  docs/engineering/evidence/PF-CLI-PROGRESS-01-REWORK-01/logs/C3-targeted-timeout-run-07.log
+A  docs/engineering/evidence/PF-CLI-PROGRESS-01-REWORK-01/logs/C3-targeted-timeout-run-08.log
+A  docs/engineering/evidence/PF-CLI-PROGRESS-01-REWORK-01/logs/C3-targeted-timeout-run-09.log
+A  docs/engineering/evidence/PF-CLI-PROGRESS-01-REWORK-01/logs/C3-targeted-timeout-run-10.log
+A  docs/engineering/evidence/PF-CLI-PROGRESS-01-REWORK-01/logs/C3-targeted-timeout-summary.log
+A  docs/engineering/evidence/PF-CLI-PROGRESS-01-REWORK-01/logs/C3-typecheck.log
+M  tests/eval-matrix.test.ts
+?? docs/engineering/evidence/PF-CLI-PROGRESS-01-REWORK-01/logs/C4-OP008-pre-ps.log
+ps_matches:

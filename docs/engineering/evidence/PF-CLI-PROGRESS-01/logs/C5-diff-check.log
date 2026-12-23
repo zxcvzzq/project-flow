@@ -1,0 +1,2 @@
+$ git diff --check 2d3831d6f4eeb523e41fe1be91fdfbf9d9334698
+EXIT=0

@@ -1,0 +1,36 @@
+base 2d3831d6f4eeb523e41fe1be91fdfbf9d9334698
+changed rows: 28 changed paths: 28
+name-status:
+A	docs/engineering/evidence/PF-CLI-PROGRESS-01/C1-cli-and-contract.md
+A	docs/engineering/evidence/PF-CLI-PROGRESS-01/C2-plan-and-task-projection.md
+A	docs/engineering/evidence/PF-CLI-PROGRESS-01/C3-reviews-passrate-readonly.md
+A	docs/engineering/evidence/PF-CLI-PROGRESS-01/C4-tests-and-full-check.md
+A	docs/engineering/evidence/PF-CLI-PROGRESS-01/C5-scope-and-delivery.md
+A	docs/engineering/evidence/PF-CLI-PROGRESS-01/logs/C4-docs-check.log
+A	docs/engineering/evidence/PF-CLI-PROGRESS-01/logs/C4-full-check-mid-ps.log
+A	docs/engineering/evidence/PF-CLI-PROGRESS-01/logs/C4-full-check-post-ps.log
+A	docs/engineering/evidence/PF-CLI-PROGRESS-01/logs/C4-full-check-pre-ps.log
+A	docs/engineering/evidence/PF-CLI-PROGRESS-01/logs/C4-full-check.log
+A	docs/engineering/evidence/PF-CLI-PROGRESS-01/logs/C4-green-after-impl.log
+A	docs/engineering/evidence/PF-CLI-PROGRESS-01/logs/C4-progress-tests-attempt1-failed.log
+A	docs/engineering/evidence/PF-CLI-PROGRESS-01/logs/C4-red-before-impl.log
+A	docs/engineering/evidence/PF-CLI-PROGRESS-01/logs/C4-targeted-regression.log
+A	docs/engineering/evidence/PF-CLI-PROGRESS-01/logs/C4-typecheck.log
+A	docs/engineering/evidence/PF-CLI-PROGRESS-01/logs/C5-check-return.log
+A	docs/engineering/evidence/PF-CLI-PROGRESS-01/logs/C5-delivery-check.log
+A	docs/engineering/evidence/PF-CLI-PROGRESS-01/logs/C5-diff-check.log
+A	docs/engineering/evidence/PF-CLI-PROGRESS-01/logs/C5-receipt-check.log
+A	docs/engineering/evidence/PF-CLI-PROGRESS-01/logs/C5-scope-check.log
+A	docs/engineering/evidence/PF-CLI-PROGRESS-01/logs/C5-scope-diff-name-status.log
+A	docs/engineering/evidence/PF-CLI-PROGRESS-01/logs/C5-task-preflight.log
+A	docs/engineering/evidence/PF-CLI-PROGRESS-01/logs/C5-task-validate.log
+A	docs/engineering/tasks/交付-PF-CLI-PROGRESS-01.md
+M	src/cli.ts
+A	src/commands/progress.ts
+A	src/core/progress.ts
+A	tests/progress.test.ts
+allowed_paths_check: PASS
+symlink_changes: PASS (0)
+binary_changes: PASS (0)
+forbidden_paths_touched: PASS (0)
+counts: {"src":3,"tests":1,"evidence":23,"receipt":1}
