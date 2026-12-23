@@ -1,0 +1,22 @@
+✔ C1: exports CONTRACT_USAGE and runContract and all help forms print the usage with exit 0 (967.829208ms)
+✔ C1: compile writes tool-identical bytes, a single-line JSON report and empty stderr (838.636084ms)
+✔ C1: compile supports human output and is byte-stable across cwd and environment (642.487084ms)
+✔ C1: an existing --out without --force exits 2 with OUTPUT_EXISTS and leaves the file untouched (330.421917ms)
+✔ C1: --force atomically replaces an existing contract and leaves no temp file (544.42225ms)
+✔ C1: semantic compile failure exits 1, reports findings, writes nothing and never clobbers with --force (610.11025ms)
+✔ C1: check passes on a compiled contract, reports expectedContractSha256 and is read-only (608.814666ms)
+✔ C1: check flags a tampered contract as CONTRACT_DRIFT exit 1 with the same codes as the tool (1177.65925ms)
+✔ C1: check detects runtime drift by recompiling from source, identically to the tool (894.80575ms)
+✔ C1: check rejects a planning-only authoring digest with the same codes as the tool (769.402375ms)
+✔ C1: check reports missing, extra and edited supplements as CONTRACT_DRIFT like the tool (2816.991833ms)
+✔ C1: unreadable, malformed and non-UTF-8 inputs exit 2 with a JSON error envelope and empty stderr (1896.172458ms)
+✔ C1: usage errors exit 2 with a single-line JSON envelope (stderr empty) or a human hint (1151.089417ms)
+✔ C3: contract bytes produced by runContract compile are accepted directly by compileRoleView (441.36ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 14
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 13885.828291

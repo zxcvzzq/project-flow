@@ -1,0 +1,836 @@
+✖ C1: exports CONTRACT_USAGE and runContract and all help forms print the usage with exit 0 (0.949417ms)
+✖ C1: compile writes tool-identical bytes, a single-line JSON report and empty stderr (160.391125ms)
+✖ C1: compile supports human output and is byte-stable across cwd and environment (152.479583ms)
+✖ C1: an existing --out without --force exits 2 with OUTPUT_EXISTS and leaves the file untouched (155.343625ms)
+✖ C1: --force atomically replaces an existing contract and leaves no temp file (151.999583ms)
+✖ C1: semantic compile failure exits 1, reports findings, writes nothing and never clobbers with --force (153.726208ms)
+✖ C1: check passes on a compiled contract, reports expectedContractSha256 and is read-only (152.051ms)
+✖ C1: check flags a tampered contract as CONTRACT_DRIFT exit 1 with the same codes as the tool (147.313917ms)
+✖ C1: check detects runtime drift by recompiling from source, identically to the tool (162.7865ms)
+✖ C1: check rejects a planning-only authoring digest with the same codes as the tool (319.277166ms)
+✖ C1: check reports missing, extra and edited supplements as CONTRACT_DRIFT like the tool (148.514792ms)
+✖ C1: unreadable, malformed and non-UTF-8 inputs exit 2 with a JSON error envelope and empty stderr (150.001375ms)
+✖ C1: usage errors exit 2 with a single-line JSON envelope (stderr empty) or a human hint (33.078209ms)
+✖ C3: contract bytes produced by runContract compile are accepted directly by compileRoleView (145.542208ms)
+✖ C2: exports RECEIPT_USAGE and runReceipt; help forms exit 0 and usage states the exit-2 overwrite alignment (1.46475ms)
+✖ C2: skeleton bytes equal the standalone tool and core output; JSON is one line with counts (35.453833ms)
+✖ C2: skeleton supports human output and is deterministic across output paths (32.320167ms)
+✖ C2: existing --out without --force exits 2 OUTPUT_EXISTS, leaves the file untouched, and aligns with product CLI (33.7915ms)
+✖ C2: skeleton --force atomically replaces an existing file, reports replaced=true and leaves no temp file (32.785125ms)
+✖ C2: skeleton with a bad task package, non-UTF-8 task or missing task exits 2 with an error envelope (33.056708ms)
+✖ C2: usage errors exit 2 with a single-line JSON envelope (stderr empty) or a human hint (34.725208ms)
+✖ C2: check passes a compliant receipt, preserves scopeNote and matches the tool findings (35.069542ms)
+✖ C2: check reports placeholder findings for the unfilled skeleton exactly like the tool (33.221417ms)
+✖ C2: check parity on a missing section, wrong section order and an empty section (126.965667ms)
+✖ C2: check parity on bad front matter fields (missing field, empty owner, wrong doc_type) (122.230125ms)
+✖ C2: check --stdout parity: exact bytes pass, a trailing-newline difference yields STDOUT_MISMATCH with offset and line (33.584625ms)
+✖ C2: check is read-only in passing and finding cases (directory snapshot unchanged) (32.669542ms)
+✖ C2: check input errors (bad task, non-UTF-8 receipt, missing receipt/stdout) exit 2 with empty stderr (34.490708ms)
+✖ C2: check parity when a criterion is missing from ## 逐条判据结论 (122.773583ms)
+ℹ tests 29
+ℹ suites 0
+ℹ pass 0
+ℹ fail 29
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2209.574125
+
+✖ failing tests:
+
+test at tests/exec-contract-cli.test.ts:227:1
+✖ C1: exports CONTRACT_USAGE and runContract and all help forms print the usage with exit 0 (0.949417ms)
+  Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/Applications/My_everything/dsh/project-flow/.worktrees/pf-cli-auto-adapters-01/src/commands/exec-contract.ts' imported from /Applications/My_everything/dsh/project-flow/.worktrees/pf-cli-auto-adapters-01/tests/exec-contract-cli.test.ts
+      at finalizeResolution (node:internal/modules/esm/resolve:275:11)
+      at moduleResolve (node:internal/modules/esm/resolve:865:10)
+      at defaultResolve (node:internal/modules/esm/resolve:991:11)
+      at #cachedDefaultResolve (node:internal/modules/esm/loader:719:20)
+      at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:736:38)
+      at ModuleLoader.resolveSync (node:internal/modules/esm/loader:765:52)
+      at #resolve (node:internal/modules/esm/loader:701:17)
+      at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:621:35)
+      at onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:650:32)
+      at TracingChannel.tracePromise (node:diagnostics_channel:350:14) {
+    code: 'ERR_MODULE_NOT_FOUND',
+    url: 'file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-cli-auto-adapters-01/src/commands/exec-contract.ts'
+  }
+
+test at tests/exec-contract-cli.test.ts:248:1
+✖ C1: compile writes tool-identical bytes, a single-line JSON report and empty stderr (160.391125ms)
+  AssertionError [ERR_ASSERTION]: node:internal/modules/esm/resolve:275
+      throw new ERR_MODULE_NOT_FOUND(
+            ^
+
+  Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/Applications/My_everything/dsh/project-flow/.worktrees/pf-cli-auto-adapters-01/src/commands/exec-contract.ts' imported from /private/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/pf-contract-cli-runner-mPas7d/run-contract.mjs
+      at finalizeResolution (node:internal/modules/esm/resolve:275:11)
+      at moduleResolve (node:internal/modules/esm/resolve:865:10)
+      at defaultResolve (node:internal/modules/esm/resolve:991:11)
+      at #cachedDefaultResolve (node:internal/modules/esm/loader:719:20)
+      at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:736:38)
+      at ModuleLoader.resolveSync (node:internal/modules/esm/loader:765:52)
+      at #resolve (node:internal/modules/esm/loader:701:17)
+      at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:621:35)
+      at ModuleJob.syncLink (node:internal/modules/esm/module_job:160:33)
+      at ModuleJob.link (node:internal/modules/esm/module_job:245:17) {
+    code: 'ERR_MODULE_NOT_FOUND',
+    url: 'file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-cli-auto-adapters-01/src/commands/exec-contract.ts'
+  }
+
+  Node.js v24.14.1
+
+
+  1 !== 0
+
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-cli-auto-adapters-01/tests/exec-contract-cli.test.ts:251:10)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/exec-contract-cli.test.ts:276:1
+✖ C1: compile supports human output and is byte-stable across cwd and environment (152.479583ms)
+  AssertionError [ERR_ASSERTION]: node:internal/modules/esm/resolve:275
+      throw new ERR_MODULE_NOT_FOUND(
+            ^
+
+  Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/Applications/My_everything/dsh/project-flow/.worktrees/pf-cli-auto-adapters-01/src/commands/exec-contract.ts' imported from /private/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/pf-contract-cli-runner-mPas7d/run-contract.mjs
+      at finalizeResolution (node:internal/modules/esm/resolve:275:11)
+      at moduleResolve (node:internal/modules/esm/resolve:865:10)
+      at defaultResolve (node:internal/modules/esm/resolve:991:11)
+      at #cachedDefaultResolve (node:internal/modules/esm/loader:719:20)
+      at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:736:38)
+      at ModuleLoader.resolveSync (node:internal/modules/esm/loader:765:52)
+      at #resolve (node:internal/modules/esm/loader:701:17)
+      at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:621:35)
+      at ModuleJob.syncLink (node:internal/modules/esm/module_job:160:33)
+      at ModuleJob.link (node:internal/modules/esm/module_job:245:17) {
+    code: 'ERR_MODULE_NOT_FOUND',
+    url: 'file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-cli-auto-adapters-01/src/commands/exec-contract.ts'
+  }
+
+  Node.js v24.14.1
+
+
+  1 !== 0
+
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-cli-auto-adapters-01/tests/exec-contract-cli.test.ts:279:10)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/exec-contract-cli.test.ts:293:1
+✖ C1: an existing --out without --force exits 2 with OUTPUT_EXISTS and leaves the file untouched (155.343625ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  1 !== 2
+
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-cli-auto-adapters-01/tests/exec-contract-cli.test.ts:298:10)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 2,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/exec-contract-cli.test.ts:314:1
+✖ C1: --force atomically replaces an existing contract and leaves no temp file (151.999583ms)
+  AssertionError [ERR_ASSERTION]: node:internal/modules/esm/resolve:275
+      throw new ERR_MODULE_NOT_FOUND(
+            ^
+
+  Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/Applications/My_everything/dsh/project-flow/.worktrees/pf-cli-auto-adapters-01/src/commands/exec-contract.ts' imported from /private/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/pf-contract-cli-runner-mPas7d/run-contract.mjs
+      at finalizeResolution (node:internal/modules/esm/resolve:275:11)
+      at moduleResolve (node:internal/modules/esm/resolve:865:10)
+      at defaultResolve (node:internal/modules/esm/resolve:991:11)
+      at #cachedDefaultResolve (node:internal/modules/esm/loader:719:20)
+      at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:736:38)
+      at ModuleLoader.resolveSync (node:internal/modules/esm/loader:765:52)
+      at #resolve (node:internal/modules/esm/loader:701:17)
+      at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:621:35)
+      at ModuleJob.syncLink (node:internal/modules/esm/module_job:160:33)
+      at ModuleJob.link (node:internal/modules/esm/module_job:245:17) {
+    code: 'ERR_MODULE_NOT_FOUND',
+    url: 'file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-cli-auto-adapters-01/src/commands/exec-contract.ts'
+  }
+
+  Node.js v24.14.1
+
+
+  1 !== 0
+
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-cli-auto-adapters-01/tests/exec-contract-cli.test.ts:319:10)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/exec-contract-cli.test.ts:327:1
+✖ C1: semantic compile failure exits 1, reports findings, writes nothing and never clobbers with --force (153.726208ms)
+  AssertionError [ERR_ASSERTION]: stdout must be JSON (single line):
+      at assertJsonLine (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-cli-auto-adapters-01/tests/exec-contract-cli.test.ts:193:10)
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-cli-auto-adapters-01/tests/exec-contract-cli.test.ts:332:13)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests/exec-contract-cli.test.ts:347:1
+✖ C1: check passes on a compiled contract, reports expectedContractSha256 and is read-only (152.051ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  1 !== 0
+
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-cli-auto-adapters-01/tests/exec-contract-cli.test.ts:349:10)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/exec-contract-cli.test.ts:369:1
+✖ C1: check flags a tampered contract as CONTRACT_DRIFT exit 1 with the same codes as the tool (147.313917ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  1 !== 0
+
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-cli-auto-adapters-01/tests/exec-contract-cli.test.ts:371:10)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/exec-contract-cli.test.ts:397:1
+✖ C1: check detects runtime drift by recompiling from source, identically to the tool (162.7865ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  1 !== 0
+
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-cli-auto-adapters-01/tests/exec-contract-cli.test.ts:399:10)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/exec-contract-cli.test.ts:417:1
+✖ C1: check rejects a planning-only authoring digest with the same codes as the tool (319.277166ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+
+  + []
+  - [
+  -   'AUTHORING_DIGEST_MISMATCH',
+  -   'AUTHORING_DIGEST_MISMATCH',
+  -   'LEGACY_PLANNING_DIGEST'
+  - ]
+
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-cli-auto-adapters-01/tests/exec-contract-cli.test.ts:430:10)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [],
+    expected: [ 'AUTHORING_DIGEST_MISMATCH', 'AUTHORING_DIGEST_MISMATCH', 'LEGACY_PLANNING_DIGEST' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests/exec-contract-cli.test.ts:443:1
+✖ C1: check reports missing, extra and edited supplements as CONTRACT_DRIFT like the tool (148.514792ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  1 !== 0
+
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-cli-auto-adapters-01/tests/exec-contract-cli.test.ts:445:10)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/exec-contract-cli.test.ts:473:1
+✖ C1: unreadable, malformed and non-UTF-8 inputs exit 2 with a JSON error envelope and empty stderr (150.001375ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  1 !== 0
+
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-cli-auto-adapters-01/tests/exec-contract-cli.test.ts:475:10)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/exec-contract-cli.test.ts:506:1
+✖ C1: usage errors exit 2 with a single-line JSON envelope (stderr empty) or a human hint (33.078209ms)
+  AssertionError [ERR_ASSERTION]: --json
+
+  1 !== 2
+
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-cli-auto-adapters-01/tests/exec-contract-cli.test.ts:518:12)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 2,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/exec-contract-cli.test.ts:535:1
+✖ C3: contract bytes produced by runContract compile are accepted directly by compileRoleView (145.542208ms)
+  AssertionError [ERR_ASSERTION]: node:internal/modules/esm/resolve:275
+      throw new ERR_MODULE_NOT_FOUND(
+            ^
+
+  Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/Applications/My_everything/dsh/project-flow/.worktrees/pf-cli-auto-adapters-01/src/commands/exec-contract.ts' imported from /private/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/pf-contract-cli-runner-mPas7d/run-contract.mjs
+      at finalizeResolution (node:internal/modules/esm/resolve:275:11)
+      at moduleResolve (node:internal/modules/esm/resolve:865:10)
+      at defaultResolve (node:internal/modules/esm/resolve:991:11)
+      at #cachedDefaultResolve (node:internal/modules/esm/loader:719:20)
+      at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:736:38)
+      at ModuleLoader.resolveSync (node:internal/modules/esm/loader:765:52)
+      at #resolve (node:internal/modules/esm/loader:701:17)
+      at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:621:35)
+      at ModuleJob.syncLink (node:internal/modules/esm/module_job:160:33)
+      at ModuleJob.link (node:internal/modules/esm/module_job:245:17) {
+    code: 'ERR_MODULE_NOT_FOUND',
+    url: 'file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-cli-auto-adapters-01/src/commands/exec-contract.ts'
+  }
+
+  Node.js v24.14.1
+
+
+  1 !== 0
+
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-cli-auto-adapters-01/tests/exec-contract-cli.test.ts:538:10)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/receipt-cli.test.ts:188:1
+✖ C2: exports RECEIPT_USAGE and runReceipt; help forms exit 0 and usage states the exit-2 overwrite alignment (1.46475ms)
+  Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/Applications/My_everything/dsh/project-flow/.worktrees/pf-cli-auto-adapters-01/src/commands/receipt.ts' imported from /Applications/My_everything/dsh/project-flow/.worktrees/pf-cli-auto-adapters-01/tests/receipt-cli.test.ts
+      at finalizeResolution (node:internal/modules/esm/resolve:275:11)
+      at moduleResolve (node:internal/modules/esm/resolve:865:10)
+      at defaultResolve (node:internal/modules/esm/resolve:991:11)
+      at #cachedDefaultResolve (node:internal/modules/esm/loader:719:20)
+      at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:736:38)
+      at ModuleLoader.resolveSync (node:internal/modules/esm/loader:765:52)
+      at #resolve (node:internal/modules/esm/loader:701:17)
+      at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:621:35)
+      at onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:650:32)
+      at TracingChannel.tracePromise (node:diagnostics_channel:350:14) {
+    code: 'ERR_MODULE_NOT_FOUND',
+    url: 'file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-cli-auto-adapters-01/src/commands/receipt.ts'
+  }
+
+test at tests/receipt-cli.test.ts:212:1
+✖ C2: skeleton bytes equal the standalone tool and core output; JSON is one line with counts (35.453833ms)
+  AssertionError [ERR_ASSERTION]: node:internal/modules/esm/resolve:275
+      throw new ERR_MODULE_NOT_FOUND(
+            ^
+
+  Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/Applications/My_everything/dsh/project-flow/.worktrees/pf-cli-auto-adapters-01/src/commands/receipt.ts' imported from /private/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/pf-receipt-cli-test-BDrOhC/case-1-rapona/run-receipt.mjs
+      at finalizeResolution (node:internal/modules/esm/resolve:275:11)
+      at moduleResolve (node:internal/modules/esm/resolve:865:10)
+      at defaultResolve (node:internal/modules/esm/resolve:991:11)
+      at #cachedDefaultResolve (node:internal/modules/esm/loader:719:20)
+      at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:736:38)
+      at ModuleLoader.resolveSync (node:internal/modules/esm/loader:765:52)
+      at #resolve (node:internal/modules/esm/loader:701:17)
+      at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:621:35)
+      at ModuleJob.syncLink (node:internal/modules/esm/module_job:160:33)
+      at ModuleJob.link (node:internal/modules/esm/module_job:245:17) {
+    code: 'ERR_MODULE_NOT_FOUND',
+    url: 'file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-cli-auto-adapters-01/src/commands/receipt.ts'
+  }
+
+  Node.js v24.14.1
+
+
+  1 !== 0
+
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-cli-auto-adapters-01/tests/receipt-cli.test.ts:219:10)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/receipt-cli.test.ts:237:1
+✖ C2: skeleton supports human output and is deterministic across output paths (32.320167ms)
+  AssertionError [ERR_ASSERTION]: node:internal/modules/esm/resolve:275
+      throw new ERR_MODULE_NOT_FOUND(
+            ^
+
+  Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/Applications/My_everything/dsh/project-flow/.worktrees/pf-cli-auto-adapters-01/src/commands/receipt.ts' imported from /private/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/pf-receipt-cli-test-BDrOhC/case-1-rapona/run-receipt.mjs
+      at finalizeResolution (node:internal/modules/esm/resolve:275:11)
+      at moduleResolve (node:internal/modules/esm/resolve:865:10)
+      at defaultResolve (node:internal/modules/esm/resolve:991:11)
+      at #cachedDefaultResolve (node:internal/modules/esm/loader:719:20)
+      at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:736:38)
+      at ModuleLoader.resolveSync (node:internal/modules/esm/loader:765:52)
+      at #resolve (node:internal/modules/esm/loader:701:17)
+      at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:621:35)
+      at ModuleJob.syncLink (node:internal/modules/esm/module_job:160:33)
+      at ModuleJob.link (node:internal/modules/esm/module_job:245:17) {
+    code: 'ERR_MODULE_NOT_FOUND',
+    url: 'file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-cli-auto-adapters-01/src/commands/receipt.ts'
+  }
+
+  Node.js v24.14.1
+
+
+  1 !== 0
+
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-cli-auto-adapters-01/tests/receipt-cli.test.ts:243:10)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/receipt-cli.test.ts:252:1
+✖ C2: existing --out without --force exits 2 OUTPUT_EXISTS, leaves the file untouched, and aligns with product CLI (33.7915ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  1 !== 2
+
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-cli-auto-adapters-01/tests/receipt-cli.test.ts:258:10)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 2,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/receipt-cli.test.ts:279:1
+✖ C2: skeleton --force atomically replaces an existing file, reports replaced=true and leaves no temp file (32.785125ms)
+  AssertionError [ERR_ASSERTION]: node:internal/modules/esm/resolve:275
+      throw new ERR_MODULE_NOT_FOUND(
+            ^
+
+  Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/Applications/My_everything/dsh/project-flow/.worktrees/pf-cli-auto-adapters-01/src/commands/receipt.ts' imported from /private/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/pf-receipt-cli-test-BDrOhC/case-1-rapona/run-receipt.mjs
+      at finalizeResolution (node:internal/modules/esm/resolve:275:11)
+      at moduleResolve (node:internal/modules/esm/resolve:865:10)
+      at defaultResolve (node:internal/modules/esm/resolve:991:11)
+      at #cachedDefaultResolve (node:internal/modules/esm/loader:719:20)
+      at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:736:38)
+      at ModuleLoader.resolveSync (node:internal/modules/esm/loader:765:52)
+      at #resolve (node:internal/modules/esm/loader:701:17)
+      at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:621:35)
+      at ModuleJob.syncLink (node:internal/modules/esm/module_job:160:33)
+      at ModuleJob.link (node:internal/modules/esm/module_job:245:17) {
+    code: 'ERR_MODULE_NOT_FOUND',
+    url: 'file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-cli-auto-adapters-01/src/commands/receipt.ts'
+  }
+
+  Node.js v24.14.1
+
+
+  1 !== 0
+
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-cli-auto-adapters-01/tests/receipt-cli.test.ts:285:10)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/receipt-cli.test.ts:292:1
+✖ C2: skeleton with a bad task package, non-UTF-8 task or missing task exits 2 with an error envelope (33.056708ms)
+  AssertionError [ERR_ASSERTION]: bad json
+
+  1 !== 2
+
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-cli-auto-adapters-01/tests/receipt-cli.test.ts:309:12)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 2,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/receipt-cli.test.ts:319:1
+✖ C2: usage errors exit 2 with a single-line JSON envelope (stderr empty) or a human hint (34.725208ms)
+  AssertionError [ERR_ASSERTION]: --json
+
+  1 !== 2
+
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-cli-auto-adapters-01/tests/receipt-cli.test.ts:334:12)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 2,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/receipt-cli.test.ts:351:1
+✖ C2: check passes a compliant receipt, preserves scopeNote and matches the tool findings (35.069542ms)
+  AssertionError [ERR_ASSERTION]: node:internal/modules/esm/resolve:275
+      throw new ERR_MODULE_NOT_FOUND(
+            ^
+
+  Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/Applications/My_everything/dsh/project-flow/.worktrees/pf-cli-auto-adapters-01/src/commands/receipt.ts' imported from /private/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/pf-receipt-cli-test-BDrOhC/case-1-rapona/run-receipt.mjs
+      at finalizeResolution (node:internal/modules/esm/resolve:275:11)
+      at moduleResolve (node:internal/modules/esm/resolve:865:10)
+      at defaultResolve (node:internal/modules/esm/resolve:991:11)
+      at #cachedDefaultResolve (node:internal/modules/esm/loader:719:20)
+      at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:736:38)
+      at ModuleLoader.resolveSync (node:internal/modules/esm/loader:765:52)
+      at #resolve (node:internal/modules/esm/loader:701:17)
+      at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:621:35)
+      at ModuleJob.syncLink (node:internal/modules/esm/module_job:160:33)
+      at ModuleJob.link (node:internal/modules/esm/module_job:245:17) {
+    code: 'ERR_MODULE_NOT_FOUND',
+    url: 'file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-cli-auto-adapters-01/src/commands/receipt.ts'
+  }
+
+  Node.js v24.14.1
+
+
+  1 !== 0
+
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-cli-auto-adapters-01/tests/receipt-cli.test.ts:358:10)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/receipt-cli.test.ts:379:1
+✖ C2: check reports placeholder findings for the unfilled skeleton exactly like the tool (33.221417ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  1 !== 0
+
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-cli-auto-adapters-01/tests/receipt-cli.test.ts:383:10)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/receipt-cli.test.ts:396:1
+✖ C2: check parity on a missing section, wrong section order and an empty section (126.965667ms)
+  AssertionError [ERR_ASSERTION]: missing section
+  + actual - expected
+
+  + []
+  - [
+  -   'SECTION_MISSING'
+  - ]
+
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-cli-auto-adapters-01/tests/receipt-cli.test.ts:420:12)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [],
+    expected: [ 'SECTION_MISSING' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests/receipt-cli.test.ts:425:1
+✖ C2: check parity on bad front matter fields (missing field, empty owner, wrong doc_type) (122.230125ms)
+  AssertionError [ERR_ASSERTION]: missing verified field
+  + actual - expected
+
+  + []
+  - [
+  -   'FRONT_MATTER_FIELD_MISSING'
+  - ]
+
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-cli-auto-adapters-01/tests/receipt-cli.test.ts:440:12)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [],
+    expected: [ 'FRONT_MATTER_FIELD_MISSING' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests/receipt-cli.test.ts:445:1
+✖ C2: check --stdout parity: exact bytes pass, a trailing-newline difference yields STDOUT_MISMATCH with offset and line (33.584625ms)
+  AssertionError [ERR_ASSERTION]: node:internal/modules/esm/resolve:275
+      throw new ERR_MODULE_NOT_FOUND(
+            ^
+
+  Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/Applications/My_everything/dsh/project-flow/.worktrees/pf-cli-auto-adapters-01/src/commands/receipt.ts' imported from /private/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/pf-receipt-cli-test-BDrOhC/case-1-rapona/run-receipt.mjs
+      at finalizeResolution (node:internal/modules/esm/resolve:275:11)
+      at moduleResolve (node:internal/modules/esm/resolve:865:10)
+      at defaultResolve (node:internal/modules/esm/resolve:991:11)
+      at #cachedDefaultResolve (node:internal/modules/esm/loader:719:20)
+      at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:736:38)
+      at ModuleLoader.resolveSync (node:internal/modules/esm/loader:765:52)
+      at #resolve (node:internal/modules/esm/loader:701:17)
+      at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:621:35)
+      at ModuleJob.syncLink (node:internal/modules/esm/module_job:160:33)
+      at ModuleJob.link (node:internal/modules/esm/module_job:245:17) {
+    code: 'ERR_MODULE_NOT_FOUND',
+    url: 'file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-cli-auto-adapters-01/src/commands/receipt.ts'
+  }
+
+  Node.js v24.14.1
+
+
+  1 !== 0
+
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-cli-auto-adapters-01/tests/receipt-cli.test.ts:455:10)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/receipt-cli.test.ts:480:1
+✖ C2: check is read-only in passing and finding cases (directory snapshot unchanged) (32.669542ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  1 !== 0
+
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-cli-auto-adapters-01/tests/receipt-cli.test.ts:487:10)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/receipt-cli.test.ts:495:1
+✖ C2: check input errors (bad task, non-UTF-8 receipt, missing receipt/stdout) exit 2 with empty stderr (34.490708ms)
+  AssertionError [ERR_ASSERTION]: missing task:
+
+  1 !== 2
+
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-cli-auto-adapters-01/tests/receipt-cli.test.ts:514:12)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 2,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/receipt-cli.test.ts:528:1
+✖ C2: check parity when a criterion is missing from ## 逐条判据结论 (122.773583ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+
+  + []
+  - [
+  -   'CRITERION_MISSING'
+  - ]
+
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-cli-auto-adapters-01/tests/receipt-cli.test.ts:540:10)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [],
+    expected: [ 'CRITERION_MISSING' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

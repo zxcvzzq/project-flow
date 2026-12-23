@@ -1,0 +1,23 @@
+✔ C2: exports RECEIPT_USAGE and runReceipt; help forms exit 0 and usage states the exit-2 overwrite alignment (1090.162542ms)
+✔ C2: skeleton bytes equal the standalone tool and core output; JSON is one line with counts (396.963792ms)
+✔ C2: skeleton supports human output and is deterministic across output paths (496.2675ms)
+✔ C2: existing --out without --force exits 2 OUTPUT_EXISTS, leaves the file untouched, and aligns with product CLI (674.74525ms)
+✔ C2: skeleton --force atomically replaces an existing file, reports replaced=true and leaves no temp file (263.103042ms)
+✔ C2: skeleton with a bad task package, non-UTF-8 task or missing task exits 2 with an error envelope (1011.631208ms)
+✔ C2: usage errors exit 2 with a single-line JSON envelope (stderr empty) or a human hint (2157.422375ms)
+✔ C2: check passes a compliant receipt, preserves scopeNote and matches the tool findings (867.358833ms)
+✔ C2: check reports placeholder findings for the unfilled skeleton exactly like the tool (710.798209ms)
+✔ C2: check parity on a missing section, wrong section order and an empty section (1217.12975ms)
+✔ C2: check parity on bad front matter fields (missing field, empty owner, wrong doc_type) (1248.263208ms)
+✔ C2: check --stdout parity: exact bytes pass, a trailing-newline difference yields STDOUT_MISMATCH with offset and line (679.96825ms)
+✔ C2: check is read-only in passing and finding cases (directory snapshot unchanged) (354.850708ms)
+✔ C2: check input errors (bad task, non-UTF-8 receipt, missing receipt/stdout) exit 2 with empty stderr (1272.391583ms)
+✔ C2: check parity when a criterion is missing from ## 逐条判据结论 (293.976042ms)
+ℹ tests 15
+ℹ suites 0
+ℹ pass 15
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 12920.817125
