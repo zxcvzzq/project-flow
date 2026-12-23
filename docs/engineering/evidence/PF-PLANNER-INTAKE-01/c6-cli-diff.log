@@ -1,0 +1,23 @@
+# cwd: /Applications/My_everything/dsh/project-flow/.worktrees/pf-planner-intake-01
+# command: git -c core.quotePath=false diff -U0 9e676323973c41ea10025dcb8c2ed3b05cb88b03 -- src/cli.ts
+# (zero-context diff keeps the log free of whitespace-only context lines for git diff --check)
+diff --git a/src/cli.ts b/src/cli.ts
+index 8612cad..9f89e87 100755
+--- a/src/cli.ts
++++ b/src/cli.ts
+@@ -3,0 +4 @@ import { runLoop } from './commands/cli-loop.ts';
++import { runPlanner } from './commands/planner-intake.ts';
+@@ -339,0 +341 @@ Usage:
++  flow planner intake --snapshot=<file> [--json]
+@@ -354,0 +357,7 @@ Notes:
++  planner intake  Read-only projection of one explicit JSON snapshot (schemaVersion=1): requirements[],
++             approval{reference,approvedPlanSha256}, plan{id,sha256}, batch[], forks[]; digests are 64 lowercase hex.
++             Prints state=ready|blocked with stable reasons plus batchChecks/forkChecks; always reports
++             authority=advisory-reference-only, ownerConfirmationVerified=false, budgetAuthorized=false,
++             mainPlanPreserved=true. approval.reference is a caller-supplied reference only (never verified).
++             Valid snapshots exit 0 even when blocked; invalid input exits 2 without a stack trace.
++             Reads only --snapshot; writes no files and calls no model, network or host.
+@@ -3653,0 +3663,2 @@ async function main(): Promise<number> {
++      case 'planner':
++        return runPlanner(rest);
+# exit: 0

@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import { ReadyInputError, readReady } from './commands/ready.ts';
 import { runLoop } from './commands/cli-loop.ts';
+import { runPlanner } from './commands/planner-intake.ts';
 import { recordAdjudication, readAdjudication } from './commands/adjudicate.ts';
 import { AdjudicationError } from './core/adjudication.ts';
 import { parseArgs } from 'node:util';
@@ -337,6 +338,7 @@ Usage:
   flow doc check [--dir=<project-dir>] [--json]
   flow task new --id=<task-id> --role=<role> --commit=<ref> [--allowed=<path>]... [--dir=<project-dir>] [--out=<file|->] [--json]
   flow task validate --task=<task.json> [--dir=<project-dir>] [--role=<role>] [--json]
+  flow planner intake --snapshot=<file> [--json]
   flow help | version [--json]
 
 Notes:
@@ -352,6 +354,13 @@ Notes:
              process_exit, delivery_received, mechanical_check, review_opinion, requester_receipt.
              builder/reviewer are caller-supplied labels (not authenticated); record is idempotent and fail-closed; status is read-only;
              no spawn, no model, no network. Dispatch ids: <loopId>:review:1 and <loopId>:rework:1, each emitted at most once.
+  planner intake  Read-only projection of one explicit JSON snapshot (schemaVersion=1): requirements[],
+             approval{reference,approvedPlanSha256}, plan{id,sha256}, batch[], forks[]; digests are 64 lowercase hex.
+             Prints state=ready|blocked with stable reasons plus batchChecks/forkChecks; always reports
+             authority=advisory-reference-only, ownerConfirmationVerified=false, budgetAuthorized=false,
+             mainPlanPreserved=true. approval.reference is a caller-supplied reference only (never verified).
+             Valid snapshots exit 0 even when blocked; invalid input exits 2 without a stack trace.
+             Reads only --snapshot; writes no files and calls no model, network or host.
   check-return  Validate a delivery record against the task contract (form only); 11 rules (10 CR + DOC-01), exit 0/1/2.
             With --json, on success stdout is exactly one report object with schemaVersion=1; a completed check with findings is still a report.
             --repo is the resolution root for file:line (default: current directory).
@@ -3651,6 +3660,8 @@ async function main(): Promise<number> {
         return runReady(rest);
       case 'loop':
         return runLoop(rest);
+      case 'planner':
+        return runPlanner(rest);
       case 'adjudicate':
         return runAdjudicate(rest);
       case 'model-feedback':

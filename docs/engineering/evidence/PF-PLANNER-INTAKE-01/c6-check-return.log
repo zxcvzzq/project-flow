@@ -1,0 +1,4 @@
+# cwd: /Applications/My_everything/dsh/project-flow/.worktrees/pf-planner-intake-01
+# command: node src/cli.ts check-return --task=docs/engineering/tasks/PF-PLANNER-INTAKE-01.task.json --receipt=docs/engineering/tasks/交付-PF-PLANNER-INTAKE-01.md --base=9e676323973c41ea10025dcb8c2ed3b05cb88b03 --json
+{"schemaVersion":1,"ok":true,"summary":{"errors":0,"warnings":0},"findings":[]}
+EXIT_CODE:0

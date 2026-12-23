@@ -1,0 +1,92 @@
+# PF-PLANNER-INTAKE-01 C1 smoke (real CLI runs)
+# cwd: /Applications/My_everything/dsh/project-flow/.worktrees/pf-planner-intake-01
+### ready: node src/cli.ts planner intake --snapshot=$DIR/ready.json --json
+{"schemaVersion":1,"state":"ready","reasons":[],"authority":"advisory-reference-only","ownerConfirmationVerified":false,"budgetAuthorized":false,"mainPlanPreserved":true,"approvalReference":"owner-message:demo#42","approvalReferenceSource":"caller-snapshot","plan":{"id":"plan-main-1","sha256":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"},"requirements":[{"id":"R1","text":"prepare planner intake projection","sourceRef":"request:demo#1"}],"batchChecks":[{"id":"B1","requirementId":"R1","planSha256":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","ok":true,"reasons":[]}],"forkChecks":[]}
+[exit=0]
+### ready human
+planner intake (read-only projection): state=ready
+authority=advisory-reference-only ownerConfirmationVerified=false budgetAuthorized=false mainPlanPreserved=true
+approvalReference="owner-message:demo#42" source=caller-snapshot (caller-supplied reference only; not verified)
+plan=plan-main-1 sha256=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+requirements=1 batchChecks=1 forkChecks=0
+reasons=0
+batchCheck B1 ok=true requirementId=R1
+The in-snapshot consistency checks passed. No real owner approval, signature or budget was verified.
+[exit=0]
+### blocked (empty reference + fork parent mismatch): --json
+{"schemaVersion":1,"state":"blocked","reasons":[{"code":"approval-reference-missing","subject":"approval","detail":"approval.reference is empty; it is only a caller-supplied reference, not verified confirmation"},{"code":"fork-parent-mismatch","subject":"fork:F1","detail":"forks[0].parentPlanSha256 does not equal plan.sha256"}],"authority":"advisory-reference-only","ownerConfirmationVerified":false,"budgetAuthorized":false,"mainPlanPreserved":true,"approvalReference":"","approvalReferenceSource":"caller-snapshot","plan":{"id":"plan-main-1","sha256":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"},"requirements":[{"id":"R1","text":"prepare planner intake projection","sourceRef":"request:demo#1"}],"batchChecks":[{"id":"B1","requirementId":"R1","planSha256":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","ok":true,"reasons":[]}],"forkChecks":[{"id":"F1","parentPlanSha256":"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb","sha256":"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc","ok":false,"reasons":[{"code":"fork-parent-mismatch","subject":"fork:F1","detail":"forks[0].parentPlanSha256 does not equal plan.sha256"}]}]}
+[exit=0]
+### blocked human
+planner intake (read-only projection): state=blocked
+authority=advisory-reference-only ownerConfirmationVerified=false budgetAuthorized=false mainPlanPreserved=true
+approvalReference="" source=caller-snapshot (caller-supplied reference only; not verified)
+plan=plan-main-1 sha256=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+requirements=1 batchChecks=1 forkChecks=1
+reasons=2
+  approval-reference-missing [approval]: approval.reference is empty; it is only a caller-supplied reference, not verified confirmation
+  fork-parent-mismatch [fork:F1]: forks[0].parentPlanSha256 does not equal plan.sha256
+batchCheck B1 ok=true requirementId=R1
+forkCheck F1 ok=false parentPlanSha256=bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb reasons=fork-parent-mismatch
+Blocked: the snapshot is not consistent enough to proceed; no real owner approval, signature or budget was verified.
+[exit=0]
+### missing snapshot file: --json
+{"schemaVersion":1,"ok":false,"error":{"code":"snapshot_unreadable","message":"cannot read snapshot file: /tmp/pf-planner-smoke.iB5M0k/nope.json"}}
+[exit=2]
+### unknown flag: human (stderr)
+planner intake: Unknown option '--bogus'
+Code: invalid_arguments
+Usage: flow planner intake --snapshot=<file> [--json]
+
+Read-only deterministic projection of one explicit planner intake snapshot. It reads only --snapshot,
+writes no files, creates no lock or temp file, and never calls a model, network or host process.
+
+Snapshot JSON contract (schemaVersion=1, arrays at most 1024 items):
+  requirements  array of { id, text, sourceRef } strings; ids unique and all three non-empty for ready
+  approval      { reference, approvedPlanSha256 }; reference is a caller-supplied string, digest is 64 lowercase hex
+  plan          { id, sha256 }; digest is 64 lowercase hex
+  batch         array of { id, requirementId, planSha256 }; ids unique; at least one entry for ready
+  forks         array of { id, parentPlanSha256, sha256 }; ids unique; an empty array means no fork
+Every field is required: missing fields, wrong types and invalid hex exit 2. Digests are 64 lowercase hex.
+
+Ready requires all of: at least one requirement; approval.reference non-empty and
+approval.approvedPlanSha256 === plan.sha256; batch non-empty with known requirementId and matching planSha256;
+every fork parentPlanSha256 === plan.sha256; unique requirement/batch/fork ids. Otherwise state=blocked with
+stable reasons, and batchChecks/forkChecks report every batch and fork item. Duplicate ids are semantic blocked.
+
+Output always reports authority=advisory-reference-only, ownerConfirmationVerified=false,
+budgetAuthorized=false, mainPlanPreserved=true. approval.reference is only a caller-supplied reference:
+no real owner confirmation, signature, approval or budget is read or verified.
+
+Exit codes: valid snapshot (state=ready or state=blocked) -> exit 0; prints state and reasons
+(human text by default, one JSON object with --json). Missing or unreadable snapshot, unknown flag,
+invalid JSON, wrong top level, missing field, wrong type or invalid hex -> exit 2 with a structured
+error and no stack trace.
+[exit=2]
+### help: node src/cli.ts planner intake --help
+Usage: flow planner intake --snapshot=<file> [--json]
+
+Read-only deterministic projection of one explicit planner intake snapshot. It reads only --snapshot,
+writes no files, creates no lock or temp file, and never calls a model, network or host process.
+
+Snapshot JSON contract (schemaVersion=1, arrays at most 1024 items):
+  requirements  array of { id, text, sourceRef } strings; ids unique and all three non-empty for ready
+  approval      { reference, approvedPlanSha256 }; reference is a caller-supplied string, digest is 64 lowercase hex
+  plan          { id, sha256 }; digest is 64 lowercase hex
+  batch         array of { id, requirementId, planSha256 }; ids unique; at least one entry for ready
+  forks         array of { id, parentPlanSha256, sha256 }; ids unique; an empty array means no fork
+Every field is required: missing fields, wrong types and invalid hex exit 2. Digests are 64 lowercase hex.
+
+Ready requires all of: at least one requirement; approval.reference non-empty and
+approval.approvedPlanSha256 === plan.sha256; batch non-empty with known requirementId and matching planSha256;
+every fork parentPlanSha256 === plan.sha256; unique requirement/batch/fork ids. Otherwise state=blocked with
+stable reasons, and batchChecks/forkChecks report every batch and fork item. Duplicate ids are semantic blocked.
+
+Output always reports authority=advisory-reference-only, ownerConfirmationVerified=false,
+budgetAuthorized=false, mainPlanPreserved=true. approval.reference is only a caller-supplied reference:
+no real owner confirmation, signature, approval or budget is read or verified.
+
+Exit codes: valid snapshot (state=ready or state=blocked) -> exit 0; prints state and reasons
+(human text by default, one JSON object with --json). Missing or unreadable snapshot, unknown flag,
+invalid JSON, wrong top level, missing field, wrong type or invalid hex -> exit 2 with a structured
+error and no stack trace.
+[exit=0]

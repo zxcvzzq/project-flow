@@ -1,0 +1,27 @@
+# command: node --test tests/cli.test.ts
+# cwd: /Applications/My_everything/dsh/project-flow/.worktrees/pf-planner-intake-01
+# exit: 0
+# wall_ms: 9629
+✔ C1 index --check without --out: exits 2, stderr names --out, prints no index table (625.791917ms)
+✔ C2 scaffold --kit (space form) points to a missing path: exits 2, target dir not created (630.729917ms)
+✔ C3 index unknown flag: exits 2, stderr contains --nope (589.023ms)
+✔ C4 index --write and --check are mutually exclusive: exits 2 (602.659208ms)
+✔ C5 version: exits 0 and prints the version (370.4235ms)
+✔ C5b version --json: schemaVersion 1 + name/version (541.193459ms)
+✔ C6 scaffold --kit=<valid kit>: exits 0, directory created (412.964292ms)
+✔ C13 scaffold prints appended managed block, silent when idempotent, no false appended line on fresh create (1621.158708ms)
+✔ C7 index --out --write then --check: both exit 0 (941.378209ms)
+✔ C8 scaffold without --kit or FLOW_KIT: exits 2, asks for the kit, creates no target dir (700.871625ms)
+✔ C8 scaffold with empty FLOW_KIT: treated as unspecified, exits 2 and creates no dir (301.786ms)
+✔ C9 FLOW_KIT / --kit: both work, explicit --kit wins over FLOW_KIT (674.316833ms)
+✔ C10 help documents scaffold --kit / FLOW_KIT and no built-in personal path (352.087125ms)
+✔ C11 help lists the review change-batch review pack and does not claim stage/phase exists (374.124667ms)
+✔ C12 help lists guard/push and says the default guard is not a hard guarantee (574.694541ms)
+ℹ tests 15
+ℹ suites 0
+ℹ pass 15
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 9495.030208
