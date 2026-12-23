@@ -1,0 +1,236 @@
+{
+  "id": "PF-CLI-PROGRESS-01-REWORK-01-AUD",
+  "title": "独立只读审计 · tests/eval-matrix.test.ts:698 计时夹具返修与干净树全量门禁复验",
+  "plan_version": 1,
+  "preparation_status": "prepared",
+  "depends_on_steps": [
+    "PF-CLI-PROGRESS-01-REWORK-01"
+  ],
+  "role": "auditor",
+  "owner": "auditor-cli-progress-rework-01",
+  "reviewer": "lead",
+  "risk": "L3",
+  "review_level": "L3",
+  "read_only": true,
+  "repo": {
+    "path": "/Applications/My_everything/dsh/project-flow",
+    "branch": "main",
+    "head": "ed7662ab320976e1f5d630e193e8aac796f2aa69",
+    "tree": "e81d9d38df473cfcb8c6fa47569c470cd30a544d"
+  },
+  "objective": "对 PF-CLI-PROGRESS-01-REWORK-01 的返修交付提交 D_REWORK 执行独立只读审计，验证首轮审计 PF-CLI-PROGRESS-01-AUD 唯一阻断 F-01（tests/eval-matrix.test.ts:698/704 120ms 计时夹具在独占全量 npm run check 中 7 !== 8）已被最小且确定性地关闭，且未弱化任何语义断言、未修改任何产品源码或破坏 flow progress 功能，并在干净 D_REWORK 工作树上按 OP-008 独立独占跑出真实 npm run check exit 0。本审计与返修任务同批起草、同批审签；派审前须由 lead 显式绑定 PF_REWORK_D_OID、PF_REWORK_D_TREE、PF_REWORK_S_OID、PF_REWORK_WORKTREE 与 PF_REWORK_AUD_SETUP_OID（本包不编造任何 SHA）。全程只读，allowed_paths 仅含本审计回执与审计证据目录，严格出具三选一结论（ACCEPTED_WITH_LIMITATION / CHANGES_REQUESTED / BLOCKED）。",
+  "dependencies": [
+    "同批起草与成对验收：本 AUD 与 PF-CLI-PROGRESS-01-REWORK-01 同批交 lead 审签，须在 builder 交付 D_REWORK 后再派审。",
+    "前序已验收边界：原进度功能实现提交 D_ORIG = 9594fc4d309aee813862b298e656c163a2f81bc0 已在 PF-CLI-PROGRESS-01-AUD 取得 C1–C4/C6 met（439/439 独立 harness、36/36 新测、212/212 守卫），仅因 C5 既有夹具 F-01 退修；本审计须确认 D_ORIG 是 S_REWORK 与 D_REWORK 的祖先，且 src/** 与 tests/progress.test.ts 相对 D_ORIG 零改动。",
+    "派审前必须由 lead 显式绑定：PF_REWORK_D_OID（D_REWORK 完整 40 位 OID）、PF_REWORK_D_TREE（D_REWORK^{tree}）、PF_REWORK_S_OID（返修基线 S_REWORK 完整 OID）、PF_REWORK_WORKTREE（干净只读工作树绝对路径）与 PF_REWORK_AUD_SETUP_OID（本审计自身机械自检基线 OID）。缺任一绑定、血缘断裂或工作树非 clean 立即报 BLOCKED。",
+    "独立性与只读边界：auditor 须独立于原 builder、返修 builder、planner（agy neon xhigh）与 lead；严禁改写实现/测试/旧证据，不跑 gate、不 commit/merge/push。"
+  ],
+  "required_reading": [
+    {
+      "path": "AGENTS.md",
+      "section": "角色权限、独立只读审计边界、经验闭环与硬规则"
+    },
+    {
+      "path": "skills/project-flow-auditor/SKILL.md",
+      "section": "独立只读审计取证、三选一结论与回执格式"
+    },
+    {
+      "path": "docs/engineering/review/审查-PF-CLI-PROGRESS-01-AUD-2026-12-24.md",
+      "section": "前序 CHANGES_REQUESTED 裁决与 F-01 唯一阻断范围"
+    },
+    {
+      "path": "docs/engineering/tasks/交付-PF-CLI-PROGRESS-01-AUD.md",
+      "section": "原审计 Findings F-01 / F-02 与已通过项（C1–C4/C6）"
+    },
+    {
+      "path": "docs/engineering/tasks/PF-CLI-PROGRESS-01-REWORK-01.task.json",
+      "section": "本次返修合同、C1–C5 判据与极窄 allowed_paths（只读）"
+    },
+    {
+      "path": "docs/engineering/tasks/任务书-PF-CLI-PROGRESS-01-REWORK-01.md",
+      "section": "本次返修正式任务书（只读）"
+    }
+  ],
+  "allowed_paths": [
+    "docs/engineering/tasks/交付-PF-CLI-PROGRESS-01-REWORK-01-AUD.md",
+    "docs/engineering/evidence/PF-CLI-PROGRESS-01-REWORK-01-AUD/**"
+  ],
+  "forbidden_paths": [
+    ".git/**",
+    ".worktrees/**",
+    "src/**",
+    "tests/**",
+    "plugin/**",
+    "skills/**",
+    "scripts/**",
+    "dsh-pf-route-config/**",
+    "package.json",
+    "package-lock.json",
+    "tsconfig.json",
+    "tsconfig.build.json",
+    ".flow.json",
+    "gate.json",
+    "models.json",
+    "models.example.json",
+    "README.md",
+    "docs/DESIGN.md",
+    "docs/kit/**",
+    "docs/engineering/plans/**",
+    "docs/engineering/review/**",
+    "docs/engineering/ledger/**",
+    "docs/engineering/experience/**",
+    "docs/engineering/audit/**",
+    "docs/engineering/tasks/PF-CLI-PROGRESS-01.task.json",
+    "docs/engineering/tasks/任务书-PF-CLI-PROGRESS-01.md",
+    "docs/engineering/tasks/交付-PF-CLI-PROGRESS-01.md",
+    "docs/engineering/evidence/PF-CLI-PROGRESS-01/**",
+    "docs/engineering/tasks/PF-CLI-PROGRESS-01-AUD.task.json",
+    "docs/engineering/tasks/任务书-PF-CLI-PROGRESS-01-AUD.md",
+    "docs/engineering/tasks/交付-PF-CLI-PROGRESS-01-AUD.md",
+    "docs/engineering/evidence/PF-CLI-PROGRESS-01-AUD/**",
+    "docs/engineering/tasks/PF-CLI-PROGRESS-01-REWORK-01.task.json",
+    "docs/engineering/tasks/任务书-PF-CLI-PROGRESS-01-REWORK-01.md",
+    "docs/engineering/tasks/交付-PF-CLI-PROGRESS-01-REWORK-01.md",
+    "docs/engineering/evidence/PF-CLI-PROGRESS-01-REWORK-01/**",
+    "docs/engineering/tasks/PF-CLI-PROGRESS-01-REWORK-01-AUD.task.json",
+    "docs/engineering/tasks/任务书-PF-CLI-PROGRESS-01-REWORK-01-AUD.md"
+  ],
+  "criteria": [
+    {
+      "id": "C1",
+      "statement": "派审对象绑定、祖先血缘链与工作树干净性核验。独立实跑只读 git 命令核验 lead 绑定的 `${PF_REWORK_D_OID:?}`（`D_REWORK`）、`${PF_REWORK_D_TREE:?}`、`${PF_REWORK_S_OID:?}`（`S_REWORK`）与 `${PF_REWORK_WORKTREE:?}`：`git rev-parse HEAD` 等于 `D_REWORK`、`git rev-parse 'HEAD^{tree}'` 等于 `D_REWORK^{tree}`、`git merge-base --is-ancestor 9594fc4d309aee813862b298e656c163a2f81bc0 S_REWORK` 与 `git merge-base --is-ancestor S_REWORK D_REWORK` 均为真、工作树 `git status --porcelain` 为空，且 `D_REWORK` 尚未提前合入 `main`。缺任一绑定、血缘断裂或工作树非 clean 立即报 `BLOCKED`。",
+      "evidence": "docs/engineering/evidence/PF-CLI-PROGRESS-01-REWORK-01-AUD/C1-binding-and-ancestry.md"
+    },
+    {
+      "id": "C2",
+      "statement": "夹具修复最小性与零语义断言弱化逐行审查。逐行读 `git diff S_REWORK D_REWORK -- tests/eval-matrix.test.ts` 与最终 `tests/eval-matrix.test.ts`，独立确认：① 仅修改 `executor timeout and nonzero exit` 计时夹具及其必要的 marker 写入同步（确实消除 120ms 冷启动/写盘竞态，不是空改动或盲重跑）；② 原有全部语义断言逐条保留且未被弱化（`assert.equal(timeoutRun.result.globalStop, null)`、`assert.equal(readMarkers(timeoutRun.markerDir).length, 8)`、`arm.status === 'executor_timeout'`、`arm.executor?.timedOut === true`、`EXECUTOR_TIMEOUT`、`armSettledU === 0` 及全部 `exitRun` 断言）；③ 未破坏 `tests/eval-matrix.test.ts` 中其他用例对 marker 字段或 stdout/stderr 的断言；④ `git diff 9594fc4d309aee813862b298e656c163a2f81bc0 D_REWORK -- src/ tests/progress.test.ts` 完全为空（未放宽被测产品代码、未改 `flow progress` 功能）。",
+      "evidence": "docs/engineering/evidence/PF-CLI-PROGRESS-01-REWORK-01-AUD/C2-diff-and-assertion-audit.md"
+    },
+    {
+      "id": "C3",
+      "statement": "独立重复稳定性复跑与 `flow progress` 无回退抽核。在干净 `D_REWORK` 工作树上独立连续运行 `node --test --test-name-pattern='executor timeout and nonzero exit' tests/eval-matrix.test.ts` 至少 10 次（须 10/10 exit 0）与完整 `node --test tests/eval-matrix.test.ts` 至少 3 次（须 3/3 exit 0）；同时独立复跑 `node --test tests/progress.test.ts`（须 36/36 exit 0）并实跑 `node src/cli.ts progress --plan=docs/engineering/plans/next-phase-20261223 --json`（须 exit 0 且输出 6/6 完成、stderr 为空），验证 `flow progress` 功能与契约零回退。",
+      "evidence": "docs/engineering/evidence/PF-CLI-PROGRESS-01-REWORK-01-AUD/C3-repeat-stability-and-progress-check.md"
+    },
+    {
+      "id": "C4",
+      "statement": "builder 证据持久落仓复核与静态门禁独立复跑。核查 `D_REWORK` 提交树中 `docs/engineering/evidence/PF-CLI-PROGRESS-01-REWORK-01/` 的基线实跑、重复稳定、定向回归与全量日志均为提交内真实原件（非仅 `/tmp` 引用、未伪造红日志）；独立运行 `npm run typecheck`、`npm run docs:check` 与 `node --test tests/eval-harness.test.ts tests/cli.test.ts tests/json-contract.test.ts tests/cli-automation-wiring.test.ts` 全部 exit 0。",
+      "evidence": "docs/engineering/evidence/PF-CLI-PROGRESS-01-REWORK-01-AUD/C4-evidence-and-static-checks.md"
+    },
+    {
+      "id": "C5",
+      "statement": "干净 `D_REWORK` 树 OP-008 独占完整 `npm run check` 真实 exit 0（关闭原 F-01）。在干净 `D_REWORK` 工作树上严格按 OP-008 执行 pre / mid（周期采样）/ post `ps` 进程采样，确认本机无外部并发测试进程后独占运行一次完整 `/usr/bin/time -p npm run check`，必须取得真实 **exit 0**（0 fail / 0 cancelled / 0 skipped / 0 todo），记录 cwd、完整命令、exit code、测试总数/通过数、耗时与全部采样日志，跑后复核 `D_REWORK` 工作树仍 clean。",
+      "evidence": "docs/engineering/evidence/PF-CLI-PROGRESS-01-REWORK-01-AUD/C5-exclusive-full-check.md"
+    },
+    {
+      "id": "C6",
+      "statement": "写集纯净、双侧机械自检与严格三选一结论。独立运行 `git -c core.quotePath=false diff --name-status --no-renames S_REWORK D_REWORK` 与 `git diff --check S_REWORK D_REWORK`（exit 0），确认改动严格仅限 builder 3 类 `allowed_paths`（`tests/eval-matrix.test.ts`、本返修证据目录与回执）、无二进制/符号链接/新依赖；复跑 builder 的 `task validate`、`task preflight`、`receipt check` 与 `delivery check --base=S_REWORK` 全 exit 0；完成本审计自身对 `${PF_REWORK_AUD_SETUP_OID:?}` 的 `task validate`、`receipt check` 与 `check-return --base=${PF_REWORK_AUD_SETUP_OID:?}`；按严格三选一规则出具结论（`ACCEPTED_WITH_LIMITATION` / `CHANGES_REQUESTED` / `BLOCKED`）并明示全部限制。",
+      "evidence": "docs/engineering/evidence/PF-CLI-PROGRESS-01-REWORK-01-AUD/C6-scope-receipts-verdict.md"
+    }
+  ],
+  "non_goals": [
+    "不修改任何实现源码、测试文件、计划文档或前序/返修 builder 的回执与证据。",
+    "不重做已在首轮审计通过且 D_ORIG→D_REWORK 零改动的 439 项外部 harness（但须通过 C2 零 diff 核查 + C3 独立运行 progress.test.ts 与 CLI 冒烟确认无回退）。",
+    "不调用真实模型/网络/DSH 宿主，不执行 git commit、merge、gate 或 push。"
+  ],
+  "estimate": {
+    "minutes": 45,
+    "extensionMinutes": 30,
+    "basis": "聚焦单文件测试夹具 diff 审查、>=10 次独立复跑、progress 无回退复核、干净 D_REWORK 树独占全量 npm run check 与双侧机械自检。",
+    "confidence": "high"
+  },
+  "delivery": {
+    "requireCommit": false,
+    "checkReturn": true,
+    "base": "HEAD"
+  },
+  "output_schema": {
+    "sections": [
+      "Review conclusion",
+      "一句话结果",
+      "逐条判据结论",
+      "变更文件",
+      "验证证据",
+      "Findings",
+      "派单预算",
+      "未验证",
+      "自决记录",
+      "需要人工复核",
+      "经验系统交付检查",
+      "本次发现",
+      "需要决定",
+      "独立性记录"
+    ],
+    "receipt": "docs/engineering/tasks/交付-PF-CLI-PROGRESS-01-REWORK-01-AUD.md",
+    "format": "delivery_receipt",
+    "status_values": [
+      "AUDITED",
+      "BLOCKED"
+    ],
+    "max_words": 3500
+  },
+  "experience": {
+    "note": "2026-12-24 在仓库根只读执行三源 `lesson suggest --include-kit`（auditor + 证据；builder + src/core + 测试；builder + src/commands + 兼容；均 exit 0）：operator.state=ok（entries=12），project 命中 L-001，kit.state=unavailable（/Applications/My_everything/dsh/多Agent动态并行工程启动包/06-通用经验 不存在，未检索，不称无匹配）。选入 OP-008、OP-002；拒绝 L-001、OP-003、OP-006、OP-009、OP-012。",
+    "candidates": [
+      {
+        "id": "OP-008",
+        "rule": "全量测试门禁必须在独占且无重复进程的负载环境下运行；每次只保留一个全量 check 进程，其余会话先等待或分时复跑，失败时先核对并发进程再归因代码",
+        "why": "C5 是本轮关闭 F-01 的核心门禁，必须保留完整 pre/mid/post 进程采样与真实 exit 0 原件。",
+        "hit": "operator; tag 测试",
+        "evidence": "operator ledger OP-008；2026-12-24 `lesson suggest --include-kit --role=builder --path=src/core --tag=测试 --limit=6 --json`"
+      },
+      {
+        "id": "OP-002",
+        "rule": "新增非阻断 warning 前先枚举 stderr 消费者（透传层、“无警告”夹具、空 stderr 断言），给夹具补“显式无”内容再落实现；不要把“不改退出码”当成“无兼容成本”。",
+        "why": "C2/C3 须确认夹具修改未引入多余 stderr/stdout 杂讯，且 flow progress --json 仍保持 stderr 严格为空。",
+        "hit": "operator; tag 兼容",
+        "evidence": "operator ledger OP-002；2026-12-24 `lesson suggest --include-kit --role=builder --path=src/commands --tag=兼容 --limit=6 --json`"
+      }
+    ],
+    "rejected": [
+      {
+        "id": "L-001",
+        "reason": "跨入口复用判定经验；本返修仅稳定单测试夹具，不涉及新入口。"
+      },
+      {
+        "id": "OP-003",
+        "reason": "git hooks 安装路径经验；本审计只读不操作 hooks。"
+      },
+      {
+        "id": "OP-006",
+        "reason": "doc_impact 字段设计经验；本审计仅复核不新增该字段。"
+      },
+      {
+        "id": "OP-009",
+        "reason": "封存临时锁与清单顺序经验；本审计不执行封存写入。"
+      },
+      {
+        "id": "OP-012",
+        "reason": "预算 reserve/begin 生命周期经验；本审计不涉及运行预算。"
+      }
+    ]
+  },
+  "doc_impact": {
+    "note": "独立只读审计任务，仅输出本审计回执与审计证据，不修改代码、测试、计划或既有文档。"
+  },
+  "decision": {
+    "needs": "lead",
+    "blocking": true,
+    "question": "是否将 PF-CLI-PROGRESS-01-REWORK-01-AUD 与返修实现同批审签入 S_REWORK，待 builder 交付 D_REWORK 后由 lead 绑定 D_REWORK/S_REWORK/worktree/AUDIT_SETUP_BASE 派独立审计？",
+    "options": [
+      "A（同批审签入 S_REWORK；待 builder 交付 D_REWORK 后绑定对象派独立只读审计）",
+      "B（调整 C1–C6 审计判据后再签收）"
+    ],
+    "recommendation": "A：同批签收可锁定夹具零弱化与独占全量 exit 0 的硬验收门槛，不留事后口舌。",
+    "consequence": "审签仅确立审计标准，不代表已派审或通过；实际结论须待独立审计席实跑 D_REWORK 后出具。"
+  },
+  "authoring": {
+    "seat": "agy neon xhigh",
+    "output_ref": "agy-neon-xhigh/PF-CLI-PROGRESS-01-REWORK-01-AUD/v1",
+    "content_sha256": "ea4f8d01e412e46f26f02f6190f1024c39b571d0e5185ec72390e9cada7cc78f",
+    "waiver": {
+      "approval_ref": "owner-session-2026-12-23-planner-agy-neon-xhigh (负责人2026-12-23会话指示改用 agy neon xhigh 做 planner)",
+      "reason": "负责人 2026-12-23 在会话中明确指示：『之后planner 没有astra了，用agy的neon xhigh做planner吧』。本任务包与任务书由 agy neon xhigh 实际起草，不冒充 Astra，亦不替代 lead 审签、独立审计或 gate。",
+      "substitute": "agy neon xhigh"
+    }
+  }
+}
