@@ -1,0 +1,8 @@
+# OP-008 full-check metadata
+# head_before: 7cc863325c7c81658b3c4648bb2595ac4863b5f6
+# branch: pf-sched-core-01
+# started_at_utc: 2026-12-24T14:10:09Z
+# command: /usr/bin/time -p npm run check
+# check_pid: 56034
+# finished_at_utc: 2026-12-24T14:17:00Z
+# check_exit: 0

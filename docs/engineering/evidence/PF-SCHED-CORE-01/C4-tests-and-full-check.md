@@ -15,7 +15,10 @@
 - `typecheck.log`：`npm run typecheck` → **EXIT:0**。
 - `docs-check.log`：`npm run docs:check` → 文档校验通过，**EXIT:0**。
 
-## OP-008 独占全量 check
+## OP-008 独占全量 check（已完成）
 
-- 候选 D 已提交后按 lead 绑定发送 `READY_FOR_FULLCHECK PF-SCHED-CORE-01 D=<sha>`，停等 `RUN_FULLCHECK PF-SCHED-CORE-01` 授权。
-- 本候选版证据的未验证项：完整 `npm run check` 尚未在授权独占窗口运行，pre/mid/post `ps` 采样与原始日志待授权后追加到本节并更新回执。
+- 流程：候选 D `7cc863325c7c81658b3c4648bb2595ac4863b5f6` 本地提交后发送 `READY_FOR_FULLCHECK PF-SCHED-CORE-01 D=7cc8633...` 停等；收到 `SLOT_FREE` 与 `RUN_FULLCHECK PF-SCHED-CORE-01` 授权后独占运行一次，运行结束即发 `SLOT_FREE` 归还通道。
+- 命令：`/usr/bin/time -p npm run check`（唯一一次；工作树 clean，HEAD=`7cc8633`）。
+- 原始日志：`full-check.log` — `tests 2745 / suites 0 / pass 2745 / fail 0 / cancelled 0 / skipped 0 / todo 0`，`duration_ms 409463.12`，`real 410.72 / user 1560.19 / sys 499.14`，日志末尾 **EXIT:0**（`full-check-meta.txt` 记录 check_exit 0、开始/结束时间与命令）。
+- 并发采样：`full-check-pre.ps.txt`（启动前）、`full-check-mid.ps.txt`（启动后 10s）、`full-check-post.ps.txt`（退出后）为完整 `ps -axo pid,ppid,etime,command` 快照（仅剥离行尾列宽填充空白以满足 `git diff --check`，进程字段不变）；pre/post 仅有采样脚本自身 bash，无其它 `npm run check`/`npm test`/`node --test`/`tsc` 进程；mid 中 `node --test` 及其 8 个子进程全部属于本次 check 进程树 `56034 (/usr/bin/time) → 56036 (npm run) → 56060 (sh -c) → 56095 (npm test) → 56125 (node --test)`，无其它 check/test 并发。
+- 结论：OP-008 独占全量门禁真实 exit 0、0 fail；定向/静态验证与本全量结果一致，无未验证的全量项。
