@@ -1,0 +1,231 @@
+{
+  "id": "PF-DOCK-PROGRESS-TAB-01-REWORK-01-AUD",
+  "title": "独立只读审计 · Electron 宿主进度子进程启动环境变量返修交付验收（dsh-pf-route-config）",
+  "plan_version": 1,
+  "preparation_status": "prepared",
+  "depends_on_steps": [
+    "PF-DOCK-PROGRESS-TAB-01-REWORK-01"
+  ],
+  "role": "auditor",
+  "owner": "auditor-dock-progress-rework-01",
+  "reviewer": "lead",
+  "risk": "L3",
+  "review_level": "L3",
+  "read_only": true,
+  "repo": {
+    "path": "/Applications/My_everything/dsh/project-flow",
+    "branch": "main",
+    "head": "a6b3b7bbf0dbd7a97efb7b2abae14b08e9992100",
+    "tree": "0b405479a2021fae5c3de7d02121e58e5c7c085f"
+  },
+  "objective": "对 PF-DOCK-PROGRESS-TAB-01-REWORK-01（修复 Electron 宿主进度 Tab 502 PROGRESS_INVALID_OUTPUT 缺陷）的候选返修提交 D_REWORK 执行独立只读审计。本审计与返修实现同批起草、同批审签；派审前须由 lead 显式绑定 PF_REWORK_D_OID、PF_REWORK_D_TREE、PF_REWORK_S_OID、PF_REWORK_WORKTREE 与 PF_REWORK_AUD_SETUP_OID（本包不编造任何 SHA）。核心核验：对照 S_REWORK 与 D_REWORK 实际 diff 与极窄写集，独立确认 buildChildEnv() 确实仅为子进程注入 ELECTRON_RUN_AS_NODE: '1'、不改写宿主 process.env、不扩大环境变量白名单、未改 UI/鉴权/路由保存语义或新增依赖；独立复跑红→绿证据（在 S_REWORK + D_REWORK 新测试上真实红、在 D_REWORK 上真实绿）、插件 5 套定向回归与带 ELECTRON_RUN_AS_NODE=1 的真实 Electron 只读探针；在干净 D_REWORK 树按 OP-008 独立独占跑出完整 npm run check 真实 exit 0；核对双侧机械自检并出具严格三选一结论（ACCEPTED_WITH_LIMITATION / CHANGES_REQUESTED / BLOCKED）。真实 DSH 宿主重启后浏览器 UI 点击验证由 lead 合并后另验，审计绝不重启 DSH 且必须将该未验项写入 limitation。",
+  "dependencies": [
+    "同批起草与成对验收：本 AUD 与 PF-DOCK-PROGRESS-TAB-01-REWORK-01 同批交 lead 审签并冻结入返修基线 S_REWORK，待 builder 交付提交 D_REWORK 后再派审。",
+    "派审前必须由 lead 显式绑定：PF_REWORK_D_OID（D_REWORK 完整 40 位 OID）、PF_REWORK_D_TREE（D_REWORK^{tree}）、PF_REWORK_S_OID（返修冻结基线 S_REWORK 完整 40 位 OID）、PF_REWORK_WORKTREE（干净只读工作树绝对路径）与 PF_REWORK_AUD_SETUP_OID（本审计自身机械自检基线 OID）。缺任一绑定、血缘断裂或工作树非 clean 立即报 BLOCKED。",
+    "独立性与只读边界：auditor 须独立于原 builder、返修 builder、planner（agy neon xhigh）与 lead；严禁改写实现/测试/旧证据、严禁重启 DSH、不跑 gate、不 commit/merge/push。"
+  ],
+  "required_reading": [
+    {
+      "path": "AGENTS.md",
+      "section": "角色权限、独立只读审计边界、经验闭环与硬规则"
+    },
+    {
+      "path": "skills/project-flow-auditor/SKILL.md",
+      "section": "独立只读审计取证、三选一结论与回执格式"
+    },
+    {
+      "path": "docs/engineering/plans/next-phase-20261224/DOCK-PROGRESS-TAB.md",
+      "section": "设计合同与 §2.1 子进程 env 契约"
+    },
+    {
+      "path": "docs/engineering/tasks/PF-DOCK-PROGRESS-TAB-01-REWORK-01.task.json",
+      "section": "被审返修合同、C1–C5 判据与极窄 allowed_paths（只读）"
+    },
+    {
+      "path": "docs/engineering/tasks/任务书-PF-DOCK-PROGRESS-TAB-01-REWORK-01.md",
+      "section": "被审返修正式任务书（只读）"
+    }
+  ],
+  "allowed_paths": [
+    "docs/engineering/tasks/交付-PF-DOCK-PROGRESS-TAB-01-REWORK-01-AUD.md",
+    "docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01-REWORK-01-AUD/**"
+  ],
+  "forbidden_paths": [
+    ".git/**",
+    ".worktrees/**",
+    "dsh-pf-route-config/**",
+    "src/**",
+    "tests/**",
+    "plugin/**",
+    "skills/**",
+    "scripts/**",
+    "package.json",
+    "package-lock.json",
+    "tsconfig.json",
+    "tsconfig.build.json",
+    ".flow.json",
+    "gate.json",
+    "models.json",
+    "models.example.json",
+    "README.md",
+    "docs/DESIGN.md",
+    "docs/kit/**",
+    "docs/engineering/plans/**",
+    "docs/engineering/review/**",
+    "docs/engineering/ledger/**",
+    "docs/engineering/experience/**",
+    "docs/engineering/audit/**",
+    "docs/engineering/tasks/PF-DOCK-PROGRESS-TAB-01.task.json",
+    "docs/engineering/tasks/任务书-PF-DOCK-PROGRESS-TAB-01.md",
+    "docs/engineering/tasks/交付-PF-DOCK-PROGRESS-TAB-01.md",
+    "docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01/**",
+    "docs/engineering/tasks/PF-DOCK-PROGRESS-TAB-01-AUD.task.json",
+    "docs/engineering/tasks/任务书-PF-DOCK-PROGRESS-TAB-01-AUD.md",
+    "docs/engineering/tasks/交付-PF-DOCK-PROGRESS-TAB-01-AUD.md",
+    "docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01-AUD/**",
+    "docs/engineering/tasks/PF-DOCK-PROGRESS-TAB-01-REWORK-01.task.json",
+    "docs/engineering/tasks/任务书-PF-DOCK-PROGRESS-TAB-01-REWORK-01.md",
+    "docs/engineering/tasks/交付-PF-DOCK-PROGRESS-TAB-01-REWORK-01.md",
+    "docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01-REWORK-01/**",
+    "docs/engineering/tasks/PF-DOCK-PROGRESS-TAB-01-REWORK-01-AUD.task.json",
+    "docs/engineering/tasks/任务书-PF-DOCK-PROGRESS-TAB-01-REWORK-01-AUD.md"
+  ],
+  "criteria": [
+    {
+      "id": "C1",
+      "statement": "派审对象绑定、血缘链与受保护文件零改动核验。独立实跑只读 git 命令核验 lead 绑定的 `${PF_REWORK_D_OID:?}`（`D_REWORK`）、`${PF_REWORK_D_TREE:?}`、`${PF_REWORK_S_OID:?}`（`S_REWORK`）与 `${PF_REWORK_WORKTREE:?}`：确认 HEAD/tree 匹配、`S_REWORK` 为 `D_REWORK` 祖先、工作树 clean 且 `D_REWORK` 尚未提前合入 `main`。独立核查 `git diff S_REWORK D_REWORK -- dsh-pf-route-config/client.js dsh-pf-route-config/index.js dsh-pf-route-config/src/service.js dsh-pf-route-config/src/routing.js dsh-pf-route-config/package.json dsh-pf-route-config/cordis.patch.yml dsh-pf-route-config/test/bundle.test.mjs dsh-pf-route-config/test/routing.test.mjs dsh-pf-route-config/test/service.test.mjs dsh-pf-route-config/test/host-progress-endpoint.test.mjs src/ tests/ package.json` 完全为空（确认未改 UI、鉴权、路由保存语义、守卫测试或主仓源码）。缺任一绑定或工作树非 clean 立即报 `BLOCKED`。",
+      "evidence": "docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01-REWORK-01-AUD/C1-binding-and-boundary.md"
+    },
+    {
+      "id": "C2",
+      "statement": "根因修复、env 白名单零扩大与文档最小同步逐行审查。逐行审读 `git diff S_REWORK D_REWORK -- dsh-pf-route-config/src/progress-service.js dsh-pf-route-config/test/progress-service.test.mjs docs/engineering/plans/next-phase-20261224/DOCK-PROGRESS-TAB.md`：① 确认 `buildChildEnv()` 仅新增 `ELECTRON_RUN_AS_NODE: '1'`，未改写宿主 `process.env`，未扩大白名单（除原 `GIT_OPTIONAL_LOCKS`/`GIT_TERMINAL_PROMPT` 与 `PATH`/`HOME`/`LANG`/`LC_ALL` 外无其它宿主变量透传），完整保留 `shell: false`、timeout/maxBuffer、只读与绝对路径脱敏；② 确认未只改测试或弱化任何既有断言，永久单测不含 `/Applications/...` 硬编码路径、无新依赖或联网；③ 确认 `DOCK-PROGRESS-TAB.md` 仅在 §2.1 最小补充环境约束与验证事实，未重写设计。",
+      "evidence": "docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01-REWORK-01-AUD/C2-diff-and-env-audit.md"
+    },
+    {
+      "id": "C3",
+      "statement": "独立复现先红后绿证据与白名单零泄漏实测。独立在系统临时目录导出 `S_REWORK` 源码并仅拷入 `D_REWORK` 的 `dsh-pf-route-config/test/progress-service.test.mjs`，运行 `node --test dsh-pf-route-config/test/progress-service.test.mjs` 验证在旧实现上真实 **exit 1**（先红成立，证明新回归确实能抓出缺失 `ELECTRON_RUN_AS_NODE=1`）；随后在干净 `D_REWORK` 工作树运行同命令验证真实 **exit 0**（后绿成立）；并核查 `D_REWORK` 提交树中 builder 的红→绿原始日志真实落仓（非仅 `/tmp` 引用）。",
+      "evidence": "docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01-REWORK-01-AUD/C3-independent-red-green.md"
+    },
+    {
+      "id": "C4",
+      "statement": "真实 Electron 只读探针独立复跑与插件全套定向回归。在不重启 DSH 且绝不无 `ELECTRON_RUN_AS_NODE=1` 启动打包应用的前提下，在干净 `D_REWORK` 树上独立运行 `ELECTRON_RUN_AS_NODE=1 GIT_OPTIONAL_LOCKS=0 GIT_TERMINAL_PROMPT=0 \"/Applications/DSH NEXT.app/Contents/MacOS/DSH NEXT\" src/cli.ts progress --dir=. --review-scope=all --review-limit=1 --json`（记录真实命令、exit 0 与 JSON 解析结果；若本机路径不存在须如实记入未验证）；随后独立运行插件 5 份离线测试（`bundle`/`routing`/`service`/`progress-service`/`host-progress-endpoint`）、5 份插件 JS 的 `node --check`、`npm run typecheck` 与 `npm run docs:check` 全部 exit 0。",
+      "evidence": "docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01-REWORK-01-AUD/C4-electron-probe-and-regression.md"
+    },
+    {
+      "id": "C5",
+      "statement": "干净 `D_REWORK` 树 OP-008 独占完整 `npm run check` 真实 exit 0。在干净 `D_REWORK` 工作树上按 OP-008 执行 pre / mid（周期采样）/ post `ps` 进程采样，确认本机零外部并发测试进程后独占运行一次完整 `/usr/bin/time -p npm run check`，必须取得真实 **exit 0**（0 fail / 0 cancelled / 0 skipped / 0 todo），保存全量日志与采样日志，跑后复核 `D_REWORK` 仍 clean。",
+      "evidence": "docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01-REWORK-01-AUD/C5-exclusive-full-check.md"
+    },
+    {
+      "id": "C6",
+      "statement": "极窄写集、双侧机械自检与严格三选一结论。独立运行 `git -c core.quotePath=false diff --name-status --no-renames S_REWORK D_REWORK` 与 `git diff --check S_REWORK D_REWORK`（exit 0），确认改动严格仅落于 builder 5 类 `allowed_paths`（含 `DOCK-PROGRESS-TAB.md` 满足 DOC-01）、无新依赖/二进制/符号链接；复跑 builder 的 `task validate`、`task preflight`、`receipt check`、`delivery check --base=S_REWORK` 全 exit 0；完成本审计自身对 `${PF_REWORK_AUD_SETUP_OID:?}` 的 `task validate`、`receipt check`、`check-return --base=${PF_REWORK_AUD_SETUP_OID:?}`；按严格三选一规则出具结论（`ACCEPTED_WITH_LIMITATION` / `CHANGES_REQUESTED` / `BLOCKED`），并在 limitation 中明确写明“真实 DSH 宿主重启与浏览器点击「进度」Tab 由 lead 在合并后另验，本审计未重启 DSH 亦未点 UI”。",
+      "evidence": "docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01-REWORK-01-AUD/C6-scope-receipts-verdict.md"
+    }
+  ],
+  "non_goals": [
+    "不修改任何插件代码、主仓源码、测试、计划文档或 builder 回执/证据。",
+    "不重启真实 DSH 宿主、不执行真实浏览器 UI 点击测试（由 lead 在合并后另验，必须明示于 limitation）。",
+    "不调用真实模型/网络，不执行 git commit、merge、gate 或 push。"
+  ],
+  "estimate": {
+    "minutes": 45,
+    "extensionMinutes": 30,
+    "basis": "聚焦最小 env 修复 diff 审查、独立 S+D 测试先红后绿复现、真实 Electron 只读探针、插件 5 套回归、干净树独占全量 npm run check 与双侧机械自检。",
+    "confidence": "high"
+  },
+  "delivery": {
+    "requireCommit": false,
+    "checkReturn": true,
+    "base": "HEAD"
+  },
+  "output_schema": {
+    "sections": [
+      "Review conclusion",
+      "一句话结果",
+      "逐条判据结论",
+      "变更文件",
+      "验证证据",
+      "Findings",
+      "派单预算",
+      "未验证",
+      "自决记录",
+      "需要人工复核",
+      "经验系统交付检查",
+      "本次发现",
+      "需要决定",
+      "独立性记录"
+    ],
+    "receipt": "docs/engineering/tasks/交付-PF-DOCK-PROGRESS-TAB-01-REWORK-01-AUD.md",
+    "format": "delivery_receipt",
+    "status_values": [
+      "AUDITED",
+      "BLOCKED"
+    ],
+    "max_words": 3500
+  },
+  "experience": {
+    "note": "2026-12-24 在仓库根只读执行三源 `lesson suggest --include-kit`（auditor + 证据；builder + src/core + 测试；builder + src/commands + 兼容；均 exit 0）：operator.state=ok（entries=12），project 命中 L-001，kit.state=unavailable（/Applications/My_everything/dsh/多Agent动态并行工程启动包/06-通用经验 不存在，未检索，不称无匹配）。选入 OP-008、OP-002；拒绝 L-001、OP-003、OP-006、OP-009、OP-012。",
+    "candidates": [
+      {
+        "id": "OP-008",
+        "rule": "全量测试门禁必须在独占且无重复进程的负载环境下运行；每次只保留一个全量 check 进程，其余会话先等待或分时复跑，失败时先核对并发进程再归因代码",
+        "why": "C5 独立独占全量 `npm run check` 必须完整保留 pre/mid/post `ps` 采样日志与真实 exit 0 原件。",
+        "hit": "operator; tag 测试",
+        "evidence": "operator ledger OP-008；2026-12-24 `lesson suggest --include-kit --role=builder --path=src/core --tag=测试 --limit=6 --json`"
+      },
+      {
+        "id": "OP-002",
+        "rule": "新增非阻断 warning 前先枚举 stderr 消费者（透传层、“无警告”夹具、空 stderr 断言），给夹具补“显式无”内容再落实现；不要把“不改退出码”当成“无兼容成本”。",
+        "why": "C4 核验真实 Electron 探针在 `ELECTRON_RUN_AS_NODE=1` 下 stdout 为纯净单行 JSON 且 stderr 为空。",
+        "hit": "operator; tag 兼容",
+        "evidence": "operator ledger OP-002；2026-12-24 `lesson suggest --include-kit --role=builder --path=src/commands --tag=兼容 --limit=6 --json`"
+      }
+    ],
+    "rejected": [
+      {
+        "id": "L-001",
+        "reason": "跨入口复用判定经验；本返修仅修既有单入口子进程 env。"
+      },
+      {
+        "id": "OP-003",
+        "reason": "git hooks 安装路径经验；本审计只读不操作 hooks。"
+      },
+      {
+        "id": "OP-006",
+        "reason": "doc_impact 字段设计经验；本审计仅复核不新增字段。"
+      },
+      {
+        "id": "OP-009",
+        "reason": "封存临时锁与清单顺序经验；本审计不执行封存写入。"
+      },
+      {
+        "id": "OP-012",
+        "reason": "预算 reserve/begin 生命周期经验；本审计不涉及运行预算。"
+      }
+    ]
+  },
+  "doc_impact": {
+    "note": "独立只读审计任务，仅输出本审计回执与审计证据，不修改代码、插件、测试、计划或既有文档。"
+  },
+  "decision": {
+    "needs": "lead",
+    "blocking": true,
+    "question": "是否将 PF-DOCK-PROGRESS-TAB-01-REWORK-01-AUD 与返修实现同批审签入 S_REWORK，待 builder 交付 D_REWORK 后由 lead 绑定对象派独立只读审计？",
+    "options": [
+      "A（同批审签入 S_REWORK；待 builder 交付 D_REWORK 后绑定对象派独立只读审计）",
+      "B（调整 C1–C6 审计判据后再签收）"
+    ],
+    "recommendation": "A：同批签收可前置锁定先红后绿独立复现、白名单零扩大、Electron 只读探针与独占全量 exit 0 门槛。",
+    "consequence": "审签仅确立审计标准，不代表已派审或通过；实际结论须待独立审计席实跑 D_REWORK 后出具。"
+  },
+  "authoring": {
+    "seat": "agy neon xhigh",
+    "output_ref": "agy-neon-xhigh/PF-DOCK-PROGRESS-TAB-01-REWORK-01-AUD/v1",
+    "content_sha256": "2b38eb388bc1fb2c310872686aa4c0ecf9a2a8dd22fdfc461e1690a778b2baf2",
+    "waiver": {
+      "approval_ref": "owner-session-2026-12-23-planner-agy-neon-xhigh (负责人2026-12-23会话指示改用 agy neon xhigh 做 planner)",
+      "reason": "负责人 2026-12-23 在会话中明确指示：『之后planner 没有astra了，用agy的neon xhigh做planner吧』。本任务包与任务书由 agy neon xhigh 实际起草，不冒充 Astra，亦不替代 lead 审签、独立审计或 gate。",
+      "substitute": "agy neon xhigh"
+    }
+  }
+}
