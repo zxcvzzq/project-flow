@@ -188,7 +188,7 @@ function inspectOptionalSchedDir(raw) {
 function redactAbsolutePaths(value) {
   const text = typeof value === 'string' ? value : String(value ?? '');
   return text
-    .replace(/(^|[\s(\uFF08[\{"'`:：=,])((?:\/[A-Za-z0-9._-]+)+)/g, '$1[path]')
+    .replace(/(^|[\s(\uFF08[\{"'`:：=,])\/(?:[^\s,;:"'`()（）\[\]{}<>，。；：！？、|]+(?:[ \t]+(?=[^\s,;:"'`()（）\[\]{}<>，。；：！？、|]*(?:[\/]|[)）"'`]))[^\s,;:"'`()（）\[\]{}<>，。；：！？、|]+)*)/g, '$1[path]')
     .replace(/[A-Za-z]:\\[^\s"'<>|]+/g, '[path]');
 }
 

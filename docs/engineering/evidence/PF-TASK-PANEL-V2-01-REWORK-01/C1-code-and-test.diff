@@ -1,0 +1,105 @@
+diff --git a/dsh-pf-route-config/src/progress-service.js b/dsh-pf-route-config/src/progress-service.js
+index 16082e0..7e23b01 100644
+--- a/dsh-pf-route-config/src/progress-service.js
++++ b/dsh-pf-route-config/src/progress-service.js
+@@ -191 +191 @@ function redactAbsolutePaths(value) {
+-    .replace(/(^|[\s(\uFF08[\{"'`:：=,])((?:\/[A-Za-z0-9._-]+)+)/g, '$1[path]')
++    .replace(/(^|[\s(\uFF08[\{"'`:：=,])\/(?:[^\s,;:"'`()（）\[\]{}<>，。；：！？、|]+(?:[ \t]+(?=[^\s,;:"'`()（）\[\]{}<>，。；：！？、|]*(?:[\/]|[)）"'`]))[^\s,;:"'`()（）\[\]{}<>，。；：！？、|]+)*)/g, '$1[path]')
+diff --git a/dsh-pf-route-config/test/progress-service.test.mjs b/dsh-pf-route-config/test/progress-service.test.mjs
+index abb9b6a..d2a53be 100644
+--- a/dsh-pf-route-config/test/progress-service.test.mjs
++++ b/dsh-pf-route-config/test/progress-service.test.mjs
+@@ -7,0 +8 @@ import { execFileSync } from 'node:child_process';
++import { performance } from 'node:perf_hooks';
+@@ -885,0 +887,91 @@ test('V2: redactAbsolutePaths masks absolute POSIX and drive paths but never man
++test('V2/F-01: spaced POSIX absolute paths in brackets and quotes are fully redacted with delimiters kept', () => {
++  const report = sampleReport();
++  report.diagnostics = [
++    { code: 'BRACKET-FULL', message: '（/Applications/DSH NEXT.app/Contents/Resources/app.asar）' },
++    { code: 'BRACKET-ASCII', message: '(/Applications/DSH NEXT.app/Contents/MacOS/DSH NEXT)' },
++    { code: 'QUOTE-DOUBLE', message: '"/Applications/DSH NEXT.app/Contents/MacOS/DSH NEXT"' },
++    { code: 'QUOTE-SINGLE', message: "'/Users/alice/My Projects/App V2/index.js'" },
++    { code: 'QUOTE-BACKTICK', message: '`/Users/alice/Application Support/DSH NEXT/cfg.json`' },
++  ];
++  const view = projectProgressForPanel(report, { fetchedAt: '2026-12-24T01:02:03.000Z' });
++  const messages = view.diagnostics.map((item) => item.message);
++  assert.deepEqual(messages, ['（[path]）', '([path])', '"[path]"', "'[path]'", '`[path]`']);
++  assert.equal(messages[0], '（[path]）');
++  assert.equal(messages[0].includes('NEXT.app'), false);
++  assert.equal(messages[0].includes('app.asar'), false);
++  assert.equal(JSON.stringify(view).includes('DSH NEXT.app'), false);
++  assert.equal(JSON.stringify(view).includes('/Users/alice'), false);
++});
++
++test('V2/F-01: unquoted spaced absolute paths redact fully without swallowing punctuation, prose, or relative paths', () => {
++  const report = sampleReport();
++  const suffix = 'x'.repeat(40);
++  report.diagnostics = [
++    { code: 'UNQ-1', message: 'failed at /Applications/DSH NEXT.app/Contents/Resources/app.asar, retry' },
++    { code: 'UNQ-2', message: '路径 /Users/alice/My Projects/app/src/cli.ts。请检查' },
++    { code: 'UNQ-3', message: '修复 /Users/alice/My App/src/cli.ts 与 src/core/scheduler.ts' },
++    { code: 'UNQ-4', message: 'see /Users/alice/My Folder/file.ts and src/core/scheduler.ts' },
++    { code: 'UNQ-5', message: 'see /Users/secret/file.ts and src/core/scheduler.ts' },
++    { code: 'UNQ-6', message: 'failed at /Users/someone/private/secret/project/src/cli.ts ' + suffix },
++    { code: 'WIN-1', message: 'C:\\Users\\secret\\a.ts and src/core/scheduler.ts' },
++    { code: 'REL-1', message: 'src/core/scheduler.ts' },
++    { code: 'REL-2', message: 'dsh-pf-route-config/client.js' },
++    { code: 'REL-3', message: 'docs/engineering/tasks/T1.task.json' },
++  ];
++  const view = projectProgressForPanel(report, { fetchedAt: '2026-12-24T01:02:03.000Z' });
++  const messages = view.diagnostics.map((item) => item.message);
++  assert.deepEqual(messages, [
++    'failed at [path], retry',
++    '路径 [path]。请检查',
++    '修复 [path] 与 src/core/scheduler.ts',
++    'see [path] and src/core/scheduler.ts',
++    'see [path] and src/core/scheduler.ts',
++    'failed at [path] ' + suffix,
++    '[path] and src/core/scheduler.ts',
++    'src/core/scheduler.ts',
++    'dsh-pf-route-config/client.js',
++    'docs/engineering/tasks/T1.task.json',
++  ]);
++  assert.equal(messages.some((message) => message.includes('src[path]')), false);
++});
++
++test('V2/F-01: spaced-path redaction covers titles, display titles, review and audit titles, and diagnostics', () => {
++  const report = sampleReport();
++  report.current[0].title = '修复 /Users/alice/My App/src/cli.ts 与 src/core/scheduler.ts';
++  report.current[0].displayTitle = '（/Applications/DSH NEXT.app/Contents/Resources/app.asar）';
++  report.next[0].title = '任务 (/Applications/DSH NEXT.app/Contents/MacOS/DSH NEXT)';
++  report.next[0].displayTitle = '任务 "/Applications/DSH NEXT.app/Contents/MacOS/DSH NEXT"';
++  report.reviews.recent[0].title = '审查 /Users/alice/My Projects/App V2/index.js';
++  report.reviews.recent[0].displayTitle = "审查 '/Users/alice/My Projects/App V2/index.js'";
++  report.reviews.unadoptedAuditReceipts[0].title = '审计 /Applications/DSH NEXT.app/Contents/Resources/app.asar';
++  report.reviews.unadoptedAuditReceipts[0].displayTitle = '审计 "（/Applications/DSH NEXT.app/Contents/Resources/app.asar）"';
++  report.diagnostics = [{ code: 'PATH', message: 'failed at /Applications/DSH NEXT.app/Contents/Resources/app.asar, retry' }];
++  const view = projectProgressForPanel(report, { fetchedAt: '2026-12-24T01:02:03.000Z' });
++  assert.equal(view.current[0].title, '修复 [path] 与 src/core/scheduler.ts');
++  assert.equal(view.current[0].displayTitle, '（[path]）');
++  assert.equal(view.next[0].title, '任务 ([path])');
++  assert.equal(view.next[0].displayTitle, '任务 "[path]"');
++  assert.equal(view.reviews.recent[0].title, '审查 [path]');
++  assert.equal(view.reviews.recent[0].displayTitle, "审查 '[path]'");
++  assert.equal(view.reviews.unadoptedAuditReceipts[0].title, '审计 [path]');
++  assert.equal(view.reviews.unadoptedAuditReceipts[0].displayTitle, '审计 "（[path]）"');
++  assert.equal(view.diagnostics[0].message, 'failed at [path], retry');
++  const serialized = JSON.stringify(view);
++  assert.equal(serialized.includes('DSH NEXT.app'), false);
++  assert.equal(serialized.includes('/Users/alice'), false);
++  assert.equal(serialized.includes('My Projects'), false);
++  assert.equal(serialized.includes('app.asar'), false);
++});
++
++test('V2/F-01: spaced-path redaction completes linearly on pathological whitespace and slash input', () => {
++  const report = sampleReport();
++  const pathological = 'see /a' + ' '.repeat(4000) + 'x; see ' + '/a '.repeat(4000) + 'x; see ' + '/'.repeat(4000) + 'x';
++  report.diagnostics = [{ code: 'PATH', message: pathological }];
++  const started = performance.now();
++  const view = projectProgressForPanel(report, { fetchedAt: '2026-12-24T01:02:03.000Z' });
++  const elapsed = performance.now() - started;
++  assert.ok(elapsed < 50, 'pathological redaction must finish in < 50ms, took ' + elapsed.toFixed(2) + 'ms');
++  assert.ok(view.diagnostics[0].message.startsWith('see [path]'));
++  assert.equal(view.diagnostics[0].message.includes('/a'), false);
++});
++

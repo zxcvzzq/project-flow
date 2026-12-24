@@ -1,0 +1,15 @@
+$ node --test --test-name-pattern='V2/F-01' dsh-pf-route-config/test/progress-service.test.mjs
+✔ V2/F-01: spaced POSIX absolute paths in brackets and quotes are fully redacted with delimiters kept (2.483292ms)
+✔ V2/F-01: unquoted spaced absolute paths redact fully without swallowing punctuation, prose, or relative paths (0.283458ms)
+✔ V2/F-01: spaced-path redaction covers titles, display titles, review and audit titles, and diagnostics (0.249584ms)
+✔ V2/F-01: spaced-path redaction completes linearly on pathological whitespace and slash input (0.352833ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 71.726125
+
+EXIT_CODE=0

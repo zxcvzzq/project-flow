@@ -1,0 +1,7 @@
+$ npm run typecheck
+
+> project-flow@0.1.0 typecheck
+> tsc --noEmit
+
+
+EXIT_CODE=0
