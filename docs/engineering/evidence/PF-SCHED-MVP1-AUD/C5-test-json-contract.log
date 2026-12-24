@@ -1,0 +1,26 @@
+✔ success contract · check-return object gets top-level schemaVersion, fields unchanged (280.84725ms)
+✔ success contract · score object gets top-level schemaVersion, report fields kept (236.024542ms)
+✔ success contract · lesson list wraps as {schemaVersion,entries} (247.081584ms)
+✔ success contract · lesson suggest adds schemaVersion to {entries,limit} (240.128125ms)
+✔ success contract · evidence add wraps as {schemaVersion,entry}, list as {schemaVersion,entries} (478.026583ms)
+✔ error contract · usage: check-return missing --task (235.775708ms)
+✔ error contract · usage: unknown option never falls back to human text (239.139917ms)
+✔ error contract · input: check-return task package not found (with path and hint) (234.734542ms)
+✔ error contract · config: doctor reads a corrupt .flow.json (238.692917ms)
+✔ error contract · evidence: invalid score evidence (exit 1, not a report) (245.647417ms)
+✔ error contract · conflict: evidence add with an existing name (exit 1) (485.37675ms)
+✔ error contract · internal: unreadable current directory still yields error JSON (12149.013167ms)
+✔ report contract · check-return findings: report object gets schemaVersion, not an error envelope (279.504209ms)
+✔ report contract · gate failed: report object gets schemaVersion, not an error envelope (359.079625ms)
+✔ help contract · documents schemaVersion=1 and error JSON (239.066ms)
+✔ human mode unchanged · missing --task still writes stderr only, stdout empty (234.559459ms)
+✔ success contract · review object: schemaVersion=1, ok, asOf, tasks[], gate{state,head,ranAt,ok} (248.513375ms)
+✔ error contract · usage: review task ID contains path traversal (233.441209ms)
+ℹ tests 18
+ℹ suites 0
+ℹ pass 18
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 16998.426917

@@ -1,0 +1,33 @@
+fatal: not a git repository (or any of the parent directories): .git
+✔ C1 input: missing --budget-ledger exits 2 with BUDGET_OPTIONS_INCOMPLETE and no side effects (363.4865ms)
+✔ C1 input: missing --budget-approval-ref exits 2 with BUDGET_OPTIONS_INCOMPLETE and no side effects (446.233625ms)
+✔ C1 input: empty ledger path exits 2 with BUDGET_LEDGER_EMPTY and no side effects (374.706167ms)
+✔ C1 input: empty approval ref exits 2 with BUDGET_APPROVAL_REF_INVALID and no side effects (342.99225ms)
+✔ C1 input: a missing ledger file exits 2 with LEDGER_NOT_FOUND and never initializes it (344.499958ms)
+✔ C1 input: a corrupt ledger exits 2 with the replay error code and unchanged bytes (346.122208ms)
+✔ C1 input: an approvalRef mismatch exits 2 with APPROVAL_REF_MISMATCH and no side effects (353.507916ms)
+✔ C1 legacy: managed without budget flags keeps its output shape and never reads a ledger (1068.675375ms)
+✔ C1: managed keeps its old exclusions against dry-run/profile/policy/run-evidence/run-continue (1439.764334ms)
+✔ C3: accept --cmd reserves before spawn and recover settles worst-case incomplete (1389.990833ms)
+✔ C2: queued accept reserves nothing; job start reserves before launch and recover settles (1213.772667ms)
+✔ C2/C3: quota handoff settles attempt 1 before reserving attempt 2 (1488.138917ms)
+✔ C2: insufficient budget at quota handoff parks with the stable gate code and starts no attempt 2 (1447.682042ms)
+✔ C2/C3: soft deadline takeover settles attempt 1 then reserves attempt 2 (1337.113916ms)
+✔ C2/C3: hard deadline takeover settles attempt 1 then reserves attempt 2 (2004.412459ms)
+✔ C3/C4: job cancel settles the active attempt once; repeat cancel does not double-charge (1130.595ms)
+✔ C3: job stop --drain freezes a running attempt, settles it worst-case and clears active (1403.29ms)
+✔ C2/C4: a local launch failure after a successful reserve settles worst-case and clears active (87.434625ms)
+✔ C3/C4: a settle failure blocks the succeeded terminal and the next candidate, parking with a stable code (1305.779917ms)
+✔ C4: an already exceeded ledger rejects the reservation before any job exists (384.526958ms)
+✔ C4: an active reservation conflict on job start rejects before worktree/attempt_started/spawn (886.578334ms)
+✔ C3: an auth exit settles its reserved attempt once and never hands off (798.165917ms)
+✔ C3: a delivery_failed outcome still settles the reserved attempt worst-case (1237.607708ms)
+✔ C3: usage-like stdout is never read as tokens; reason stays incomplete and charged equals perRequestCap (942.792917ms)
+ℹ tests 24
+ℹ suites 0
+ℹ pass 24
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 22299.705166

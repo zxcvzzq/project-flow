@@ -1,0 +1,23 @@
+✔ C1 index --check without --out: exits 2, stderr names --out, prints no index table (236.800625ms)
+✔ C2 scaffold --kit (space form) points to a missing path: exits 2, target dir not created (240.55175ms)
+✔ C3 index unknown flag: exits 2, stderr contains --nope (234.899417ms)
+✔ C4 index --write and --check are mutually exclusive: exits 2 (232.729333ms)
+✔ C5 version: exits 0 and prints the version (240.361125ms)
+✔ C5b version --json: schemaVersion 1 + name/version (236.654084ms)
+✔ C6 scaffold --kit=<valid kit>: exits 0, directory created (243.978042ms)
+✔ C13 scaffold prints appended managed block, silent when idempotent, no false appended line on fresh create (715.436834ms)
+✔ C7 index --out --write then --check: both exit 0 (473.195709ms)
+✔ C8 scaffold without --kit or FLOW_KIT: exits 2, asks for the kit, creates no target dir (235.396542ms)
+✔ C8 scaffold with empty FLOW_KIT: treated as unspecified, exits 2 and creates no dir (235.431292ms)
+✔ C9 FLOW_KIT / --kit: both work, explicit --kit wins over FLOW_KIT (483.372917ms)
+✔ C10 help documents scaffold --kit / FLOW_KIT and no built-in personal path (241.388209ms)
+✔ C11 help lists the review change-batch review pack and does not claim stage/phase exists (246.665292ms)
+✔ C12 help lists guard/push and says the default guard is not a hard guarantee (245.32725ms)
+ℹ tests 15
+ℹ suites 0
+ℹ pass 15
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4634.263917

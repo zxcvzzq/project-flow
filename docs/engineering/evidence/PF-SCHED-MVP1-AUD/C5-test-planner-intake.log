@@ -1,0 +1,36 @@
+✔ ready projection: consistent snapshot is READY with advisory-only honesty flags (1.214625ms)
+✔ empty requirements is a blocked semantic state with requirements-empty (0.136041ms)
+✔ empty approval.reference is blocked and does not leak into batch decisions (0.130208ms)
+✔ approval digest mismatch blocks only the approval decision (approval-plan-mismatch) (0.086459ms)
+✔ empty batch blocks with batch-empty (0.087167ms)
+✔ batch with unknown requirement is blocked with a located reason (0.088917ms)
+✔ batch plan digest mismatch blocks only that batch (batch-plan-mismatch) (0.671167ms)
+✔ duplicate batch id blocks with duplicate-batch-id in reasons and batchChecks (0.19225ms)
+✔ forks may be empty and a fork keeping the main plan digest is accepted (0.229708ms)
+✔ fork whose parent digest differs from the main plan blocks (fork-parent-mismatch) (0.160042ms)
+✔ duplicate fork id blocks with duplicate-fork-id in reasons and forkChecks (0.110375ms)
+✔ invalid fork sha256 is a schema input error (exit 2), not blocked (240.637917ms)
+✔ duplicate requirement id blocks with duplicate-requirement-id (0.11075ms)
+✔ semantic empties in requirement fields block with located reasons (0.070125ms)
+✔ plan.id empty blocks with plan-id-empty (0.0485ms)
+✔ decisions are independent: changing one digest only flips its own check (0.216125ms)
+✔ repeated CLI invocations return identical bytes for --json and human output (942.806917ms)
+✔ snapshot file bytes and directory entries are unchanged (no writes, locks or temp files) (478.858792ms)
+✔ missing snapshot file exits 2 with a JSON error envelope and no stack (233.513666ms)
+✔ bad JSON exits 2 with invalid_snapshot and no stack (237.140583ms)
+✔ wrong top level, schemaVersion and field types are schema errors (exit 2) (709.105166ms)
+✔ missing fields are schema errors (exit 2), while only a present empty reference is blocked (940.154917ms)
+✔ CLI argument errors exit 2 without a stack trace (1163.711625ms)
+✔ help and usage document the schemaVersion=1 contract and honesty fields (1005.237167ms)
+✔ human output shows state and reasons and never hides a blocked projection (482.668459ms)
+✔ directory snapshot path and unreadable input exit 2 with snapshot_unreadable (233.1825ms)
+✔ every blocked reason is locatable and check items stay in input order (0.231208ms)
+✔ output flags cannot be flipped by caller-supplied extra fields (0.09925ms)
+ℹ tests 28
+ℹ suites 0
+ℹ pass 28
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6769.135833

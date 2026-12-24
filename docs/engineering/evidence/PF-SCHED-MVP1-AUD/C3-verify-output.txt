@@ -1,0 +1,356 @@
+{
+  "pass": 70,
+  "fail": 0,
+  "checks": [
+    {
+      "id": "C3-01-builder-delivered-ok-classify",
+      "ok": true,
+      "detail": "kind=builder_delivered_ok reason=exit 0 with delivery commit and passing mechanical check"
+    },
+    {
+      "id": "C3-01-builder-delivered-ok-route",
+      "ok": true,
+      "detail": "target=auditor next=builder_delivered"
+    },
+    {
+      "id": "C3-01-builder-delivered-ok-negative-mechanical-false",
+      "ok": true,
+      "detail": "kind=mechanical_check_failed"
+    },
+    {
+      "id": "C3-02-mechanical-classify",
+      "ok": true,
+      "detail": "kind=mechanical_check_failed"
+    },
+    {
+      "id": "C3-02-mechanical-retry1",
+      "ok": true,
+      "detail": "target=builder next=rework_pending"
+    },
+    {
+      "id": "C3-02-mechanical-state-retry1",
+      "ok": true,
+      "detail": "count=1 status=rework_pending"
+    },
+    {
+      "id": "C3-02-mechanical-rework-is-same-builder-task",
+      "ok": true,
+      "detail": "same task=b1 role=builder"
+    },
+    {
+      "id": "C3-02-mechanical-retry2",
+      "ok": true,
+      "detail": "target=builder next=rework_pending count=1"
+    },
+    {
+      "id": "C3-02-mechanical-state-retry2",
+      "ok": true,
+      "detail": "count=2 status=rework_pending"
+    },
+    {
+      "id": "C3-02-mechanical-cap-lead",
+      "ok": true,
+      "detail": "target=lead next=escalated_lead trigger=mechanical_retry_cap_reached"
+    },
+    {
+      "id": "C3-02-mechanical-reducer-never-exceeds-cap",
+      "ok": true,
+      "detail": "count=3 status=escalated_lead"
+    },
+    {
+      "id": "C3-03-quota-classify",
+      "ok": true,
+      "detail": "kind=quota_exhausted"
+    },
+    {
+      "id": "C3-03-quota-next-candidate",
+      "ok": true,
+      "detail": "target=model_router switch=m-2 next=admitted"
+    },
+    {
+      "id": "C3-03-quota-pool-exhausted",
+      "ok": true,
+      "detail": "target=user switch=null trigger=quota_pool_exhausted"
+    },
+    {
+      "id": "C3-03-quota-reducer-restores-admitted",
+      "ok": true,
+      "detail": "status=admitted exhausted=[\"m-1\"]"
+    },
+    {
+      "id": "C3-03-quota-negative-delivered-ok-precedence",
+      "ok": true,
+      "detail": "kind=quota_exhausted (quota signal is checked before delivered_ok by contract priority)"
+    },
+    {
+      "id": "C3-04-auth-classify",
+      "ok": true,
+      "detail": "kind=auth_failed"
+    },
+    {
+      "id": "C3-04-auth-escalates-user-no-model-switch",
+      "ok": true,
+      "detail": "target=user next=escalated_user switch=null trigger=auth_required"
+    },
+    {
+      "id": "C3-04-auth-beats-quota",
+      "ok": true,
+      "detail": "kind=auth_failed switch=null"
+    },
+    {
+      "id": "C3-04-auth-reducer-stops",
+      "ok": true,
+      "detail": "status=escalated_user exhausted=[]"
+    },
+    {
+      "id": "C3-04-auth-negative-not-auth",
+      "ok": true,
+      "detail": "kind=quota_exhausted"
+    },
+    {
+      "id": "C3-05-truncated-classify",
+      "ok": true,
+      "detail": "kind=output_truncated decision=\"continue_same_session\""
+    },
+    {
+      "id": "C3-05-truncated-continue-resume",
+      "ok": true,
+      "detail": "expectedAction=continue_same_session route=same_executor_resume next=resume_pending session=session-1"
+    },
+    {
+      "id": "C3-05-truncated-stop-escalates",
+      "ok": true,
+      "detail": "expectedAction=stop route=lead next=escalated_lead"
+    },
+    {
+      "id": "C3-05-truncated-negative-complete-not-truncated",
+      "ok": true,
+      "detail": "kind=timeout_or_transient_network"
+    },
+    {
+      "id": "C3-06-transient-within-cap",
+      "ok": true,
+      "detail": "kind=timeout_or_transient_network target=builder next=admitted"
+    },
+    {
+      "id": "C3-06-transient-reducer-count",
+      "ok": true,
+      "detail": "count=1"
+    },
+    {
+      "id": "C3-06-transient-exhausted",
+      "ok": true,
+      "detail": "target=lead next=escalated_lead"
+    },
+    {
+      "id": "C3-06-transient-zero-cap",
+      "ok": true,
+      "detail": "next=escalated_lead"
+    },
+    {
+      "id": "C3-06-transient-negative-auth",
+      "ok": true,
+      "detail": "kind=auth_failed"
+    },
+    {
+      "id": "C3-07-audit-accepted-classify",
+      "ok": true,
+      "detail": "kind=audit_accepted"
+    },
+    {
+      "id": "C3-07-audit-accepted-awaiting-adoption",
+      "ok": true,
+      "detail": "next=awaiting_lead_adoption batch=awaiting_lead_adoption trigger=lead_adoption_required"
+    },
+    {
+      "id": "C3-07-audit-accepted-never-completed",
+      "ok": true,
+      "detail": "next=awaiting_lead_adoption actions=[\"adopt_and_close\",\"manual_override\"]"
+    },
+    {
+      "id": "C3-07-audit-delivered-cannot-jump-completed",
+      "ok": true,
+      "detail": "error=INVALID_TRANSITION"
+    },
+    {
+      "id": "C3-07-audit-accepted-state-awaiting",
+      "ok": true,
+      "detail": "status=awaiting_lead_adoption"
+    },
+    {
+      "id": "C3-07-audit-accepted-negative-blocked",
+      "ok": true,
+      "detail": "kind=audit_blocked"
+    },
+    {
+      "id": "C3-08-changes-requested-classify",
+      "ok": true,
+      "detail": "kind=audit_changes_requested_in_scope"
+    },
+    {
+      "id": "C3-08-changes-requested-planner-escalation",
+      "ok": true,
+      "detail": "target=planner next=escalated_planner escTarget=planner trigger=audit_changes_requested_needs_rework_package"
+    },
+    {
+      "id": "C3-08-changes-requested-never-widens",
+      "ok": true,
+      "detail": "next=escalated_planner"
+    },
+    {
+      "id": "C3-08-rework-cap-lead",
+      "ok": true,
+      "detail": "target=lead next=escalated_lead trigger=rework_cap_reached"
+    },
+    {
+      "id": "C3-08-rework-below-cap-still-planner",
+      "ok": true,
+      "detail": "target=planner"
+    },
+    {
+      "id": "C3-08-changes-requested-negative-accepted",
+      "ok": true,
+      "detail": "kind=audit_accepted"
+    },
+    {
+      "id": "C3-09-scope-classify-priority",
+      "ok": true,
+      "detail": "kind=scope_ambiguous_or_change_required"
+    },
+    {
+      "id": "C3-09-scope-planner-escalation",
+      "ok": true,
+      "detail": "target=planner next=escalated_planner trigger=scope_ambiguous_or_change_required"
+    },
+    {
+      "id": "C3-09-scope-negative-null",
+      "ok": true,
+      "detail": "kind=auth_failed"
+    },
+    {
+      "id": "C3-10-audit-blocked-classify",
+      "ok": true,
+      "detail": "kind=audit_blocked"
+    },
+    {
+      "id": "C3-10-audit-blocked-lead-escalation",
+      "ok": true,
+      "detail": "target=lead next=escalated_lead trigger=audit_blocked"
+    },
+    {
+      "id": "C3-10-audit-blocked-missing-conclusion-failclosed",
+      "ok": true,
+      "detail": "kind=audit_blocked next=escalated_lead"
+    },
+    {
+      "id": "C3-10-audit-blocked-negative-changes",
+      "ok": true,
+      "detail": "kind=audit_changes_requested_in_scope"
+    },
+    {
+      "id": "C3-11-budget-classify-priority",
+      "ok": true,
+      "detail": "kind=budget_denied_or_exhausted"
+    },
+    {
+      "id": "C3-11-budget-pauses-batch",
+      "ok": true,
+      "detail": "target=user nextBatch=paused_budget pause=true trigger=budget_denied_or_exhausted"
+    },
+    {
+      "id": "C3-11-budget-batch-paused",
+      "ok": true,
+      "detail": "batch=paused_budget task=escalated_user"
+    },
+    {
+      "id": "C3-11-budget-negative-nobody",
+      "ok": true,
+      "detail": "kind=auth_failed"
+    },
+    {
+      "id": "C3-12-redline-classify-priority",
+      "ok": true,
+      "detail": "kind=write_boundary_or_redline_violation"
+    },
+    {
+      "id": "C3-12-redline-lead-isolate",
+      "ok": true,
+      "detail": "target=lead next=escalated_lead isolate=true trigger=write_boundary_or_redline_violation"
+    },
+    {
+      "id": "C3-12-redline-reducer-escalates",
+      "ok": true,
+      "detail": "status=escalated_lead"
+    },
+    {
+      "id": "C3-12-redline-negative-null",
+      "ok": true,
+      "detail": "kind=scope_ambiguous_or_change_required"
+    },
+    {
+      "id": "C3-all-12-kinds-exercised",
+      "ok": true,
+      "detail": "observed=[\"C3-01\",\"C3-02\",\"C3-03\",\"C3-04\",\"C3-05\",\"C3-06\",\"C3-07\",\"C3-08\",\"C3-09\",\"C3-10\",\"C3-11\",\"C3-12\"]"
+    },
+    {
+      "id": "C3-static-no-git-merge-push-commit-calls",
+      "ok": true,
+      "detail": "matches=[]"
+    },
+    {
+      "id": "C3-static-git-ops-only-worktree-clone-checkout-status",
+      "ok": true,
+      "detail": "[\"'worktree', 'add', '--detach', '--quiet', workdir, input.setupCommit\",\"'clone', '--no-hardlinks', '--quiet', '--no-checkout', repoDir, workdir\",\"'checkout', '--detach', '--quiet', input.targetCommit\",\"'status', '--porcelain=v1', '--untracked-files=all', '--', ...paths\"]"
+    },
+    {
+      "id": "C3-static-op012-worst-case-settlement",
+      "ok": true,
+      "detail": "settleInFinally=true completedDefaultFalse=true assigns=[\"outcome.failureKind === 'none' && (outcome.exitCode === 0 || outcome.exitCode === null)\",\"outcome.failureKind === 'none' && outcome.exitCode === 0\",\"bridged.outcome.failureKind === 'none' && bridged.outcome.exitCode === 0\"]"
+    },
+    {
+      "id": "C3-static-op012-no-usage-when-not-completed",
+      "ok": true,
+      "detail": "usage passed only when completed && settleUsage defined; completed: settled with completed boolean"
+    },
+    {
+      "id": "C3-09-init-enqueue-fixture",
+      "ok": true,
+      "detail": "init=0 enqueue=0 err={\"schemaVersion\":1,\"ok\":true,\"command\":\"sched-enqueue\",\"activePolls\":0,\"dryRun\":false,\"batchId\":\"batch-auditor-gate\",\"admittedTaskIds\":[\"B1\",\"A1\"],\"conflictEdges\":[],\"gateChecks\":[{\"check\":\"approval_a"
+    },
+    {
+      "id": "C3-09-tick-claims-builder",
+      "ok": true,
+      "detail": "exit=0 dispatch=dispatch-B1-3-f43f84"
+    },
+    {
+      "id": "C3-09-builder-delivered-ok-mechanical-passed",
+      "ok": true,
+      "detail": "exit=0 kind=builder_delivered_ok status=builder_delivered mech=true"
+    },
+    {
+      "id": "C3-09-writable-auditor-hard-rejected",
+      "ok": true,
+      "detail": "exit=1 error={\"code\":\"AUDITOR_NOT_READONLY\",\"message\":\"candidate \\\"m-auditor\\\" of profile \\\"auditor\\\" resolves to a writable executor for role \\\"auditor\\\"\",\"hint\":\"every auditor/reviewer candidate executor must set readOnly:true; no estimate shortcut exists\"}"
+    },
+    {
+      "id": "C3-09-writable-auditor-no-side-effect",
+      "ok": true,
+      "detail": "A1=admitted claims=[] clones=false"
+    },
+    {
+      "id": "C3-09-writable-auditor-state-untouched",
+      "ok": true,
+      "detail": "state-dir snapshot identical before/after rejected tick"
+    },
+    {
+      "id": "C3-09b-init-enqueue-readonly-fixture",
+      "ok": true,
+      "detail": "init=0 enqueue=0"
+    },
+    {
+      "id": "C3-09b-readonly-auditor-dispatches",
+      "ok": true,
+      "detail": "exit=0 dispatched=[\"A1\"] out={\"schemaVersion\":1,\"ok\":true,\"command\":\"sched-tick\",\"activePolls\":0,\"dryRun\":false,\"batchStatus\":\"active\",\"actions\":[\"claim:A1\",\"outbox:A1:/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/pf-aud-c3-82uQ1s/state/outbox/dispatch-dispatch-A1-7-4884e9.json\",\"dispatch:A1:manual_outbox\"],\"dispatched\":[{\"taskId\":\"A1\",\"dispatchId\":\"dispatch-A1-7-4884e9\",\"role\":\"auditor\",\"backend\":\"manual-bridge\",\"status\":\"manual_outbox\",\"workdir\":\"/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/pf-aud-c3-82uQ1s/state/c err="
+    }
+  ]
+}

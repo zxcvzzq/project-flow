@@ -1,0 +1,11 @@
+{"round":0,"stateReworkRound":0,"reworkRoundArg":0,"routeTarget":"planner","nextTaskStatus":"escalated_planner","trigger":"audit_changes_requested_needs_rework_package"}
+{"afterResolve":{"status":"rework_pending","reworkRound":0,"resolutionReworkBatchId":"rework-0"}}
+{"round":1,"stateReworkRound":0,"reworkRoundArg":1,"routeTarget":"planner","nextTaskStatus":"escalated_planner","trigger":"audit_changes_requested_needs_rework_package"}
+{"afterResolve":{"status":"rework_pending","reworkRound":0,"resolutionReworkBatchId":"rework-1"}}
+{"round":2,"stateReworkRound":0,"reworkRoundArg":2,"routeTarget":"planner","nextTaskStatus":"escalated_planner","trigger":"audit_changes_requested_needs_rework_package"}
+{"afterResolve":{"status":"rework_pending","reworkRound":0,"resolutionReworkBatchId":"rework-2"}}
+scheduler.ts reworkRound occurrences:
+  126: reworkRound: number;
+  948: reworkRound: 0,
+has any increment/assignment after initialization? false
+exit=0

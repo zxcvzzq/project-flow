@@ -1,0 +1,60 @@
+Usage: flow sched <command> --state-dir=<dir> [options] [--json]
+
+Offline deterministic scheduler (MVP-1). activePolls is fixed at 0: no timers, no daemon,
+no implicit polling. <state-dir>/sched-events.jsonl is the authoritative journal; state.json
+is an optional cache snapshot rebuilt from the journal.
+
+Commands:
+  init      --state-dir=<dir> --repo=<dir> [--models=<file>]
+            [--budget-ledger=<file> --budget-approval-ref=<ref>] [--max-parallel=<1..4>]
+            [--max-mechanical-retries=<0..5>] [--max-rework=<0..5>] [--now=<iso>] [--json]
+  enqueue   --state-dir=<dir> --manifest=<enqueue.json> [--dry-run] [--now=<iso>] [--json]
+  tick      --state-dir=<dir> [--once] [--dry-run]
+            [--backend=cli-run-task|bridge-command|manual-bridge] [--bridge-cmd=<cmd>]
+            [--models=<file>] [--now=<iso>] [--json]
+  feedback  --state-dir=<dir> --event=<event.json> [--now=<iso>] [--json]
+  status    --state-dir=<dir> [--task=<id>] [--json]        (strictly read-only)
+  escalate  --state-dir=<dir> --id=<escalationId> --resolution=<resolution.json>
+            [--now=<iso>] [--json]
+  recover   --state-dir=<dir> [--now=<iso>] [--dry-run] [--json]
+  cancel    --state-dir=<dir> [--task=<id>] --reason=<text> [--now=<iso>] [--json]
+  help      print this text (also flow help sched / flow sched --help)
+
+feedback event.json (schemaVersion 1 object):
+  required : eventId (string, idempotency key), taskId (string)
+  optional : dispatchId, role, at, exitCode, timedOut, networkError, stdoutSnippet,
+             stderrSnippet, deliveryCommit, deliveryTree, receiptPath,
+             mechanicalCheck {ok, findings[]}, auditConclusion, auditFindings,
+             scopeAmbiguousReason, budgetDenied {code, message},
+             redlineViolation {code, message, changedPaths?}, runContinueState,
+             runContinueObservation, availableFallbackModels[], evidenceRefs[],
+             model (the model that just failed; recorded as exhausted on quota)
+  routing  : reuses src/core/scheduler-router.ts (12 FeedbackKind, fail-closed).
+             Same eventId + same canonical payload -> idempotent, exit 0.
+             Same eventId + different payload   -> EVENT_CONFLICT, exit 2.
+             Late feedback for a quarantined dispatch -> rejected, exit 1.
+
+escalate resolution.json (schemaVersion 1 object):
+  { "code": "adopt_and_close|supply_rework_package|update_approval_and_plan|
+            fix_auth_and_resume|topup_budget_and_resume|cancel_task|manual_override",
+    "note": "...", "resolvedBy": "...", "resolvedAt": "<iso>", "reworkBatchId"?: "..." }
+
+Backends:
+  cli-run-task    existing flow run path (spawns the configured executor)
+  bridge-command  pf-sched-bridge.v1 single-line JSON over stdin/stdout
+                  (sync outcome or async ack; an unnamed bridge is bridge_blocked)
+  manual-bridge   writes <state-dir>/outbox/dispatch-<dispatchId>.json; no executor runs
+  A held full-check.lock (OP-008) makes tick refuse with FULL_CHECK_CONTENDED.
+
+Read-only commands: status, enqueue --dry-run, tick --dry-run, recover --dry-run.
+They never write to <state-dir> or the target repository (SHA-256 snapshots are identical).
+
+Exit codes:
+  0  success / dry-run / idempotent replay / no pending work
+  1  runtime gate: enqueue gate rejected, escalation opened, budget pause, bridge blocked,
+     auditor not read-only, full-check contended, invalid escalation resolution
+  2  invalid arguments, missing files, bad JSON, corrupt journal, CAS/EVENT_CONFLICT,
+     forbidden bridge port, incomplete budget options, models config error
+  --json always writes exactly one JSON line to stdout and nothing to stderr;
+  errors are {schemaVersion:1, ok:false, command, activePolls:0, error:{code,message,hint?,path?}}.
+  No stack trace is ever printed.

@@ -1,0 +1,45 @@
+=== PF-SCHED-CORE-01 commit=d442e1201a570753c0362b49a2d4a3abc1d9a0f0 base=a4d4fd12587f3dc79acca049d9c86b40494d1a41
+=== PF-SCHED-CORE-01 commit=d442e1201a570753c0362b49a2d4a3abc1d9a0f0 base=a4d4fd12587f3dc79acca049d9c86b40494d1a41
+{"schemaVersion":1,"ok":true,"taskPath":"docs/engineering/tasks/PF-SCHED-CORE-01.task.json","id":"PF-SCHED-CORE-01","role":"builder","head":"a5f12d422b028b76a0eae96b81f78a85c0332093","base":"a779647123f40052b034c78adc4ef287ac2bbb3b","errors":[],"warnings":[]}
+task_validate_exit=0
+task_validate_exit=0
+{"schemaVersion":1,"ok":true,"command":"receipt","subcommand":"check","kind":"preflight","taskId":"PF-SCHED-CORE-01","stdoutCompared":false,"findings":[],"scopeNote":"Mechanical preflight only: checks receipt structure and field format, does not verify evidence truth or semantic sufficiency, cannot detect semantic substitution that the receipt alone cannot prove (for example a long script summary presented as full text), and does not replace check-return or acceptance."}
+receipt_check_exit=0
+receipt_check_exit=0
+{"schemaVersion":1,"ok":true,"summary":{"errors":0,"warnings":1},"findings":[{"rule":"CR-12","severity":"warning","message":"declared in ## 变更文件 but not actually changed: `docs/engineering/tasks/交付-PF-SCHED-CORE-01.md`","hint":"Remove that path from ## 变更文件, or confirm whether --base points at the intended starting point","path":"docs/engineering/tasks/交付-PF-SCHED-CORE-01.md","line":43}]}
+check_return_exit=0
+check_return_exit=0
+=== PF-SCHED-STORE-01 commit=6fcf1478338bfa7df3b8132ad4a58b5b2fb4982f base=a4d4fd12587f3dc79acca049d9c86b40494d1a41
+=== PF-SCHED-STORE-01 commit=6fcf1478338bfa7df3b8132ad4a58b5b2fb4982f base=a4d4fd12587f3dc79acca049d9c86b40494d1a41
+{"schemaVersion":1,"ok":true,"taskPath":"docs/engineering/tasks/PF-SCHED-STORE-01.task.json","id":"PF-SCHED-STORE-01","role":"builder","head":"a5f12d422b028b76a0eae96b81f78a85c0332093","base":"a779647123f40052b034c78adc4ef287ac2bbb3b","errors":[],"warnings":[]}
+task_validate_exit=0
+task_validate_exit=0
+{"schemaVersion":1,"ok":true,"command":"receipt","subcommand":"check","kind":"preflight","taskId":"PF-SCHED-STORE-01","stdoutCompared":false,"findings":[],"scopeNote":"Mechanical preflight only: checks receipt structure and field format, does not verify evidence truth or semantic sufficiency, cannot detect semantic substitution that the receipt alone cannot prove (for example a long script summary presented as full text), and does not replace check-return or acceptance."}
+receipt_check_exit=0
+receipt_check_exit=0
+{"schemaVersion":1,"ok":true,"summary":{"errors":0,"warnings":1},"findings":[{"rule":"CR-12","severity":"warning","message":"declared in ## 变更文件 but not actually changed: `docs/engineering/tasks/交付-PF-SCHED-STORE-01.md`","hint":"Remove that path from ## 变更文件, or confirm whether --base points at the intended starting point","path":"docs/engineering/tasks/交付-PF-SCHED-STORE-01.md","line":20}]}
+check_return_exit=0
+check_return_exit=0
+=== PF-SCHED-BRIDGE-01 commit=4ed48349639bdc6d1a3fc74b364eedeedb9442d1 base=a4d4fd12587f3dc79acca049d9c86b40494d1a41
+=== PF-SCHED-BRIDGE-01 commit=4ed48349639bdc6d1a3fc74b364eedeedb9442d1 base=a4d4fd12587f3dc79acca049d9c86b40494d1a41
+{"schemaVersion":1,"ok":true,"taskPath":"docs/engineering/tasks/PF-SCHED-BRIDGE-01.task.json","id":"PF-SCHED-BRIDGE-01","role":"builder","head":"a5f12d422b028b76a0eae96b81f78a85c0332093","base":"a779647123f40052b034c78adc4ef287ac2bbb3b","errors":[],"warnings":[]}
+task_validate_exit=0
+task_validate_exit=0
+{"schemaVersion":1,"ok":true,"command":"receipt","subcommand":"check","kind":"preflight","taskId":"PF-SCHED-BRIDGE-01","stdoutCompared":false,"findings":[],"scopeNote":"Mechanical preflight only: checks receipt structure and field format, does not verify evidence truth or semantic sufficiency, cannot detect semantic substitution that the receipt alone cannot prove (for example a long script summary presented as full text), and does not replace check-return or acceptance."}
+receipt_check_exit=0
+receipt_check_exit=0
+{"schemaVersion":1,"ok":true,"summary":{"errors":0,"warnings":1},"findings":[{"rule":"CR-12","severity":"warning","message":"declared in ## 变更文件 but not actually changed: `docs/engineering/tasks/交付-PF-SCHED-BRIDGE-01.md`","hint":"Remove that path from ## 变更文件, or confirm whether --base points at the intended starting point","path":"docs/engineering/tasks/交付-PF-SCHED-BRIDGE-01.md","line":54}]}
+check_return_exit=0
+check_return_exit=0
+=== PF-SCHED-CLI-01 commit=c90d64db862848ea652d947cfd1f58f441ad7ab5 base=a779647123f40052b034c78adc4ef287ac2bbb3b
+=== PF-SCHED-CLI-01 commit=c90d64db862848ea652d947cfd1f58f441ad7ab5 base=a779647123f40052b034c78adc4ef287ac2bbb3b
+{"schemaVersion":1,"ok":true,"taskPath":"docs/engineering/tasks/PF-SCHED-CLI-01.task.json","id":"PF-SCHED-CLI-01","role":"builder","head":"a5f12d422b028b76a0eae96b81f78a85c0332093","base":"a779647123f40052b034c78adc4ef287ac2bbb3b","errors":[],"warnings":[]}
+task_validate_exit=0
+task_validate_exit=0
+{"schemaVersion":1,"ok":true,"command":"receipt","subcommand":"check","kind":"preflight","taskId":"PF-SCHED-CLI-01","stdoutCompared":false,"findings":[],"scopeNote":"Mechanical preflight only: checks receipt structure and field format, does not verify evidence truth or semantic sufficiency, cannot detect semantic substitution that the receipt alone cannot prove (for example a long script summary presented as full text), and does not replace check-return or acceptance."}
+receipt_check_exit=0
+receipt_check_exit=0
+{"schemaVersion":1,"ok":true,"summary":{"errors":0,"warnings":1},"findings":[{"rule":"CR-12","severity":"warning","message":"declared in ## 变更文件 but not actually changed: `docs/engineering/tasks/交付-PF-SCHED-CLI-01.md`","hint":"Remove that path from ## 变更文件, or confirm whether --base points at the intended starting point","path":"docs/engineering/tasks/交付-PF-SCHED-CLI-01.md","line":22}]}
+check_return_exit=0
+check_return_exit=0
+TMP=/tmp/pf-aud-c7-builders-O1UFhF

@@ -1,0 +1,34 @@
+✔ C1 help: flow help sched lists all eight subcommands (exit 0) and flow help keeps the line (726.980292ms)
+✔ C1 init + status: state is written, status is strictly read-only and reports activePolls 0 (1082.026041ms)
+✔ C1 init validation: bad numbers, incomplete budget pair, missing flags and bad models all exit 2 JSON (2468.7565ms)
+✔ C1 enqueue: dry-run shows gate checks with zero drift; real enqueue writes batch_enqueued once (1708.743584ms)
+✔ C1 enqueue rejects invalid manifests and uncovered plan references (1117.439292ms)
+✔ C1 argument errors: unknown flag/subcommand and missing required flags exit 2 without stack traces (2486.527958ms)
+✔ C2 parallel closure: 2 builders + shared-file builder + read-only auditor stop at awaiting_lead_adoption, then adopt (3322.761125ms)
+✔ C2 write-set conflict: an overlapping builder stays waiting while another builder holds an active claim (1779.732916ms)
+✔ C2 mechanical_check_failed: the original builder is retried within the cap and then passes (1914.56725ms)
+✔ C2 mechanical_check_failed: exceeding maxMechanicalRetries escalates to lead (mechanical_retry_cap_reached) (1570.721666ms)
+✔ C2 quota_exhausted: switches to the next candidate model and the next dispatch carries it (2234.475583ms)
+✔ C2 quota_exhausted: an exhausted model pool escalates to user without dispatching again (2353.626709ms)
+✔ C2 auth_failed: stops immediately as escalated_user and never switches the model (1755.657875ms)
+✔ C2 output_truncated: run-continue decides same-session resume and the next envelope carries resumeSessionId (2306.6425ms)
+✔ C2 audit CHANGES_REQUESTED escalates to the planner and a rework package resumes to acceptance (2810.089167ms)
+✔ C2 scope_ambiguous: escalates to the planner without widening the task write set (1681.598959ms)
+✔ C2 audit_blocked: freezes the auditor and escalates to lead with trigger audit_blocked (1614.750041ms)
+✔ C2 budget_denied: pauses the whole batch as paused_budget and later ticks dispatch nothing (1707.979375ms)
+✔ C2 writable auditor candidate without estimate is hard-rejected AUDITOR_NOT_READONLY (exit 1) (1486.176291ms)
+✔ C3 recover: dead-pid stale claim runs revoke -> reap -> freeze, quarantines late output and rejects late feedback (2829.163792ms)
+✔ C3 manual-bridge: outbox is written, feedback is idempotent, a different payload conflicts, no agent-runs.jsonl (2160.1965ms)
+✔ C3 bridge-command async ack: dispatch stays running with a claim until feedback completes it (2167.143125ms)
+✔ C3 bridge-command fail-closed: unnamed bridge is BRIDGE_BLOCKED (exit 1); forbidden port 8787 is rejected (exit 2) (1824.120416ms)
+✔ C3 OP-008: a held full-check.lock refuses tick with FULL_CHECK_CONTENDED; releasing lets it run (1718.568417ms)
+✔ C3 status and every dry-run leave state-dir and repo byte-identical; status equals journal replay (2173.028917ms)
+✔ C1/C3 cancel records task and batch cancellation, and a corrupt journal is rejected as CORRUPT_JOURNAL (2099.150292ms)
+ℹ tests 26
+ℹ suites 0
+ℹ pass 26
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 51222.376333

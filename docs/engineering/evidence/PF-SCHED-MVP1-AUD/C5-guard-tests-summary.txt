@@ -1,0 +1,15 @@
+scheduler-core exit=0
+scheduler-store exit=0
+scheduler-bridge exit=0
+scheduler-e2e exit=0
+cli exit=0
+json-contract exit=0
+cli-automation-wiring exit=0
+dual-seat exit=0
+cli-loop exit=0
+planner-intake exit=0
+managed-job-cli exit=0
+managed-job-budget exit=0
+e1-four-entry exit=0
+fixed-layout-custody exit=0
+progress exit=0

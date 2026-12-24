@@ -1,0 +1,43 @@
+# C1 binding & topology raw evidence
+captured_at: 2026-12-24T23:10:23+08:00
+pwd: /Applications/My_everything/dsh/project-flow
+
+## git rev-parse bindings
+PF_SCHED_D_OID=9b7e38ba45578124ebeb9ab78c8fc3c6b24c77df
+PF_SCHED_D_TREE=cb450992542801842c0bc2ec3d496ed5169d5a55
+PF_SCHED_S_OID=a4d4fd12587f3dc79acca049d9c86b40494d1a41
+PF_SCHED_S_W2_OID=a779647123f40052b034c78adc4ef287ac2bbb3b
+PF_SCHED_WAVE1_OIDS=d442e1201a570753c0362b49a2d4a3abc1d9a0f0,6fcf1478338bfa7df3b8132ad4a58b5b2fb4982f,4ed48349639bdc6d1a3fc74b364eedeedb9442d1
+PF_SCHED_WORKTREE=/Applications/My_everything/dsh/project-flow/.worktrees/pf-sched-mvp1-aud
+PF_SCHED_AUD_SETUP_OID=a779647123f40052b034c78adc4ef287ac2bbb3b
+
+D_actual_head=9b7e38ba45578124ebeb9ab78c8fc3c6b24c77df
+D_actual_tree=cb450992542801842c0bc2ec3d496ed5169d5a55
+D_expected_tree=cb450992542801842c0bc2ec3d496ed5169d5a55
+D_parents=a779647123f40052b034c78adc4ef287ac2bbb3b c90d64db862848ea652d947cfd1f58f441ad7ab5
+S_W2_actual=a779647123f40052b034c78adc4ef287ac2bbb3b
+main_actual=a779647123f40052b034c78adc4ef287ac2bbb3b
+worktree_HEAD=9b7e38ba45578124ebeb9ab78c8fc3c6b24c77df
+worktree_tree=cb450992542801842c0bc2ec3d496ed5169d5a55
+worktree_status_porcelain: 0
+main_branch_contains_D_lines: 1
+D_is_ancestor_of_main_exit=1
+
+## ancestor chain (merge-base --is-ancestor left right)
+a4d4fd12587f3dc79acca049d9c86b40494d1a41 -> d442e1201a570753c0362b49a2d4a3abc1d9a0f0 exit=0
+a4d4fd12587f3dc79acca049d9c86b40494d1a41 -> 6fcf1478338bfa7df3b8132ad4a58b5b2fb4982f exit=0
+a4d4fd12587f3dc79acca049d9c86b40494d1a41 -> 4ed48349639bdc6d1a3fc74b364eedeedb9442d1 exit=0
+d442e1201a570753c0362b49a2d4a3abc1d9a0f0 -> a779647123f40052b034c78adc4ef287ac2bbb3b exit=0
+6fcf1478338bfa7df3b8132ad4a58b5b2fb4982f -> a779647123f40052b034c78adc4ef287ac2bbb3b exit=0
+4ed48349639bdc6d1a3fc74b364eedeedb9442d1 -> a779647123f40052b034c78adc4ef287ac2bbb3b exit=0
+a779647123f40052b034c78adc4ef287ac2bbb3b -> 9b7e38ba45578124ebeb9ab78c8fc3c6b24c77df exit=0
+
+## git show summaries
+9b7e38b (pf-sched-mvp1-integration) merge(pf): integrate scheduler MVP-1 Wave 2 CLI delivery (PF-SCHED-CLI-01)
+a779647 (HEAD -> main) merge(pf): integrate scheduler Wave 1C bridge delivery (PF-SCHED-BRIDGE-01)
+c699844 merge(pf): integrate scheduler Wave 1B store delivery (PF-SCHED-STORE-01)
+1a50ba6 merge(pf): integrate scheduler Wave 1A core delivery (PF-SCHED-CORE-01)
+a4d4fd1 chore(pf): freeze scheduler MVP-1 contract and task set
+a5f12d4 (origin/main) docs(pf): record live DSH progress-tab verification and 6-task closeout
+e6e66b8 merge(pf): integrate accepted Electron progress-tab rework
+38c227b docs(pf): adopt Dock progress-tab rework audit ACCEPTED_WITH_LIMITATION

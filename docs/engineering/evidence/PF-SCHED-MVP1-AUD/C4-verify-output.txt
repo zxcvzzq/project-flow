@@ -1,0 +1,213 @@
+[multiproc] one-shot winners=[{"ok":true,"workerId":"w6","action":"appended","version":1,"attempts":1}] retry attempts=[1,2,2,2,1,2,2,1]
+[lock] mode=600 childBlocked={"ok":false,"code":"FULL_CHECK_CONTENDED","message":"Full-check slot is held (pid=96357, uid=501, pidAlive=true, ageMs=5)."} childAcquired={"ok":true,"pid":96379}
+{
+  "pass": 41,
+  "fail": 0,
+  "checks": [
+    {
+      "id": "C4-cas-append",
+      "ok": true,
+      "detail": "action=appended version=1"
+    },
+    {
+      "id": "C4-idempotent-canonical-payload",
+      "ok": true,
+      "detail": "action=idempotent version=1 bytesEqual=true"
+    },
+    {
+      "id": "C4-event-conflict-different-payload",
+      "ok": true,
+      "detail": "error=EVENT_CONFLICT"
+    },
+    {
+      "id": "C4-cas-conflict-stale-version",
+      "ok": true,
+      "detail": "error=CAS_CONFLICT"
+    },
+    {
+      "id": "C4-idempotency-ignores-type-only-change",
+      "ok": true,
+      "detail": "same eventId+payload with different type => no conflict=null"
+    },
+    {
+      "id": "C4-corrupt-tail-line-number",
+      "ok": true,
+      "detail": "{\"code\":\"CORRUPT_JOURNAL\",\"lineNumber\":2,\"message\":\"Corrupt scheduler journal at /var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/pf-aud-c4-PgCOaE/state-cas/sched-events.jsonl:2 (invalid JSON).\"}"
+    },
+    {
+      "id": "C4-corrupt-journal-cli-exit2",
+      "ok": true,
+      "detail": "exit=2 error={\"code\":\"CORRUPT_JOURNAL\",\"message\":\"Corrupt scheduler journal at /var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/pf-aud-c4-PgCOaE/state-cas/sched-events.jsonl:2 (invalid JSON).\",\"path\":\"/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/pf-aud-c4-PgCOaE/state-cas/sched-events.jsonl\"} stderr_empty=true"
+    },
+    {
+      "id": "C4-multiproc-cas-one-winner",
+      "ok": true,
+      "detail": "winners=1 CAS_CONFLICT=7 stderr=|||||||"
+    },
+    {
+      "id": "C4-multiproc-cas-retry-all-recorded",
+      "ok": true,
+      "detail": "codes=[0,0,0,0,0,0,0,0] versions=[1,2,3,4,5,6,7,8] workers=[\"r1\",\"r2\",\"r3\",\"r4\",\"r5\",\"r6\",\"r7\",\"r8\"]"
+    },
+    {
+      "id": "C4-lock-mode-0600",
+      "ok": true,
+      "detail": "mode=600"
+    },
+    {
+      "id": "C4-lock-record",
+      "ok": true,
+      "detail": "pid=96357 uid=501"
+    },
+    {
+      "id": "C4-lock-two-process-mutual-exclusion",
+      "ok": true,
+      "detail": "childExit=1 child={\"ok\":false,\"code\":\"FULL_CHECK_CONTENDED\",\"message\":\"Full-check slot is held (pid=96357, uid=501, pidAlive=true, ageMs=5).\"}"
+    },
+    {
+      "id": "C4-lock-wrong-token-not-deleted",
+      "ok": true,
+      "detail": "{\"released\":false,\"reason\":\"token_mismatch\"}"
+    },
+    {
+      "id": "C4-lock-corrupt-not-deleted",
+      "ok": true,
+      "detail": "error=FULL_CHECK_LOCK_CORRUPT fileStillCorrupt=true"
+    },
+    {
+      "id": "C4-lock-stale-eligible-reclaimed",
+      "ok": true,
+      "detail": "{\"ok\":true,\"reclaimed\":true}"
+    },
+    {
+      "id": "C4-lock-stale-fresh-299999-blocked",
+      "ok": true,
+      "detail": "{\"ok\":false,\"code\":\"FULL_CHECK_CONTENDED\"}"
+    },
+    {
+      "id": "C4-lock-alive-old-blocked",
+      "ok": true,
+      "detail": "{\"ok\":false,\"code\":\"FULL_CHECK_CONTENDED\"}"
+    },
+    {
+      "id": "C4-lock-other-uid-dead-blocked",
+      "ok": true,
+      "detail": "{\"ok\":false,\"code\":\"FULL_CHECK_CONTENDED\"}"
+    },
+    {
+      "id": "C4-lock-stale-boundary-300000-reclaimed",
+      "ok": true,
+      "detail": "{\"ok\":true,\"reclaimed\":true}"
+    },
+    {
+      "id": "C4-lock-after-release-child-acquires",
+      "ok": true,
+      "detail": "childExit=0 child={\"ok\":true,\"pid\":96379}"
+    },
+    {
+      "id": "C4-bridge-sync-outcome",
+      "ok": true,
+      "detail": "status=sync_outcome"
+    },
+    {
+      "id": "C4-bridge-async-accepted",
+      "ok": true,
+      "detail": "status=async_accepted sessionRef=sess-async-9"
+    },
+    {
+      "id": "C4-bridge-unnamed-blocked-failclosed",
+      "ok": true,
+      "detail": "status=blocked failureKind=bridge_blocked"
+    },
+    {
+      "id": "C4-bridge-forbidden-ports-rejected",
+      "ok": true,
+      "detail": "8787=FORBIDDEN_BRIDGE_PORT 8812=FORBIDDEN_BRIDGE_PORT"
+    },
+    {
+      "id": "C4-bridge-envelope-auditor-readonly-required",
+      "ok": true,
+      "detail": "error=INVALID_ENVELOPE"
+    },
+    {
+      "id": "C4-bridge-no-agent-runs-jsonl",
+      "ok": true,
+      "detail": "no agent-runs.jsonl created"
+    },
+    {
+      "id": "C4-manual-init-enqueue",
+      "ok": true,
+      "detail": "init=0 enqueue=0"
+    },
+    {
+      "id": "C4-manual-tick-outbox",
+      "ok": true,
+      "detail": "exit=0 dispatch=dispatch-B1-3-cff254 activePolls=0"
+    },
+    {
+      "id": "C4-manual-outbox-envelope",
+      "ok": true,
+      "detail": "outbox=/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/pf-aud-c4-cli-laILO2/state/outbox/dispatch-dispatch-B1-3-cff254.json"
+    },
+    {
+      "id": "C4-manual-no-fake-agent-runs-jsonl",
+      "ok": true,
+      "detail": "found=[]"
+    },
+    {
+      "id": "C4-recover-dryrun-reports-reclaim",
+      "ok": true,
+      "detail": "exit=0 reclaimed=[{\"taskId\":\"B1\",\"claimId\":\"c3-cff254\",\"dispatchId\":\"dispatch-B1-3-cff254\",\"ownerPid\":96468,\"reason\":\"pid_dead\",\"events\":[\"claim_revoked\",\"process_reaped\",\"worktree_frozen\",\"late_artifact_quarantined\"],\"applied\":true}] quarantined=[\"dispatch-B1-3-cff254\"]"
+    },
+    {
+      "id": "C4-recover-dryrun-zero-write",
+      "ok": true,
+      "detail": "state unchanged after recover --dry-run"
+    },
+    {
+      "id": "C4-recover-events-order",
+      "ok": true,
+      "detail": "exit=0 last4=[\"claim_revoked\",\"process_reaped\",\"worktree_frozen\",\"late_artifact_quarantined\"]"
+    },
+    {
+      "id": "C4-recover-quarantines-late-output",
+      "ok": true,
+      "detail": "B1=admitted quarantined=[\"dispatch-B1-3-cff254\"]"
+    },
+    {
+      "id": "C4-recover-late-feedback-rejected",
+      "ok": true,
+      "detail": "exit=1 error={\"code\":\"FEEDBACK_REJECTED\",\"message\":\"late feedback for quarantined dispatch dispatch-B1-3-cff254 is rejected for task B1\"}"
+    },
+    {
+      "id": "C4-manual-second-tick-after-recover",
+      "ok": true,
+      "detail": "exit=0 newDispatch=dispatch-B1-9-9b8f06"
+    },
+    {
+      "id": "C4-feedback-first-auth-escalates",
+      "ok": true,
+      "detail": "exit=0 kind=auth_failed next=escalated_user"
+    },
+    {
+      "id": "C4-feedback-idempotent-same-event-no-rewrite",
+      "ok": true,
+      "detail": "exit=0 action=idempotent versions=12/12 journalEqual=true"
+    },
+    {
+      "id": "C4-feedback-same-event-different-payload-conflicts",
+      "ok": true,
+      "detail": "exit=2 error={\"code\":\"EVENT_CONFLICT\",\"message\":\"feedback eventId aud-fb-1 was already recorded with a different payload\",\"path\":\"/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/pf-aud-c4-cli-laILO2/fb.json\"}"
+    },
+    {
+      "id": "C4-feedback-conflict-no-state-change",
+      "ok": true,
+      "detail": "version=12"
+    },
+    {
+      "id": "C4-activePolls-zero",
+      "ok": true,
+      "detail": "tick=0 feedback=0 status=0"
+    }
+  ]
+}

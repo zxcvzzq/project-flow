@@ -1,0 +1,29 @@
+✔ init creates an explicit journal and status exposes an honest initial snapshot (476.418458ms)
+✔ full accepted path closes only after five separately-recorded facts (1423.535084ms)
+✔ accepted review never invents requester_receipt, process_exit or closed (1440.562625ms)
+✔ process_exit may be asserted after accepted review and then requester receipt closes (1433.753917ms)
+✔ changes_requested emits one deterministic rework dispatch and makes the loop terminal (1913.128458ms)
+✔ mechanical fail blocks without a review dispatch and rejects later events (1189.001375ms)
+✔ process_exit is an independent recorded fact and never merges with delivery (742.540042ms)
+✔ process_exit with null exitCode stays present with a null value (492.666916ms)
+✔ out-of-order events and repeated kinds fail closed without writing (2914.098083ms)
+✔ same eventId and same content is idempotent across independent Node processes (1178.162ms)
+✔ same eventId with different content conflicts and leaves the journal unchanged (1403.887625ms)
+✔ restart never repeats review or rework dispatch (2119.37425ms)
+✔ status is read-only, creates nothing and never adds dispatches (1414.802708ms)
+✔ bad journals are rejected without repair, truncation or replacement (4718.992958ms)
+✔ init uses exclusive create and never overwrites an existing file (472.891917ms)
+✔ invalid arguments and bad events exit 2 with structured errors and no write (7027.971583ms)
+✔ help and usage register all three loop subcommands, event kinds and dispatch ids (940.601708ms)
+✔ five evidence kinds stay separate and missing entries stay null with a reason (1657.359291ms)
+✔ observedAt and note are preserved as asserted and never synthesized (947.417833ms)
+✔ journal is append-only JSONL with explicit records and stable dispatch ids (945.844833ms)
+✔ reviewer is a caller-supplied label checked only for equality and never authenticated (1191.2135ms)
+ℹ tests 21
+ℹ suites 0
+ℹ pass 21
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 36138.317791
