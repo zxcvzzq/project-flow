@@ -1,0 +1,3 @@
+commit=33bb404c4c55351ec875d81d45cbb6e36f82bb20
+command=node --test tests/fixed-layout-custody.test.ts
+state=custody test temporarily restored to S_CI_R1 before SHA sync

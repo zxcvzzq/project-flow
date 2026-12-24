@@ -1,0 +1,2 @@
+start=2026-12-24T17:14:17Z end=2026-12-24T17:14:42Z exit=0
+command=node --test tests/fixed-layout.test.ts tests/agent-runs.test.ts tests/role-view-wiring.test.ts

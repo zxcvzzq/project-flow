@@ -1,0 +1,33 @@
+diff --git a/src/core/fixed-layout.ts b/src/core/fixed-layout.ts
+index 15410f0..b244baf 100644
+--- a/src/core/fixed-layout.ts
++++ b/src/core/fixed-layout.ts
+@@ -3207,7 +3207,7 @@ function mapProbeError(error: unknown, stage: string): LayoutLocatorError {
+   if (code === 'ENOBUFS' || combined.includes('maxbuffer')) {
+     return new LayoutLocatorError('GIT_OUTPUT_LIMIT', stage, 'git probe exceeded its output budget.');
+   }
+-  if (combined.includes('not a git repository') || combined.includes('invalid gitfile') || combined.includes('not a gitfile') || combined.includes('gitfile does not point to a valid repository')) {
++  if (combined.includes('not a git repository') || combined.includes('invalid gitfile') || combined.includes('not a gitfile')) {
+     return new LayoutLocatorError('NOT_A_REPOSITORY', stage, 'git reported no usable repository or gitfile' + (stderr.trim() !== '' ? ': ' + stderr.trim().slice(0, 300) : '') );
+   }
+   const status = probeError.status;
+diff --git a/tests/role-view-wiring.test.ts b/tests/role-view-wiring.test.ts
+index 549174e..e466a8e 100644
+--- a/tests/role-view-wiring.test.ts
++++ b/tests/role-view-wiring.test.ts
+@@ -492,7 +492,7 @@ test('C5: default run (no new flags) and explicit full match the pre-change dry-
+   }, null, 2)}\n`, 'utf8');
+   const base = cli(['run', '--task=tests/fixtures/brief/valid.json', `--models=${modelsPath}`, '--profile=probe', '--dry-run']);
+   assert.equal(base.status, 0, base.stderr);
+-  assert.equal(sha256(normalizeDryRunExecPath(base.stdout, process.execPath)), BASELINE_RUN_DRY_RUN_SHA256);
++  assert.equal(sha256(base.stdout), BASELINE_RUN_DRY_RUN_SHA256);
+   const explicit = cli(['run', '--task=tests/fixtures/brief/valid.json', `--models=${modelsPath}`, '--profile=probe', '--dry-run', '--prompt-format=full']);
+   assert.equal(explicit.status, 0, explicit.stderr);
+   assert.equal(explicit.stdout, base.stdout);
+@@ -511,5 +511,5 @@ test('C5: hostedtoolcache node path reproduces the CI hash then normalizes to th
+   const result = cli(['run', '--task=tests/fixtures/brief/valid.json', `--models=${modelsPath}`, '--profile=probe', '--dry-run']);
+   assert.equal(result.status, 0, result.stderr);
+   assert.equal(sha256(result.stdout), '5ad57265095f9816c0e433a693b0423b4ce8e957c3d321c7fdfdc4461c66ac72');
+-  assert.equal(sha256(normalizeDryRunExecPath(result.stdout, ciNode)), BASELINE_RUN_DRY_RUN_SHA256);
++  assert.equal(sha256(result.stdout), BASELINE_RUN_DRY_RUN_SHA256);
+ });

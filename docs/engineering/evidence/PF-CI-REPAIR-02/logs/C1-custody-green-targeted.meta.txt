@@ -1,0 +1,3 @@
+commit=33bb404c4c55351ec875d81d45cbb6e36f82bb20
+command=node --test tests/fixed-layout.test.ts tests/fixed-layout-custody.test.ts tests/agent-runs.test.ts tests/role-view-wiring.test.ts
+custody_sha256=2a28d2418fd86b2f87a0a7057cffd161e41305f820bb0d1476295bf8f9e19b33

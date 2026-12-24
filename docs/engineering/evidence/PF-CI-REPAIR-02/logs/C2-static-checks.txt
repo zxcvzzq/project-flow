@@ -1,0 +1,24 @@
+## ci.yml key lines
+7:  workflow_dispatch:
+9:permissions:
+10:  contents: read
+18:    runs-on: macos-latest
+19:    timeout-minutes: 30
+23:          fetch-depth: 0
+26:          node-version-file: .nvmrc
+
+## test:coverage script
+node --test --experimental-test-coverage --test-coverage-include='src/**' --test-coverage-exclude='tests/**' --test-coverage-lines=88 --test-coverage-branches=68 --test-coverage-functions=94 tests/*.test.ts
+
+## package.json dependency keys
+hasDependencies=false hasDevDependencies=true
+
+## immutable files vs S_CI
+package-lock.diff.exit=0
+immutable.diff.exit=0
+forbidden.filtered.diff.list.end
+
+## ci.yml sha256
+e9e8fbcb4287f5e92476c02c8b7a289407ae849156da85884e67f530595e0d45  .github/workflows/ci.yml
+2eb71b6b24078e1692c681d946c196f100d60ec61e12ff2e15d1557afa735b5a  package.json
+088414cb49aac617902390f8a5349732b65393ce5bda2ac7fcebb2bb31430cd5  docs/RUNBOOK.md
