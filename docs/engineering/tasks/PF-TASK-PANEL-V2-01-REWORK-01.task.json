@@ -1,0 +1,243 @@
+{
+  "id": "PF-TASK-PANEL-V2-01-REWORK-01",
+  "title": "面板升级最小返修：修复含空格绝对路径脱敏边界并保持相对路径原样",
+  "plan_version": 1,
+  "preparation_status": "prepared",
+  "depends_on_steps": [
+    "PF-TASK-PANEL-V2-01",
+    "PF-TASK-PANEL-V2-01-AUD"
+  ],
+  "role": "builder",
+  "owner": "builder-task-panel-v2-rework-01",
+  "reviewer": "lead",
+  "risk": "L2",
+  "review_level": "L2",
+  "read_only": false,
+  "repo": {
+    "path": "/Applications/My_everything/dsh/project-flow",
+    "branch": "main",
+    "head": "b66927cdb8db8ce783fd1455323e8d4b60eb2607",
+    "tree": "9640f29f068d0d0d3d8b59a72dbbba192efb1591"
+  },
+  "objective": "关闭面板 V2 独立只读审计 PF-TASK-PANEL-V2-01-AUD 的唯一阻断缺陷 F-01（P1）：在候选交付提交 D_PANEL（23d79f4dcfab5394bcf5f565a7cd1905dfe3c486）中，dsh-pf-route-config/src/progress-service.js:188-193 的 redactAbsolutePaths 仅匹配无空格 POSIX 路径段，导致含空格绝对路径仅部分脱敏——例如输入 `（/Applications/DSH NEXT.app/Contents/Resources/app.asar）` 被输出为 `（[path] NEXT.app/Contents/Resources/app.asar）`，泄漏首个空格后的应用路径后缀，违反 docs/engineering/plans/next-phase-20261224/PANEL-V2-DESIGN.md 第 73 行的脱敏合同；原单测仅覆盖连字符 DSH-NEXT.app 变体。本返修按 lead 裁决单（docs/engineering/review/审查-PF-TASK-PANEL-V2-01-AUD-2026-12-25.md）严格实施极窄最小修复：仅在 dsh-pf-route-config/src/progress-service.js 修复含空格 POSIX 绝对路径脱敏边界（覆盖括号/引号/无引号句中与标点边界，确保无后缀泄漏、无 ReDoS 回溯），同时确保相对路径（如 src/core/scheduler.ts、dsh-pf-route-config/client.js）原样保留且不吞噬无引号绝对路径之后的正常正文或后续相对路径；在 dsh-pf-route-config/test/progress-service.test.mjs 补齐能稳定复现 F-01 的先红后绿回归；零改动且零回退已通过审计的当前阶段过滤、采纳判定、最近 5 条富化、运行中信号、Tab 顺序、design tokens/CSS 与标题；在 lead 授时独占窗口跑通干净树完整 npm run check 真实 exit 0，仅交 READY_FOR_REVIEW 本地交付提交。",
+  "dependencies": [
+    "审计与裁决脉络：面板 V2 候选提交 D_PANEL = 23d79f4dcfab5394bcf5f565a7cd1905dfe3c486（tree = 62daf5ca1121b2a77fcd3fd6ffd5b4dc1594a1f7，父 1ca2f170141d5fbfba0aa46e17c2ca12bb621d97，setup S_PANEL = 080af007e2417d56d4c28018f2676b426360334a）经 PF-TASK-PANEL-V2-01-AUD 审计出具 CHANGES_REQUESTED（唯一阻断 F-01），lead 已于 main（b66927cdb8db8ce783fd1455323e8d4b60eb2607）写入裁决单 docs/engineering/review/审查-PF-TASK-PANEL-V2-01-AUD-2026-12-25.md。",
+    "lead 将从 D_PANEL（23d79f4dcfab5394bcf5f565a7cd1905dfe3c486）切出返修 setup 分支并提交本任务包/书与成对独立审计 PF-TASK-PANEL-V2-01-REWORK-01-AUD 形成冻结返修基线 S_REWORK。",
+    "开工前必须核对 lead 派工绑定的 PF_PANEL_REWORK_S_OID（S_REWORK 完整 40 位 OID）与独立干净工作树绝对路径 PF_PANEL_REWORK_WORKTREE；缺绑定、对象不符或工作树非 clean 立即停报 BLOCKED；运行全量门禁前须遵守 OP-008 与 lead 独占授时。",
+    "硬停止点：本返修严格限定写集为 dsh-pf-route-config/src/progress-service.js、dsh-pf-route-config/test/progress-service.test.mjs 及本返修证据目录与回执。若发现必须改动任何其他文件（如 client.js、index.js、src/service.js、src/routing.js、bundle.test.mjs、src/core/progress.ts、scheduler* 或设计文档），立即停报 lead，严禁自行扩权。"
+  ],
+  "required_reading": [
+    {
+      "path": "AGENTS.md",
+      "section": "角色边界、写集、经验闭环与硬规则"
+    },
+    {
+      "path": "skills/project-flow-builder/SKILL.md",
+      "section": "builder 施工、证据、十节回执与机械自检流程"
+    },
+    {
+      "path": "docs/engineering/plans/next-phase-20261224/PANEL-V2-DESIGN.md",
+      "section": "§3.2 路径脱敏修复与示例要求（只读不改）"
+    },
+    {
+      "path": "dsh-pf-route-config/src/progress-service.js",
+      "section": "第 188–245 行 redactAbsolutePaths、formatDisplayTitle、sanitizeText 与 projectProgressForPanel（唯一允许修改的实现文件）"
+    },
+    {
+      "path": "dsh-pf-route-config/test/progress-service.test.mjs",
+      "section": "第 445–475 行、第 680–699 行及第 860–895 行路径脱敏与截断单测（唯一允许修改的测试文件）"
+    },
+    {
+      "path": "dsh-pf-route-config/test/bundle.test.mjs",
+      "section": "第 142–185 行与第 338–347 行对 progress-service.js 的静态安全守卫断言（只读不改，须持续通过）"
+    },
+    {
+      "path": "docs/engineering/review/审查-PF-TASK-PANEL-V2-01-AUD-2026-12-25.md",
+      "section": "lead 对 F-01 的返修范围裁决（位于 main b66927c；若 S_REWORK 未含该提交可用 git show b66927cdb8db8ce783fd1455323e8d4b60eb2607:docs/engineering/review/审查-PF-TASK-PANEL-V2-01-AUD-2026-12-25.md 只读查看）"
+    }
+  ],
+  "allowed_paths": [
+    "dsh-pf-route-config/src/progress-service.js",
+    "dsh-pf-route-config/test/progress-service.test.mjs",
+    "docs/engineering/evidence/PF-TASK-PANEL-V2-01-REWORK-01/**",
+    "docs/engineering/tasks/交付-PF-TASK-PANEL-V2-01-REWORK-01.md"
+  ],
+  "forbidden_paths": [
+    ".git/**",
+    ".worktrees/**",
+    "dsh-pf-route-config/client.js",
+    "dsh-pf-route-config/index.js",
+    "dsh-pf-route-config/src/service.js",
+    "dsh-pf-route-config/src/routing.js",
+    "dsh-pf-route-config/package.json",
+    "dsh-pf-route-config/cordis.patch.yml",
+    "dsh-pf-route-config/icon.svg",
+    "dsh-pf-route-config/locale/**",
+    "dsh-pf-route-config/README.md",
+    "dsh-pf-route-config/docs/DETAIL.md",
+    "dsh-pf-route-config/test/bundle.test.mjs",
+    "dsh-pf-route-config/test/routing.test.mjs",
+    "dsh-pf-route-config/test/service.test.mjs",
+    "dsh-pf-route-config/test/host-progress-endpoint.test.mjs",
+    "src/**",
+    "tests/**",
+    "plugin/**",
+    "skills/**",
+    "scripts/**",
+    "package.json",
+    "package-lock.json",
+    "tsconfig.json",
+    "tsconfig.build.json",
+    ".flow.json",
+    "gate.json",
+    "models.json",
+    "models.example.json",
+    "README.md",
+    "docs/DESIGN.md",
+    "docs/RUNBOOK.md",
+    "docs/kit/**",
+    "docs/engineering/plans/**",
+    "docs/engineering/review/**",
+    "docs/engineering/ledger/**",
+    "docs/engineering/experience/**",
+    "docs/engineering/audit/**",
+    "docs/engineering/tasks/PF-TASK-PANEL-V2-01.task.json",
+    "docs/engineering/tasks/任务书-PF-TASK-PANEL-V2-01.md",
+    "docs/engineering/tasks/交付-PF-TASK-PANEL-V2-01.md",
+    "docs/engineering/evidence/PF-TASK-PANEL-V2-01/**",
+    "docs/engineering/tasks/PF-TASK-PANEL-V2-01-AUD.task.json",
+    "docs/engineering/tasks/任务书-PF-TASK-PANEL-V2-01-AUD.md",
+    "docs/engineering/tasks/交付-PF-TASK-PANEL-V2-01-AUD.md",
+    "docs/engineering/evidence/PF-TASK-PANEL-V2-01-AUD/**",
+    "docs/engineering/tasks/PF-TASK-PANEL-V2-01-REWORK-01.task.json",
+    "docs/engineering/tasks/任务书-PF-TASK-PANEL-V2-01-REWORK-01.md",
+    "docs/engineering/tasks/PF-TASK-PANEL-V2-01-REWORK-01-AUD.task.json",
+    "docs/engineering/tasks/任务书-PF-TASK-PANEL-V2-01-REWORK-01-AUD.md",
+    "docs/engineering/tasks/交付-PF-TASK-PANEL-V2-01-REWORK-01-AUD.md",
+    "docs/engineering/evidence/PF-TASK-PANEL-V2-01-REWORK-01-AUD/**"
+  ],
+  "criteria": [
+    {
+      "id": "C1",
+      "statement": "先红后绿回归复现与 `redactAbsolutePaths` 最小精准修复。先在未修改 `dsh-pf-route-config/src/progress-service.js` 的状态下，在 `dsh-pf-route-config/test/progress-service.test.mjs` 新增稳定复现 F-01 的回归测试（至少验证 `（/Applications/DSH NEXT.app/Contents/Resources/app.asar）` 经 `projectProgressForPanel` 必须完整输出为 `（[path]）`、不含 `NEXT.app` 或 `app.asar`）并运行 `node --test dsh-pf-route-config/test/progress-service.test.mjs`，记录旧实现上的真实首红（exit 1，原始日志持久落仓）。随后仅在 `dsh-pf-route-config/src/progress-service.js` 精准修复含空格 POSIX 绝对路径脱敏边界（不改变 `ELECTRON_RUN_AS_NODE=1` 与 7 键 env 白名单、不引入写盘/同步 child_process/新依赖、保持无 ReDoS 回溯），重跑同命令取得真实 exit 0（转绿原始日志持久落仓）。",
+      "evidence": "docs/engineering/evidence/PF-TASK-PANEL-V2-01-REWORK-01/C1-red-green-and-redaction-fix.md"
+    },
+    {
+      "id": "C2",
+      "statement": "含空格绝对路径全边界覆盖与相对路径/正文零误伤。在 `dsh-pf-route-config/test/progress-service.test.mjs` 全面验证：① 全角/半角括号与引号内含空格绝对路径（含末段亦含空格如 `（/Applications/DSH NEXT.app/Contents/Resources/app.asar）`、`(/Applications/DSH NEXT.app/Contents/MacOS/DSH NEXT)`、`\"/Applications/DSH NEXT.app/Contents/MacOS/DSH NEXT\"`、`'/Users/alice/My Projects/App V2/index.js'`、`` `/Users/alice/Application Support/DSH NEXT/cfg.json` ``）均完整脱敏为 `[path]` 且保留外层标点；② 无引号/无括号正文中的含空格绝对路径（如 `failed at /Applications/DSH NEXT.app/Contents/Resources/app.asar, retry`、`路径 /Users/alice/My Projects/app/src/cli.ts。请检查`、`修复 /Users/alice/My App/src/cli.ts 与 src/core/scheduler.ts`、`see /Users/alice/My Folder/file.ts and src/core/scheduler.ts`）完整脱敏路径且保留后续标点、中文/英文正文及后续相对路径；③ 相对路径 `src/core/scheduler.ts`、`dsh-pf-route-config/client.js` 绝不被篡改为 `src[path]`，既有 `stderr` 截断测试（688 行）与 `C:\\Users\\secret\\a.ts` 盘符脱敏持续通过，无任何既有断言被删减或弱化；④ 涵盖标题、诊断消息与审核标题字段，且超长病理输入（重复空格与斜杠）在 `< 50ms` 内完成无回溯卡死。",
+      "evidence": "docs/engineering/evidence/PF-TASK-PANEL-V2-01-REWORK-01/C2-spaced-path-and-boundary-tests.md"
+    },
+    {
+      "id": "C3",
+      "statement": "插件全套 5 份测试、根仓相关定向回归、`node --check`、`typecheck` 与 `docs:check` 全通过。在工作树运行插件 5 套测试（`node --test dsh-pf-route-config/test/bundle.test.mjs dsh-pf-route-config/test/routing.test.mjs dsh-pf-route-config/test/service.test.mjs dsh-pf-route-config/test/progress-service.test.mjs dsh-pf-route-config/test/host-progress-endpoint.test.mjs`）、5 份插件 JS `node --check`、根仓进度与活动任务定向测试（`node --test tests/progress.test.ts tests/active-runs.test.ts`）、`npm run typecheck` 与 `npm run docs:check`，全部取得真实 exit 0，确认已通过审计的阶段过滤/采纳/5 条富化/开工信号/Tab 顺序/Tokens/标题/路由保存语义零回退。",
+      "evidence": "docs/engineering/evidence/PF-TASK-PANEL-V2-01-REWORK-01/C3-plugin-and-root-regressions.md"
+    },
+    {
+      "id": "C4",
+      "statement": "干净工作树 OP-008 独占完整 `npm run check` 真实 exit 0。在 C1–C3 均通过且获 lead 独占授时确认无其他并发全量门禁后，按 OP-008 执行 pre / mid（周期采样）/ post `ps` 进程采样，确认零外部并发测试进程后独占运行一次完整 `/usr/bin/time -p npm run check`，取得真实 **exit 0**（全部测试通过，零失败、零取消、零跳过），将完整全量日志与 pre/mid/post 采样日志全部持久保存至 `docs/engineering/evidence/PF-TASK-PANEL-V2-01-REWORK-01/`。",
+      "evidence": "docs/engineering/evidence/PF-TASK-PANEL-V2-01-REWORK-01/C4-exclusive-full-check.md"
+    },
+    {
+      "id": "C5",
+      "statement": "极窄写集、机械自检、十节回执与 READY_FOR_REVIEW 本地交付提交。相对 `${PF_PANEL_REWORK_S_OID:?}` 的 `git -c core.quotePath=false diff --name-status --no-renames` 严格仅含 4 类 allowed_paths（`dsh-pf-route-config/src/progress-service.js`、`dsh-pf-route-config/test/progress-service.test.mjs`、本返修证据目录与本返修回执）；`client.js`、`index.js`、`src/service.js`、`src/routing.js`、`bundle.test.mjs`、`src/**`、`tests/**`、`PANEL-V2-DESIGN.md`、`package.json` 及全部既有证据/回执零字节改动，无新依赖/二进制/符号链接，`git diff --check ${PF_PANEL_REWORK_S_OID:?}` exit 0。实跑 `task validate`、`task preflight`、`receipt check` 与 `delivery check --task=docs/engineering/tasks/PF-TASK-PANEL-V2-01-REWORK-01.task.json --receipt=docs/engineering/tasks/交付-PF-TASK-PANEL-V2-01-REWORK-01.md --base=${PF_PANEL_REWORK_S_OID:?} --json` 全部 exit 0；十节回执在 `## 未验证` 如实写明“真实 DSH 宿主重启与浏览器视觉/点击联调留待 lead 合入后实测”，状态仅标 `READY_FOR_REVIEW`，在返修分支本地提交 `D_REWORK`，严禁碰 main/gate/push。",
+      "evidence": "docs/engineering/evidence/PF-TASK-PANEL-V2-01-REWORK-01/C5-scope-and-delivery.md"
+    }
+  ],
+  "non_goals": [
+    "不修改 dsh-pf-route-config/client.js、index.js、src/service.js、src/routing.js、locale/**、package.json 或其他插件测试文件。",
+    "不修改 src/**、tests/**、docs/engineering/plans/next-phase-20261224/PANEL-V2-DESIGN.md 或任何既有任务/回执/审计证据。",
+    "不修改或回退已通过首轮审计的当前阶段过滤、Rules A/B/C、最近 5 条富化、三源运行中信号、Tab 顺序、49 个 CSS Design Tokens 或标题。",
+    "不重启真实 DSH 宿主、不调用真实模型/网络、不新增依赖，不合入 main、不跑 gate 或 push。"
+  ],
+  "estimate": {
+    "minutes": 45,
+    "extensionMinutes": 30,
+    "basis": "极窄单函数脱敏边界修复（progress-service.js redactAbsolutePaths）+ 含空格路径/标点/相对路径/防回溯回归先红后绿 + 插件 5 套与根仓定向回归 + OP-008 独占全量 npm run check。",
+    "confidence": "high"
+  },
+  "delivery": {
+    "requireCommit": true,
+    "checkReturn": true,
+    "base": "HEAD"
+  },
+  "output_schema": {
+    "sections": [
+      "一句话结果",
+      "变更文件",
+      "逐条判据结论",
+      "验证证据",
+      "未验证",
+      "自决记录",
+      "需要人工复核",
+      "需要决定",
+      "经验系统交付检查",
+      "本次发现"
+    ],
+    "receipt": "docs/engineering/tasks/交付-PF-TASK-PANEL-V2-01-REWORK-01.md",
+    "format": "delivery_receipt",
+    "status_values": [
+      "READY_FOR_REVIEW",
+      "DONE_WITH_UNVERIFIED",
+      "BLOCKED"
+    ],
+    "max_words": 3000
+  },
+  "experience": {
+    "note": "2026-12-25 在仓库根只读执行三源 `lesson suggest --include-kit`（builder + dsh-pf-route-config/src/progress-service.js + 测试；auditor + docs/engineering/tasks + 证据；均 exit 0）：operator.state=ok（entries=12），project 命中 L-001，kit.state=unavailable（/Applications/My_everything/dsh/多Agent动态并行工程启动包/06-通用经验 不存在，未检索，不称无匹配）。选入 OP-008；拒绝 L-001、OP-003、OP-006、OP-009、OP-012。",
+    "candidates": [
+      {
+        "id": "OP-008",
+        "rule": "全量测试门禁必须在独占且无重复进程的负载环境下运行；每次只保留一个全量 check 进程，其余会话先等待或分时复跑，失败时先核对并发进程再归因代码",
+        "why": "C4 最终全量 `npm run check` 必须按 OP-008 留存 pre/mid/post `ps` 采样日志并在 lead 授时独占窗口执行，绝不与其它会话并发。",
+        "hit": "operator; tag 测试",
+        "evidence": "operator ledger OP-008；2026-12-25 `lesson suggest --include-kit --role=builder --path=dsh-pf-route-config/src/progress-service.js --tag=测试 --limit=6 --json`"
+      }
+    ],
+    "rejected": [
+      {
+        "id": "L-001",
+        "reason": "跨入口复用判定经验；本返修仅修复 `progress-service.js` 单点脱敏函数。"
+      },
+      {
+        "id": "OP-003",
+        "reason": "linked worktree git hooks 路径经验；本返修不操作 git hooks。"
+      },
+      {
+        "id": "OP-006",
+        "reason": "doc_impact 字段设计经验；本返修不改设计文档，已在 doc_impact.note 说明。"
+      },
+      {
+        "id": "OP-009",
+        "reason": "封存临时锁删除顺序经验；本返修严格只读不写锁。"
+      },
+      {
+        "id": "OP-012",
+        "reason": "预算 reserve/begin 生命周期经验；本返修不涉及运行预算闸。"
+      }
+    ]
+  },
+  "doc_impact": {
+    "note": "仅修复 dsh-pf-route-config/src/progress-service.js 的含空格绝对路径脱敏边界并补回归测试，满足 docs/engineering/plans/next-phase-20261224/PANEL-V2-DESIGN.md 既有脱敏示例要求；本返修不改任何设计或产品文档，仅交付回执与证据。"
+  },
+  "decision": {
+    "needs": "lead",
+    "blocking": true,
+    "question": "是否审签 PF-TASK-PANEL-V2-01-REWORK-01 与成对独立审计 PF-TASK-PANEL-V2-01-REWORK-01-AUD，基于 D_PANEL（23d79f4dcfab5394bcf5f565a7cd1905dfe3c486）切出返修 setup 分支提交形成 S_REWORK 后派工？",
+    "options": [
+      "A（审签迁入并基于 D_PANEL 冻结 S_REWORK 后派 builder 实施极窄修复，交付 D_REWORK 后派独立只读审计）",
+      "B（调整脱敏边界用例或写集后再签收）"
+    ],
+    "recommendation": "A：单点关闭 F-01，确保含空格绝对路径零泄漏且不误伤相对路径与正文，保持既有全部已通过 V2 特性零回退。",
+    "consequence": "签收仅授权离线返修与交付 READY_FOR_REVIEW，不替代返修后独立只读审计、真实 DSH 重启 UI 实测、gate 或 push。"
+  },
+  "authoring": {
+    "seat": "agy neon xhigh",
+    "output_ref": "agy-neon-xhigh/PF-TASK-PANEL-V2-01-REWORK-01/v1",
+    "content_sha256": "3916a982dc17fbf87ab0c70683dbdb76736b977c22eaed398f17e6f1ee61ea4b",
+    "waiver": {
+      "approval_ref": "owner-session-2026-12-23-planner-agy-neon-xhigh (负责人2026-12-23会话指示改用 agy neon xhigh 做 planner)",
+      "reason": "负责人 2026-12-23 在会话中明确指示：『之后planner 没有astra了，用agy的neon xhigh做planner吧』。本任务包与任务书由 agy neon xhigh 实际起草，不冒充 Astra，亦不替代 lead 审签、独立审计或 gate。",
+      "substitute": "agy neon xhigh"
+    }
+  }
+}
