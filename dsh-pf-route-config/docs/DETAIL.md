@@ -1,6 +1,6 @@
-# PF 模型路由配置（@local/dsh-pf-route-config）
+# PF 任务面板（@local/dsh-pf-route-config）
 
-本插件为仅在隔离环境使用的独立 DSH Web 插件包（要求 Node 24+ 与 DSH `0.3.0-rc.3`），用于在 Web 会话输入框上方（`conversation.input.dock`）查看 `project-flow` 模型路由、预览变更差异、明确确认保存并安全撤回最近一次写入，并以只读的「进度」Tab 展示 `flow progress --json` 的脱敏投影。
+本插件为仅在隔离环境使用的独立 DSH Web 插件包（要求 Node 24+ 与 DSH `0.3.0-rc.3`），用于在 Web 会话输入框上方（`conversation.input.dock`）的「PF 任务面板」中查看 `project-flow` 当前阶段进度，并查看、预览差异、明确确认保存与安全撤回模型路由配置。插件 ID `pf-route-config`、包名 `@local/dsh-pf-route-config`、槽位 `conversation.input.dock` 与 HTTP 前缀 `/pf-route-config` 保持不变；英文标题为 `PF Task Panel`。
 
 ## 1. 安装（Installation）
 
@@ -18,12 +18,14 @@ dsh plugin --profile <isolated-profile> add -w /abs/path/to/dsh-pf-route-config
 - **安全检查**：当 `PF_ROUTE_MODELS_PATH` 缺失、非绝对路径、不存在、为符号链接（symlink）、非常规文件、属主非当前 Host 用户、权限包含组/全局可写位（`mode & 0o022 !== 0`）、父目录含组/全局可写位/非同属主/符号链接（含非系统级祖先符号链接，不含 macOS `/tmp`、`/var` 系统根链接）、包含非法 UTF-8 字节序列（`MODELS_INVALID_UTF8`），或原文不满足 PF 严格校验与无损 JSON 约束时，系统进入**禁写**状态，拒绝预览令牌签发与任何写操作。（POSIX 权限检查不涵盖 OS ACL 或特权 root 写者。）
 
 - **进度 Tab 显式环境变量**：进度 Tab 仅由 `PF_PROGRESS_PROJECT_DIR` 与 `PF_PROGRESS_CLI_ENTRY` 显式配置，绝不回退到 `cwd`、`~/.dsh` 或 `PF_ROUTE_MODELS_PATH` 所在目录。目录缺失返回 `PROGRESS_DIR_MISSING`，CLI 入口缺失返回 `PROGRESS_CLI_MISSING`；非绝对路径、符号链接（仅容忍 macOS root 属主的 `/tmp`、`/var` 系统链接）、非目录/非常规文件、属主非当前 Host 用户、目标或进度 CLI 的当前用户祖先目录含组/全局可写位、CLI basename 不匹配 `^cli\.(js|mjs|ts)$` 均返回 `PROGRESS_DIR_UNSAFE` / `PROGRESS_CLI_UNSAFE`（HTTP 503）。
-- **只读进度调用边界**：Host 只通过异步 `execFile`（显式 `shell: false`、默认 timeout 10s、maxBuffer 2MB、最小显式环境且 `GIT_OPTIONAL_LOCKS=0`）调用公开命令 `node <PF_PROGRESS_CLI_ENTRY> progress --dir=<PF_PROGRESS_PROJECT_DIR> --review-scope=<all|plan> --review-limit=<n> --json`；不动态导入 project-flow 内部模块、不写盘、不注册任何工具。`GET /pf-route-config/progress` 沿用同源 owner + cookie + `x-pf-route-ui` 鉴权与 `reviewScope`/`reviewLimit`（1..20）校验，非 GET 返回 405 + `Allow: GET`；错误脱敏为 503/504/502 且不含绝对路径。
+- **只读进度调用边界**：Host 只通过异步 `execFile`（显式 `shell: false`、默认 timeout 10s、maxBuffer 2MB、封闭 7 键最小显式环境，含 `ELECTRON_RUN_AS_NODE=1` 与 `GIT_OPTIONAL_LOCKS=0`）调用公开命令 `node <PF_PROGRESS_CLI_ENTRY> progress --dir=<PF_PROGRESS_PROJECT_DIR> --review-scope=<plan|all> --review-limit=<n> --now=<ISO-8601> [--sched-state-dir=<dir>] --json`；不动态导入 project-flow 内部模块、不写盘、不注册任何工具。缺省 `reviewScope` 为 `plan`；可选 `PF_PROGRESS_SCHED_STATE_DIR` 须为当前 Host 用户属主、非符号链接、非组/全局可写的绝对目录，否则返回 503 `PROGRESS_SCHED_DIR_UNSAFE`。`GET /pf-route-config/progress` 沿用同源 owner + cookie + `x-pf-route-ui` 鉴权与 `reviewScope`/`reviewLimit`（1..20）校验，非 GET 返回 405 + `Allow: GET`；错误脱敏为 503/504/502 且不含绝对路径。`redactAbsolutePaths` 仅匹配绝对路径起点，`/Users/...` 与盘符路径脱敏为 `[path]`，而相对路径 `src/core/scheduler.ts` 不再被破坏为 `src[path]`。
 
 ## 3. 入口与作用范围（Entry & Scope）
 
-- **界面入口**：位于 Web 会话页输入框上方的 `conversation.input.dock` 折叠条，标题「PF 模型路由与进度」（en: PF Routing & Progress），展开后为 WAI-ARIA 双 Tab（`role=tablist/tab/tabpanel`）：默认「路由配置」Tab 可选择目标 profile/role、切换模式（`fixed` / `adaptive` / `weighted`）与调整候选模型顺序，在不可写或加载失败时可点击刷新重试；第二 Tab「进度」只读展示 `flow progress --json` 的脱敏投影（任务完成度、状态分布、当前/并行下一项/后续任务、未采纳审计回执、最近审核单与审核通过率），对 `unknown`/`partial` 如实显示「未知」而非 `0/0` 或 `0%`。挂载时只加载路由配置；进度仅在首次切到进度 Tab、点击刷新或切换审核范围（all/plan）时拉取，零轮询、零浏览器存储；折叠头仅在进度成功加载且 `plan.state === 'known'` 时追加「· 进度 X/Y」，失败不覆盖路由摘要、不阻塞路由 Tab。切换 Tab 不触发预览/保存/撤回，也不泄露内存令牌；`Escape` 在进度 Tab 仅收起面板。
+- **界面入口**：位于 Web 会话页输入框上方的 `conversation.input.dock` 折叠条，标题「PF 任务面板」（en: PF Task Panel），展开后为 WAI-ARIA 双 Tab（`role=tablist/tab/tabpanel`）：**「进度」Tab 在前且默认选中**，只读展示 `flow progress --json` 的当前阶段脱敏投影（等高双列 KPI：阶段完成度与审核通过率；紧凑语义状态药丸条；当前/并行下一项/后续任务（含 `agent_runs`/手工开工/调度租约运行来源标签与开始时间）；最近 5 条未采纳审计回执与最近 5 条审核单，含角色、语义状态药丸、可证明日期或「时间未知」、总计提示与去除源码路径括号的 `displayTitle`），对 `unknown`/`partial` 如实显示「未知」而非 `0/0` 或 `0%`；第二 Tab「路由配置」可选择目标 profile/role、切换模式（`fixed` / `adaptive` / `weighted`）与调整候选模型顺序，在不可写或加载失败时可点击刷新重试。面板**默认且唯一**使用当前阶段 `reviewScope=plan`，已彻底删除审核范围下拉及任何历史范围切换入口，永远只请求 `/progress?reviewScope=plan&reviewLimit=5`；`plan.state === 'unknown'` 时显示未知、原因与候选计划，绝不回退历史。挂载时并行、非阻塞触发路由状态加载与进度加载，进度失败不阻塞路由 Tab、不覆盖路由摘要；折叠头在进度成功且 `plan.state === 'known'` 时优先显示 `X/Y` 与「运行中 N」药丸，其后显示路由摘要。零轮询、零浏览器存储；切换 Tab 不触发预览/保存/撤回，也不泄露内存令牌；`Escape` 在进度 Tab 仅收起面板。全部样式集中于 `.pf-rc-root` 上的 `--pf-*` Design Tokens（4 级字号 + tabular-nums、4px 间距网格、5 语义色系、DSH 深浅色 `--dsw-*` 回退、焦点/悬停/禁用态）。
 - **修改范围与无损保留**：采用 CST 最小原文区间编辑，仅修改目标 profile 的 `prefer`、`adaptive`、`strategy` 三个字段及其必要分隔；目标 profile 之外的所有字节，以及目标 profile 内所有非目标字段及其周围缩进、空行、行尾空白、逗号间距、逐行 EOL、`roles`/`retry`、字符串转义、键序（含整数样式键）与无损数值均逐字节原样保留；对不可保真的格式化、重复键、危险键或未配对代理项在签发预览令牌前 fail-closed 拒绝。
+
+- **可信运行中信号与显式开工登记**：`flow progress` 严格只读地合并仓内与 PF-EFF-04 外部 `agent-runs.jsonl`、`$FLOW_HOME/active-runs/<projectKey>.jsonl` 显式标记与可选 `--sched-state-dir` 下的 `claims/*.claim.json`；任务投影增补 `activeRunSource`（`agent_runs` / `active_marker` / `sched_claim`）、`activeRunStartedAt`、`activeRunSessionRef`；收到回执或审查单自动退出 `in_progress`，显式 `--now` 过期时降级并输出诊断 `active_run_expired` / `sched_claim_expired`。显式登记由 `flow task active start --task=<ID> --role=<builder|auditor|reviewer|ops> --runner=<dsh-subagent|manual|external> --session=<ref> [--ttl-minutes=<1..480>] [--force]`、`flow task active stop --task=<ID> [--reason=<delivered|aborted|superseded|failed>]` 与只读 `flow task active list` 完成；`start` 强制校验 `<ID>.task.json` 存在、非空 `--session`、TTL 默认 120 上限 480 分钟，使用 `withLock` + 原子写盘写入 `$FLOW_HOME/active-runs/`，绝不写 `agent-runs.jsonl`、绝不污染 git 工作树。未采纳审计回执按规则 A（直接已裁决 `审查-*.md`）、B（已裁决 review 目录文档正文显式引用审计回执/任务 ID）、C（审计任务全部被审目标均已有 lead 接受裁决）严格核实，单方审计 `ACCEPTED` 不视为已采纳。
 
 ### 3.1 数值无损接受域（JSON Number Acceptance）
 
@@ -45,6 +47,6 @@ dsh plugin --profile <isolated-profile> add -w /abs/path/to/dsh-pf-route-config
 
 ## 5. 停用与恢复（Disable & Restore）
 
-- **停用**：在隔离 profile 中禁用 `pf-route-config`（`dsh plugin --profile <isolated-profile> disable pf-route-config` 或在 profile patch 中设 `disabled: true`）并重启隔离 Host。停用后路由配置与进度两个 Tab 一并移除；进度 Tab 无任何持久状态或写盘产物，无需清理。重新启用即恢复双 Tab，进度仍在首次打开时按需加载。
+- **停用**：在隔离 profile 中禁用 `pf-route-config`（`dsh plugin --profile <isolated-profile> disable pf-route-config` 或在 profile patch 中设 `disabled: true`）并重启隔离 Host。停用后进度与路由配置两个 Tab 一并移除；进度 Tab 无任何持久状态或写盘产物，无需清理。重新启用即恢复双 Tab，进度 Tab 在前且默认选中，并在挂载时并行加载。
 - **卸载清场**：运行 `dsh plugin --profile <isolated-profile> remove -w @local/dsh-pf-route-config` 移除依赖与 bundle 声明；如需清理重启后遗留的备份，可核对哈希后删除同目录 `.pf-route-backup-*` 文件。
 - **文件恢复**：若进程已重启无法使用面板一键撤回，可将最近一次写入前生成的 `0o600` `.pf-route-backup-*` 原字节备份覆盖回目标 `models.json`。

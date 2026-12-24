@@ -101,6 +101,7 @@ export function apply(ctx) {
     const progressService = createProgressService({
       projectDir: process.env.PF_PROGRESS_PROJECT_DIR,
       cliEntry: process.env.PF_PROGRESS_CLI_ENTRY,
+      schedStateDir: process.env.PF_PROGRESS_SCHED_STATE_DIR,
     });
 
     webCtx.webServer.register({
@@ -125,7 +126,7 @@ export function apply(ctx) {
               sendJson(res, 400, { ok: false, code: 'INVALID_QUERY', message: 'reviewScope must be all or plan.' });
               return;
             }
-            const reviewScope = scopeValues.length === 0 ? 'all' : scopeValues[0];
+            const reviewScope = scopeValues.length === 0 ? 'plan' : scopeValues[0];
             if (reviewScope !== 'all' && reviewScope !== 'plan') {
               sendJson(res, 400, { ok: false, code: 'INVALID_QUERY', message: 'reviewScope must be all or plan.' });
               return;

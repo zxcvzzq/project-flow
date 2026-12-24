@@ -1,0 +1,444 @@
+✔ C1: package.json declares @local/dsh-pf-route-config for Node 24 and DSH 0.3.0-rc.3 with zero extra dependencies (0.747709ms)
+✔ C1: cordis.patch.yml, locale metadata, icon.svg, README.md, and docs/DETAIL.md exist and are complete (0.60725ms)
+✔ C1: JS files pass node --check syntax validation and contain zero forbidden external prototype, CLI, or storage references (202.485959ms)
+✔ C1/C4-R1 (P2-03, P2-07): client.js confirms cancel with Host (including rollback-cancel), clears stale confirm UI on failure, and offers Refresh when unwritable (0.646791ms)
+✔ C1/C4-R2 (P2-05): client.js retains in-memory token on transient cancel failure so user can retry cancel without refresh (0.354417ms)
+✔ C1: progress-service.js passes node --check and only uses async execFile with explicit env, no write APIs, shell:true, dynamic imports or ctx.tools (49.839041ms)
+✖ V2/C2/C3: client.js puts the progress tab first and default, loads state+progress in parallel on mount, with no scope switch and no timers or storage (0.783ms)
+✖ V2/C4: client.js centralizes --pf-* tokens, removes the harsh red unadopted frame, and renders enriched five-item lists with semantic pills (0.771ms)
+✖ V2/C4: plugin locale metadata and titles are unified as PF Task Panel / PF 任务面板 (0.758916ms)
+✖ V2/C5: only progress-service.js uses child_process; the four existing plugin JS files stay free of it (1.830708ms)
+✔ registration: a single required prefix handler is registered and ctx.tools is never touched (12.355083ms)
+✖ GET /progress defaults to plan/5 and returns the sanitized progress projection (47.089291ms)
+✖ GET /progress passes explicit plan scope and limit 20 through to the CLI (49.422417ms)
+✔ GET /progress rejects invalid reviewScope/reviewLimit with 400 and never invokes the CLI (6.421459ms)
+✔ non-GET /progress returns 405 with Allow: GET and never invokes the CLI (2.424708ms)
+✔ unauthenticated progress requests return 401 before running the progress service (7.191125ms)
+✔ cross-origin, wrong marker and non-owner progress requests return 403 (2.007542ms)
+✔ missing progress env config returns 503 PROGRESS_DIR_MISSING without invoking the CLI (8.30075ms)
+✔ CLI failure through the endpoint returns 502 PROGRESS_CLI_FAILED with redacted message (39.936125ms)
+✔ the existing seven routing endpoints still dispatch unchanged and work before/after a progress call (45.324792ms)
+✖ V2: GET /progress validates PF_PROGRESS_SCHED_STATE_DIR and passes it only when safe (57.957417ms)
+✖ V2: GET /progress returns enriched displayTitle / active-run / review fields through the whitelist (37.087833ms)
+file:///private/tmp/pf-panel-v2-baseline/dsh-pf-route-config/test/progress-service.test.mjs:9
+import { formatDisplayTitle, inspectProgressConfig, projectProgressForPanel, createProgressService } from '../src/progress-service.js';
+         ^^^^^^^^^^^^^^^^^^
+SyntaxError: The requested module '../src/progress-service.js' does not provide an export named 'formatDisplayTitle'
+    at #asyncInstantiate (node:internal/modules/esm/module_job:319:21)
+    at async ModuleJob.run (node:internal/modules/esm/module_job:422:5)
+    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:661:26)
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)
+
+Node.js v24.14.1
+✖ dsh-pf-route-config/test/progress-service.test.mjs (57.39075ms)
+ℹ tests 23
+ℹ suites 0
+ℹ pass 14
+ℹ fail 9
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 413.416667
+
+✖ failing tests:
+
+test at dsh-pf-route-config/test/bundle.test.mjs:190:1
+✖ V2/C2/C3: client.js puts the progress tab first and default, loads state+progress in parallel on mount, with no scope switch and no timers or storage (0.783ms)
+  AssertionError [ERR_ASSERTION]: activeTab must default to progress
+      at TestContext.<anonymous> (file:///private/tmp/pf-panel-v2-baseline/dsh-pf-route-config/test/bundle.test.mjs:192:10)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: "/* global window */\nwindow.__ModuleLoader__.load({\n  id: '@local/dsh-pf-route-config',\n  factory: (require) => {\n    const module = { exports: {} };\n    const exports = module.exports;\n    Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });\n\n    const React = require('react');\n    const { useState, useEffect, useRef, useCallback } = React;\n    const h = React.createElement;\n\n    const NS = 'pfRouteConfig';\n    const SLOT_NAME = 'conversation.input.dock';\n    const API_BASE = '/pf-route-config';\n\n    const en = {\n      'panel.title': 'PF Routing & Progress',\n      'panel.toggle': 'Toggle PF Routing & Progress panel',\n      'panel.loading': 'Loading routing config...',\n      'panel.disabledBadge': 'Write Disabled',\n      'panel.readOnlyBadge': 'Read-only executors enforced',\n      'panel.riskNotice': 'Only target prefer/adaptive/strategy are updated for future PF dispatches (running tasks unaffected). Preview diff and explicitly confirm before saving.',\n      'panel.targetLabel': 'Target Profile / Role',\n      'panel.modeLabel': 'Routing Mode',\n      'panel.mode.fixed': 'fixed (strict order)',\n      'panel.mode.adaptive': 'adaptive',\n      'panel.mode.weighted': 'weighted (adaptive)',\n      'panel.preferLabel': 'Candidate Order (prefer)',\n      'panel.addModelLabel': 'Add Candidate Model',\n      'panel.addModelBtn': 'Add',\n      'panel.moveUp': 'Move up',\n      'panel.moveDown': 'Move down',\n      'panel.removeModel': 'Remove',\n      'panel.previewBtn': 'Preview Diff',\n      'panel.rollbackBtn': 'Rollback Last Write',\n      'panel.refreshBtn': 'Refresh',\n      'panel.previewTitle': 'Pending Change Preview (No disk write yet)',\n      'panel.noOpNotice': 'Selection matches current configuration; no changes to save.',\n      'panel.confirmSaveBtn': 'Confirm Save',\n      'panel.cancelBtn': 'Cancel',\n      'panel.retryCancelBtn': 'Retry Cancel',\n      'panel.dismissBtn': 'Dismiss (wait TTL)',\n      'panel.rollbackTitle': 'Confirm Rollback to Previous Bytes',\n      'panel.confirmRollbackBtn': 'Confirm Rollback',\n      'panel.status.cancelled': 'Preview cancelled; zero bytes written.',\n      'panel.status.cancelFailed': 'Cancellation could not be confirmed ({reason}); token retained in memory—retry cancel or wait 120s TTL.',\n      'panel.status.saved': 'Saved atomically with 0600 backup.',\n      'panel.status.rolledBack': 'Rolled back to exact pre-write bytes.',\n      'panel.status.writeDisabled': 'Writes disabled: {reason}',\n      'panel.hashLine': 'Hash: {before} -> {after}',\n      'panel.rolesLine': 'Mapped roles: {roles}',\n      'panel.lastWriteLine': 'Last write: {profile} ({target}) · backup {backup}',\n      'panel.errorPrefix': 'Error ({code}): {message}',\n\n      'panel.tablistLabel': 'Panel sections',\n      'panel.tabRouting': 'Routing',\n      'panel.tabProgress': 'Progress',\n      'panel.progressSummary': ' · Progress {completed}/{planned}',\n      'panel.progress.readonlyBadge': 'Read-only · flow progress',\n      'panel.progress.scopeLabel': 'Review scope',\n      'panel.progress.scopeAll': 'All reviews',\n      'panel.progress.scopePlan': 'Plan-scope reviews',\n      'panel.progress.refreshBtn': 'Refresh',\n      'panel.progress.retryBtn': 'Retry',\n      'panel.progress.loading': 'Loading progress...',\n      'panel.progress.errorLine': 'Failed to load progress ({code}): {message}',\n      'panel.progress.unknown': 'Unknown',\n      'panel.progress.completionTitle': 'Task completion',\n      'panel.progress.completionPartial': 'Includes {unknown} unknown item(s)',\n      'panel.progress.statusTitle': 'Status distribution',\n      'panel.progress.statusInReview': 'In review',\n      'panel.progress.statusReady': 'Ready',\n      'panel.progress.statusInProgress': 'In progress',\n      'panel.progress.statusChangesRequested': 'Changes requested',\n      'panel.progress.statusBlocked': 'Blocked',\n      'panel.progress.statusUnknown': 'Unknown',\n      'panel.progress.passRateTitle': 'Review pass rate',\n      'panel.progress.passRateValue': '{percent}% ({numerator}/{denominator})',\n      'panel.progress.passRatePartial': '{unknown} review file(s) without frontmatter excluded',\n      'panel.progress.planCandidates': 'Plan candidates: {candidates}',\n      'panel.progress.currentTitle': 'Current tasks',\n      'panel.progress.currentEmpty': 'No active tasks right now.',\n      'panel.progress.awaitingAdoption': 'Awaiting lead adoption · {conclusion}',\n      'panel.progress.upstreamAwaiting': 'Upstream awaiting lead adoption',\n      'panel.progress.nextTitle': 'Next task',\n      'panel.progress.nextParallel': 'Parallel · {count}',\n      'panel.progress.upcomingTitle': 'Upcoming (waiting on prerequisites)',\n      'panel.progress.waitingOn': 'Waiting on: {waiting}',\n      'panel.progress.noMoreTasks': 'No remaining tasks',\n      'panel.progress.unadoptedTitle': 'Unadopted audit receipts',\n      'panel.progress.unadoptedItem': '{taskId} · {conclusion}',\n      'panel.progress.reviewsTitle': 'Recent reviews',\n      'panel.progress.reviewsEmpty': 'No recent reviews.',\n      'panel.progress.diagnosticsTitle': 'Diagnostics',\n      'panel.progress.planPath': 'Plan: {path}',\n      'panel.progress.asOf': 'Revision: {asOfShort}',\n      'panel.progress.fetchedAt': 'Fetched: {fetchedAt}',\n      'panel.progress.readonlyNote': 'Read-only projection of flow progress --json; no files are written.',\n    };\n\n    const zh = {\n      'panel.title': 'PF 模型路由与进度',\n      'panel.toggle': '展开或收起 PF 模型路由与进度面板',\n      'panel.loading': '正在读取路由配置...',\n      'panel.disabledBadge': '已禁写',\n      'panel.readOnlyBadge': '强制只读执行器',\n      'panel.riskNotice': '仅修改目标 profile 的 prefer/adaptive/strategy，不影响运行中任务；保存前必须预览差异并明确确认。',\n      'panel.targetLabel': '目标 Profile / 角色',\n      'panel.modeLabel': '路由模式',\n      'panel.mode.fixed': 'fixed（固定顺序）',\n      'panel.mode.adaptive': 'adaptive（自适应）',\n      'panel.mode.weighted': 'weighted（加权自适应）',\n      'panel.preferLabel': '候选顺序 (prefer)',\n      'panel.addModelLabel': '添加候选模型',\n      'panel.addModelBtn': '添加',\n      'panel.moveUp': '上移',\n      'panel.moveDown': '下移',\n      'panel.removeModel': '移除',\n      'panel.previewBtn': '预览变更',\n      'panel.rollbackBtn': '撤回上次写入',\n      'panel.refreshBtn': '刷新',\n      'panel.previewTitle': '待确认变更预览（尚未写入磁盘）',\n      'panel.noOpNotice': '当前选择与现有配置一致，无需保存。',\n      'panel.confirmSaveBtn': '确认保存',\n      'panel.cancelBtn': '取消',\n      'panel.retryCancelBtn': '重试取消',\n      'panel.dismissBtn': '关闭提示（等待到期）',\n      'panel.rollbackTitle': '确认撤回至上次写入前原字节',\n      'panel.confirmRollbackBtn': '确认撤回',\n      'panel.status.cancelled': '已取消预览，未执行任何写入。',\n      'panel.status.cancelFailed': '未能向宿主确认取消（{reason}）；令牌仅保留在内存以便重试取消，或等待 120 秒自动过期。',\n      'panel.status.saved': '已原子保存并生成 0600 备份。',\n      'panel.status.rolledBack': '已精确撤回至写入前原字节。',\n      'panel.status.writeDisabled': '当前已禁写：{reason}',\n      'panel.hashLine': '摘要变化：{before} -> {after}',\n      'panel.rolesLine': '关联角色：{roles}',\n      'panel.lastWriteLine': '最近写入：{profile} ({target}) · 备份 {backup}',\n      'panel.errorPrefix': '拒绝 ({code})：{message}',\n\n      'panel.tablistLabel': '面板分区',\n      'panel.tabRouting': '路由配置',\n      'panel.tabProgress': '进度',\n      'panel.progressSummary': ' · 进度 {completed}/{planned}',\n      'panel.progress.readonlyBadge': '只读 · flow progress',\n      'panel.progress.scopeLabel': '审核范围',\n      'panel.progress.scopeAll': '全部审核',\n      'panel.progress.scopePlan': '当前计划审核',\n      'panel.progress.refreshBtn': '刷新',\n      'panel.progress.retryBtn': '重试',\n      'panel.progress.loading': '正在读取进度...',\n      'panel.progress.errorLine': '进度加载失败（{code}）：{message}',\n      'panel.progress.unknown': '未知',\n      'panel.progress.completionTitle': '任务完成度',\n      'panel.progress.completionPartial': '含 {unknown} 项未知',\n      'panel.progress.statusTitle': '状态分布',\n      'panel.progress.statusInReview': '审核中',\n      'panel.progress.statusReady': '就绪',\n      'panel.progress.statusInProgress': '进行中',\n      'panel.progress.statusChangesRequested': '需修改',\n      'panel.progress.statusBlocked': '阻塞',\n      'panel.progress.statusUnknown': '未知',\n      'panel.progress.passRateTitle': '审核通过率',\n      'panel.progress.passRateValue': '{percent}% ({numerator}/{denominator})',\n      'panel.progress.passRatePartial': '{unknown} 份缺 frontmatter 审核单未计入',\n      'panel.progress.planCandidates': '候选计划：{candidates}',\n      'panel.progress.currentTitle': '当前任务',\n      'panel.progress.currentEmpty': '当前没有进行中的任务。',\n      'panel.progress.awaitingAdoption': '待 lead 采纳 · {conclusion}',\n      'panel.progress.upstreamAwaiting': '上游待 lead 采纳',\n      'panel.progress.nextTitle': '下一项任务',\n      'panel.progress.nextParallel': '并行 {count} 项',\n      'panel.progress.upcomingTitle': '后续待办（待前置）',\n      'panel.progress.waitingOn': '等待：{waiting}',\n      'panel.progress.noMoreTasks': '无剩余待办',\n      'panel.progress.unadoptedTitle': '未采纳审计回执',\n      'panel.progress.unadoptedItem': '{taskId} · {conclusion}',\n      'panel.progress.reviewsTitle': '最近审核单',\n      'panel.progress.reviewsEmpty': '暂无审核单记录。',\n      'panel.progress.diagnosticsTitle': '诊断提示',\n      'panel.progress.planPath': '计划：{path}',\n      'panel.progress.asOf': '版本：{asOfShort}',\n      'panel.progress.fetchedAt': '刷新时间：{fetchedAt}',\n      'panel.progress.readonlyNote': '只读展示 flow progress --json 的脱敏投影，不写入任何文件。',\n    };\n\n    async function callHost(path, method = 'GET', body = undefined) {\n      const headers = { 'x-pf-route-ui': SLOT_NAME };\n      const init = { method, credentials: 'same-origin', headers };\n      if (method === 'POST') {\n        headers['content-type'] = 'application/json';\n        init.body = JSON.stringify(body ?? {});\n      }\n      const response = await window.fetch(API_BASE + path, init);\n      let data;\n      try {\n        data = await response.json();\n      } catch {\n        data = { ok: false, code: `HTTP_${response.status}`, message: `Non-JSON response (HTTP ${response.status})` };\n      }\n      return { httpStatus: response.status, data };\n    }\n\n    function PfProgressTabView({ t, progressData, "... 57291 more characters,
+    expected: /useState\('progress'\)/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at dsh-pf-route-config/test/bundle.test.mjs:244:1
+✖ V2/C4: client.js centralizes --pf-* tokens, removes the harsh red unadopted frame, and renders enriched five-item lists with semantic pills (0.771ms)
+  AssertionError [ERR_ASSERTION]: missing design token --pf-bg-panel
+      at TestContext.<anonymous> (file:///private/tmp/pf-panel-v2-baseline/dsh-pf-route-config/test/bundle.test.mjs:261:12)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at dsh-pf-route-config/test/bundle.test.mjs:308:1
+✖ V2/C4: plugin locale metadata and titles are unified as PF Task Panel / PF 任务面板 (0.758916ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + 'PF Routing & Progress'
+  - 'PF Task Panel'
+        ^
+
+      at TestContext.<anonymous> (file:///private/tmp/pf-panel-v2-baseline/dsh-pf-route-config/test/bundle.test.mjs:311:10)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'PF Routing & Progress',
+    expected: 'PF Task Panel',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at dsh-pf-route-config/test/bundle.test.mjs:338:1
+✖ V2/C5: only progress-service.js uses child_process; the four existing plugin JS files stay free of it (1.830708ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /export function formatDisplayTitle/. Input:
+
+  '/**\n' +
+    ' * Host-side read-only progress service for the PF route-config dock panel.\n' +
+    ' *\n' +
+    ' * Calls the public `flow progress --json` command through async execFile with an\n' +
+    ' * explicit shell:false argument list, validates every configured path strictly, coalesces\n' +
+    ' * in-flight requests with identical options, and projects only whitelisted fields.\n' +
+    ' * This module never writes to disk and never imports project-flow internals.\n' +
+    ' */\n' +
+    "import { execFile } from 'node:child_process';\n" +
+    "import fs from 'node:fs';\n" +
+    "import path from 'node:path';\n" +
+    "import { RouteServiceAuthError } from './service.js';\n" +
+    '\n' +
+    'const DEFAULT_TIMEOUT_MS = 10_000;\n' +
+    'const DEFAULT_MAX_BUFFER_BYTES = 2 * 1024 * 1024;\n' +
+    'const MAX_ERROR_LENGTH = 240;\n' +
+    'const MAX_CANDIDATES = 20;\n' +
+    'const MAX_WAVES = 20;\n' +
+    'const MAX_CURRENT = 30;\n' +
+    'const MAX_NEXT = 30;\n' +
+    'const MAX_UPCOMING = 30;\n' +
+    'const MAX_DIAGNOSTICS = 20;\n' +
+    'const CLI_BASENAME_PATTERN = /^cli\\.(js|mjs|ts)$/;\n' +
+    "const TASK_STATUSES = new Set(['completed', 'changes_requested', 'blocked', 'in_review', 'in_progress', 'ready', 'pending', 'unknown']);\n" +
+    "const REVIEW_VERDICTS = new Set(['accepted', 'accepted_with_limitation', 'changes_requested', 'blocked', 'excluded', 'unknown']);\n" +
+    "const RATE_STATES = new Set(['known', 'partial', 'unknown']);\n" +
+    '\n' +
+    'function currentUid() {\n' +
+    "  return typeof process.getuid === 'function' ? process.getuid() : null;\n" +
+    '}\n' +
+    '\n' +
+    'function isAllowedSystemRootSymlink(ancestorPath, st) {\n' +
+    '  // On macOS, /tmp -> /private/tmp and /var -> /private/var are root-owned system symlinks.\n' +
+    "  return (ancestorPath === '/tmp' || ancestorPath === '/var') && st.uid === 0;\n" +
+    '}\n' +
+    '\n' +
+    'function inspectAncestors(targetDir, checkWritable) {\n' +
+    '  const resolved = path.resolve(targetDir);\n' +
+    '  const parsed = path.parse(resolved);\n' +
+    '  const rel = resolved.slice(parsed.root.length);\n' +
+    '  const parts = rel.split(path.sep).filter(Boolean);\n' +
+    '  const uid = currentUid();\n' +
+    '  let cur = parsed.root;\n' +
+    '  for (const part of parts) {\n' +
+    '    cur = path.join(cur, part);\n' +
+    '    let st;\n' +
+    '    try {\n' +
+    '      st = fs.lstatSync(cur);\n' +
+    '    } catch {\n' +
+    "      return { unsafe: true, reason: 'Ancestor path is inaccessible.' };\n" +
+    '    }\n' +
+    '    if (st.isSymbolicLink()) {\n' +
+    '      if (!isAllowedSystemRootSymlink(cur, st)) {\n' +
+    "        return { unsafe: true, reason: 'Ancestor directory must not be a symbolic link.' };\n" +
+    '      }\n' +
+    '      try {\n' +
+    '        cur = fs.realpathSync(cur);\n' +
+    '      } catch {\n' +
+    "        return { unsafe: true, reason: 'Failed to resolve system root directory.' };\n" +
+    '      }\n' +
+    '      continue;\n' +
+    '    }\n' +
+    '    if (checkWritable && uid !== null && st.uid === uid && (st.mode & 0o022) !== 0) {\n' +
+    "      return { unsafe: true, reason: 'Ancestor directory permissions are too permissive (group/world writable).' };\n" +
+    '    }\n' +
+    '  }\n' +
+    '  return { unsafe: false };\n' +
+    '}\n' +
+    '\n' +
+    '/**\n' +
+    ' * Strictly validate the explicit PF_PROGRESS_PROJECT_DIR and PF_PROGRESS_CLI_ENTRY paths.\n' +
+    ' * Uses lstatSync and realpathSync only; there is no implicit fallback to cwd or any home directory.\n' +
+    ' * @param {{ projectDir?: string, cliEntry?: string }} cfg\n' +
+    ' * @returns {{ safe: true, projectDir: string, cliEntry: string } | { safe: false, code: string, reason: string }}\n' +
+    ' */\n' +
+    'export function inspectProgressConfig(cfg = {}) {\n' +
+    "  const projectDir = cfg && typeof cfg.projectDir === 'string' ? cfg.projectDir : '';\n" +
+    "  const cliEntry = cfg && typeof cfg.cliEntry === 'string' ? cfg.cliEntry : '';\n" +
+    "  if (projectDir.trim() === '') {\n" +
+    "    return { safe: false, code: 'PROGRESS_DIR_MISSING', reason: 'PF_PROGRESS_PROJECT_DIR is not configured.' };\n" +
+    '  }\n' +
+    "  if (projectDir.includes('\\0')) {\n" +
+    "    return { safe: false, code: 'PROGRESS_DIR_UNSAFE', reason: 'PF_PROGRESS_PROJECT_DIR contains an invalid null byte.' };\n" +
+    '  }\n' +
+    '  if (!path.isAbsolute(projectDir)) {\n' +
+    "    return { safe: false, code: 'PROGRESS_DIR_UNSAFE', reason: 'PF_PROGRESS_PROJECT_DIR must be an absolute path.' };\n" +
+    '  }\n' +
+    '  let dirStat;\n' +
+    '  try {\n' +
+    '    dirStat = fs.lstatSync(projectDir);\n' +
+    '  } catch {\n' +
+    "    return { safe: false, code: 'PROGRESS_DIR_UNSAFE', reason: 'PF_PROGRESS_PROJECT_DIR does not exist.' };\n" +
+    '  }\n' +
+    '  if (dirStat.isSymbolicLink()) {\n' +
+    "    return { safe: false, code: 'PROGRESS_DIR_UNSAFE', reason: 'PF_PROGRESS_PROJECT_DIR must not be a symbolic link.' };\n" +
+    '  }\n' +
+    '  if (!dirStat.isDirectory()) {\n' +
+    "    return { safe: false, code: 'PROGRESS_DIR_UNSAFE', reason: 'PF_PROGRESS_PROJECT_DIR must be a directory.' };\n" +
+    '  }\n' +
+    '  const uid = currentUid();\n' +
+    '  if (uid !== null && dirStat.uid !== uid) {\n' +
+    "    return { safe: false, code: 'PROGRESS_DIR_UNSAFE', reason: 'PF_PROGRESS_PROJECT_DIR is not owned by the current Host user.' };\n" +
+    '  }\n' +
+    '  if ((dirStat.mode & 0o022) !== 0) {\n' +
+    "    return { safe: false, code: 'PROGRESS_DIR_UNSAFE', reason: 'PF_PROGRESS_PROJECT_DIR permissions are too permissive (group/world writable).' };\n" +
+    '  }\n' +
+    '  const dirAncestors = inspectAncestors(path.dirname(path.resolve(projectDir)), false);\n' +
+    '  if (dirAncestors.unsafe) {\n' +
+    "    return { safe: false, code: 'PROGRESS_DIR_UNSAFE', reason: dirAncestors.reason };\n" +
+    '  }\n' +
+    '\n' +
+    "  if (cliEntry.trim() === '') {\n" +
+    "    return { safe: false, code: 'PROGRESS_CLI_MISSING', reason: 'PF_PROGRESS_CLI_ENTRY is not configured.' };\n" +
+    '  }\n' +
+    "  if (cliEntry.includes('\\0')) {\n" +
+    "    return { safe: false, code: 'PROGRESS_CLI_UNSAFE', reason: 'PF_PROGRESS_CLI_ENTRY contains an invalid null byte.' };\n" +
+    '  }\n' +
+    '  if (!path.isAbsolute(cliEntry)) {\n' +
+    "    return { safe: false, code: 'PROGRESS_CLI_UNSAFE', reason: 'PF_PROGRESS_CLI_ENTRY must be an absolute path.' };\n" +
+    '  }\n' +
+    '  let cliStat;\n' +
+    '  try {\n' +
+    '    cliStat = fs.lstatSync(cliEntry);\n' +
+    '  } catch {\n' +
+    "    return { safe: false, code: 'PROGRESS_CLI_UNSAFE', reason: 'PF_PROGRESS_CLI_ENTRY does not exist.' };\n" +
+    '  }\n' +
+    '  if (cliStat.isSymbolicLink()) {\n' +
+    "    return { safe: false, code: 'PROGRESS_CLI_UNSAFE', reason: 'PF_PROGRESS_CLI_ENTRY must not be a symbolic link.' };\n" +
+    '  }\n' +
+    '  if (!cliStat.isFile()) {\n' +
+    "    return { safe: false, code: 'PROGRESS_CLI_UNSAFE', reason: 'PF_PROGRESS_CLI_ENTRY must be a regular file.' };\n" +
+    '  }\n' +
+    '  if (uid !== null && cliStat.uid !== uid) {\n' +
+    "    return { safe: false, code: 'PROGRESS_CLI_UNSAFE', reason: 'PF_PROGRESS_CLI_ENTRY is not owned by the current Host user.' };\n" +
+    '  }\n' +
+    '  if ((cliStat.mode & 0o022) !== 0) {\n' +
+    "    return { safe: false, code: 'PROGRESS_CLI_UNSAFE', reason: 'PF_PROGRESS_CLI_ENTRY permissions are too permissive (group/world writable).' };\n" +
+    '  }\n' +
+    '  if (!CLI_BASENAME_PATTERN.test(path.basename(cliEntry))) {\n' +
+    "    return { safe: false, code: 'PROGRESS_CLI_UNSAFE', reason: 'PF_PROGRESS_CLI_ENTRY basename must be cli.js, cli.mjs, or cli.ts.' };\n" +
+    '  }\n' +
+    '  const cliAncestors = inspectAncestors(path.dirname(path.resolve(cliEntry)), true);\n' +
+    '  if (cliAncestors.unsafe) {\n' +
+    "    return { safe: false, code: 'PROGRESS_CLI_UNSAFE', reason: cliAncestors.reason };\n" +
+    '  }\n' +
+    '  return { safe: true, projectDir, cliEntry };\n' +
+    '}\n' +
+    '\n' +
+    'function redactAbsolutePaths(value) {\n' +
+    "  const text = typeof value === 'string' ? value : String(value ?? '');\n" +
+    "  return text.replace(/(?:\\/[A-Za-z0-9._-]+)+/g, '[path]');\n" +
+    '}\n' +
+    '\n' +
+    'function sanitizeText(value, maxLength = MAX_ERROR_LENGTH) {\n' +
+    "  if (typeof value !== 'string') return '';\n" +
+    '  const redacted = redactAbsolutePaths(value);\n' +
+    '  return redacted.length > maxLength ? redacted.slice(0, maxLength) : redacted;\n' +
+    '}\n' +
+    '\n' +
+    'function sanitizeNullableText(value, maxLength = MAX_ERROR_LENGTH) {\n' +
+    "  if (typeof value !== 'string') return null;\n" +
+    '  return sanitizeText(value, maxLength);\n' +
+    '}\n' +
+    '\n' +
+    'function relativePathOrNull(value) {\n' +
+    "  if (typeof value !== 'string' || value === '' || value.includes('\\0')) return null;\n" +
+    "  if (value.startsWith('/') || value.startsWith('\\\\') || /^[A-Za-z]:[\\\\/]/.test(value)) return null;\n" +
+    '  const segments = value.split(/[\\\\/]+/);\n' +
+    "  if (segments.includes('..')) return null;\n" +
+    "  return value.split('\\\\').join('/');\n" +
+    '}\n' +
+    '\n' +
+    'function integerOrZero(value) {\n' +
+    "  return typeof value === 'number' && Number.isFinite(value) ? value : 0;\n" +
+    '}\n' +
+    '\n' +
+    'function numberOrNull(value) {\n' +
+    "  return typeof value === 'number' && Number.isFinite(value) ? value : null;\n" +
+    '}\n' +
+    '\n' +
+    'function stringArrayOrEmpty(value, maxLength = 120) {\n' +
+    '  if (!Array.isArray(value)) return [];\n' +
+    "  return value.filter((item) => typeof item === 'string').map((item) => sanitizeText(item, maxLength));\n" +
+    '}\n' +
+    '\n' +
+    'function normalizeStatus(value) {\n' +
+    "  return typeof value === 'string' && TASK_STATUSES.has(value) ? value : 'unknown';\n" +
+    '}\n' +
+    '\n' +
+    'function normalizeVerdict(value) {\n' +
+    "  return typeof value === 'string' && REVIEW_VERDICTS.has(value) ? value : 'unknown';\n" +
+    '}\n' +
+    '\n' +
+    'function normalizeRateState(value) {\n' +
+    "  return typeof value === 'string' && RATE_STATES.has(value) ? value : 'unknown';\n" +
+    '}\n' +
+    '\n' +
+    'function shortRevision(asOf) {\n' +
+    "  return typeof asOf === 'string' && /^[0-9a-f]{40}$/.test(asOf) ? asOf.slice(0, 12) : 'unknown';\n" +
+    '}\n' +
+    '\n' +
+    'function projectPassRate(raw) {\n' +
+    "  const source = raw && typeof raw === 'object' ? raw : {};\n" +
+    '  return {\n' +
+    '    state: normalizeRateState(source.state),\n' +
+    '    percent: numberOrNull(source.percent),\n' +
+    '    numerator: integerOrZero(source.numerator),\n' +
+    '    denominator: integerOrZero(source.denominator),\n' +
+    '    strictAcceptedCount: integerOrZero(source.strictAcceptedCount),\n' +
+    '    acceptedWithLimitationCount: integerOrZero(source.acceptedWithLimitationCount),\n' +
+    '    changesRequestedCount: integerOrZero(source.changesRequestedCount),\n' +
+    '    blockedCount: integerOrZero(source.blockedCount),\n' +
+    '    excludedCount: integerOrZero(source.excludedCount),\n' +
+    '    unknownCount: integerOrZero(source.unknownCount),\n' +
+    '    totalReviewFiles: integerOrZero(source.totalReviewFiles),\n' +
+    '    reason: sanitizeNullableText(source.reason),\n' +
+    '  };\n' +
+    '}\n' +
+    '\n' +
+    'function projectCurrentTask(item) {\n' +
+    "  const source = item && typeof item === 'object' ? item : {};\n" +
+    '  return {\n' +
+    "    id: sanitizeText(source.id ?? '', 120),\n" +
+    "    title: sanitizeText(source.title ?? ''),\n" +
+    '    role: sanitizeNullableText(source.role, 120),\n' +
+    '    status: normalizeStatus(source.status),\n' +
+    '    wave: numberOrNull(source.wave),\n' +
+    '    receiptStatus: sanitizeNullableText(source.receiptStatus, 120),\n' +
+    '    auditConclusion: sanitizeNullableText(source.auditConclusion, 120),\n' +
+    '    awaitingLeadAdoption: source.awaitingLeadAdoption === true,\n' +
+    '    reason: sanitizeNullableText(source.reason),\n' +
+    '  };\n' +
+    '}\n' +
+    '\n' +
+    'function projectNextTask(item) {\n' +
+    "  const source = item && typeof item === 'object' ? item : {};\n" +
+    '  return {\n' +
+    "    id: sanitizeText(source.id ?? '', 120),\n" +
+    '    title: sanitizeText(source.title ??'... 12896 more characters
+
+      at TestContext.<anonymous> (file:///private/tmp/pf-panel-v2-baseline/dsh-pf-route-config/test/bundle.test.mjs:345:10)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: "/**\n * Host-side read-only progress service for the PF route-config dock panel.\n *\n * Calls the public `flow progress --json` command through async execFile with an\n * explicit shell:false argument list, validates every configured path strictly, coalesces\n * in-flight requests with identical options, and projects only whitelisted fields.\n * This module never writes to disk and never imports project-flow internals.\n */\nimport { execFile } from 'node:child_process';\nimport fs from 'node:fs';\nimport path from 'node:path';\nimport { RouteServiceAuthError } from './service.js';\n\nconst DEFAULT_TIMEOUT_MS = 10_000;\nconst DEFAULT_MAX_BUFFER_BYTES = 2 * 1024 * 1024;\nconst MAX_ERROR_LENGTH = 240;\nconst MAX_CANDIDATES = 20;\nconst MAX_WAVES = 20;\nconst MAX_CURRENT = 30;\nconst MAX_NEXT = 30;\nconst MAX_UPCOMING = 30;\nconst MAX_DIAGNOSTICS = 20;\nconst CLI_BASENAME_PATTERN = /^cli\\.(js|mjs|ts)$/;\nconst TASK_STATUSES = new Set(['completed', 'changes_requested', 'blocked', 'in_review', 'in_progress', 'ready', 'pending', 'unknown']);\nconst REVIEW_VERDICTS = new Set(['accepted', 'accepted_with_limitation', 'changes_requested', 'blocked', 'excluded', 'unknown']);\nconst RATE_STATES = new Set(['known', 'partial', 'unknown']);\n\nfunction currentUid() {\n  return typeof process.getuid === 'function' ? process.getuid() : null;\n}\n\nfunction isAllowedSystemRootSymlink(ancestorPath, st) {\n  // On macOS, /tmp -> /private/tmp and /var -> /private/var are root-owned system symlinks.\n  return (ancestorPath === '/tmp' || ancestorPath === '/var') && st.uid === 0;\n}\n\nfunction inspectAncestors(targetDir, checkWritable) {\n  const resolved = path.resolve(targetDir);\n  const parsed = path.parse(resolved);\n  const rel = resolved.slice(parsed.root.length);\n  const parts = rel.split(path.sep).filter(Boolean);\n  const uid = currentUid();\n  let cur = parsed.root;\n  for (const part of parts) {\n    cur = path.join(cur, part);\n    let st;\n    try {\n      st = fs.lstatSync(cur);\n    } catch {\n      return { unsafe: true, reason: 'Ancestor path is inaccessible.' };\n    }\n    if (st.isSymbolicLink()) {\n      if (!isAllowedSystemRootSymlink(cur, st)) {\n        return { unsafe: true, reason: 'Ancestor directory must not be a symbolic link.' };\n      }\n      try {\n        cur = fs.realpathSync(cur);\n      } catch {\n        return { unsafe: true, reason: 'Failed to resolve system root directory.' };\n      }\n      continue;\n    }\n    if (checkWritable && uid !== null && st.uid === uid && (st.mode & 0o022) !== 0) {\n      return { unsafe: true, reason: 'Ancestor directory permissions are too permissive (group/world writable).' };\n    }\n  }\n  return { unsafe: false };\n}\n\n/**\n * Strictly validate the explicit PF_PROGRESS_PROJECT_DIR and PF_PROGRESS_CLI_ENTRY paths.\n * Uses lstatSync and realpathSync only; there is no implicit fallback to cwd or any home directory.\n * @param {{ projectDir?: string, cliEntry?: string }} cfg\n * @returns {{ safe: true, projectDir: string, cliEntry: string } | { safe: false, code: string, reason: string }}\n */\nexport function inspectProgressConfig(cfg = {}) {\n  const projectDir = cfg && typeof cfg.projectDir === 'string' ? cfg.projectDir : '';\n  const cliEntry = cfg && typeof cfg.cliEntry === 'string' ? cfg.cliEntry : '';\n  if (projectDir.trim() === '') {\n    return { safe: false, code: 'PROGRESS_DIR_MISSING', reason: 'PF_PROGRESS_PROJECT_DIR is not configured.' };\n  }\n  if (projectDir.includes('\\0')) {\n    return { safe: false, code: 'PROGRESS_DIR_UNSAFE', reason: 'PF_PROGRESS_PROJECT_DIR contains an invalid null byte.' };\n  }\n  if (!path.isAbsolute(projectDir)) {\n    return { safe: false, code: 'PROGRESS_DIR_UNSAFE', reason: 'PF_PROGRESS_PROJECT_DIR must be an absolute path.' };\n  }\n  let dirStat;\n  try {\n    dirStat = fs.lstatSync(projectDir);\n  } catch {\n    return { safe: false, code: 'PROGRESS_DIR_UNSAFE', reason: 'PF_PROGRESS_PROJECT_DIR does not exist.' };\n  }\n  if (dirStat.isSymbolicLink()) {\n    return { safe: false, code: 'PROGRESS_DIR_UNSAFE', reason: 'PF_PROGRESS_PROJECT_DIR must not be a symbolic link.' };\n  }\n  if (!dirStat.isDirectory()) {\n    return { safe: false, code: 'PROGRESS_DIR_UNSAFE', reason: 'PF_PROGRESS_PROJECT_DIR must be a directory.' };\n  }\n  const uid = currentUid();\n  if (uid !== null && dirStat.uid !== uid) {\n    return { safe: false, code: 'PROGRESS_DIR_UNSAFE', reason: 'PF_PROGRESS_PROJECT_DIR is not owned by the current Host user.' };\n  }\n  if ((dirStat.mode & 0o022) !== 0) {\n    return { safe: false, code: 'PROGRESS_DIR_UNSAFE', reason: 'PF_PROGRESS_PROJECT_DIR permissions are too permissive (group/world writable).' };\n  }\n  const dirAncestors = inspectAncestors(path.dirname(path.resolve(projectDir)), false);\n  if (dirAncestors.unsafe) {\n    return { safe: false, code: 'PROGRESS_DIR_UNSAFE', reason: dirAncestors.reason };\n  }\n\n  if (cliEntry.trim() === '') {\n    return { safe: false, code: 'PROGRESS_CLI_MISSING', reason: 'PF_PROGRESS_CLI_ENTRY is not configured.' };\n  }\n  if (cliEntry.includes('\\0')) {\n    return { safe: false, code: 'PROGRESS_CLI_UNSAFE', reason: 'PF_PROGRESS_CLI_ENTRY contains an invalid null byte.' };\n  }\n  if (!path.isAbsolute(cliEntry)) {\n    return { safe: false, code: 'PROGRESS_CLI_UNSAFE', reason: 'PF_PROGRESS_CLI_ENTRY must be an absolute path.' };\n  }\n  let cliStat;\n  try {\n    cliStat = fs.lstatSync(cliEntry);\n  } catch {\n    return { safe: false, code: 'PROGRESS_CLI_UNSAFE', reason: 'PF_PROGRESS_CLI_ENTRY does not exist.' };\n  }\n  if (cliStat.isSymbolicLink()) {\n    return { safe: false, code: 'PROGRESS_CLI_UNSAFE', reason: 'PF_PROGRESS_CLI_ENTRY must not be a symbolic link.' };\n  }\n  if (!cliStat.isFile()) {\n    return { safe: false, code: 'PROGRESS_CLI_UNSAFE', reason: 'PF_PROGRESS_CLI_ENTRY must be a regular file.' };\n  }\n  if (uid !== null && cliStat.uid !== uid) {\n    return { safe: false, code: 'PROGRESS_CLI_UNSAFE', reason: 'PF_PROGRESS_CLI_ENTRY is not owned by the current Host user.' };\n  }\n  if ((cliStat.mode & 0o022) !== 0) {\n    return { safe: false, code: 'PROGRESS_CLI_UNSAFE', reason: 'PF_PROGRESS_CLI_ENTRY permissions are too permissive (group/world writable).' };\n  }\n  if (!CLI_BASENAME_PATTERN.test(path.basename(cliEntry))) {\n    return { safe: false, code: 'PROGRESS_CLI_UNSAFE', reason: 'PF_PROGRESS_CLI_ENTRY basename must be cli.js, cli.mjs, or cli.ts.' };\n  }\n  const cliAncestors = inspectAncestors(path.dirname(path.resolve(cliEntry)), true);\n  if (cliAncestors.unsafe) {\n    return { safe: false, code: 'PROGRESS_CLI_UNSAFE', reason: cliAncestors.reason };\n  }\n  return { safe: true, projectDir, cliEntry };\n}\n\nfunction redactAbsolutePaths(value) {\n  const text = typeof value === 'string' ? value : String(value ?? '');\n  return text.replace(/(?:\\/[A-Za-z0-9._-]+)+/g, '[path]');\n}\n\nfunction sanitizeText(value, maxLength = MAX_ERROR_LENGTH) {\n  if (typeof value !== 'string') return '';\n  const redacted = redactAbsolutePaths(value);\n  return redacted.length > maxLength ? redacted.slice(0, maxLength) : redacted;\n}\n\nfunction sanitizeNullableText(value, maxLength = MAX_ERROR_LENGTH) {\n  if (typeof value !== 'string') return null;\n  return sanitizeText(value, maxLength);\n}\n\nfunction relativePathOrNull(value) {\n  if (typeof value !== 'string' || value === '' || value.includes('\\0')) return null;\n  if (value.startsWith('/') || value.startsWith('\\\\') || /^[A-Za-z]:[\\\\/]/.test(value)) return null;\n  const segments = value.split(/[\\\\/]+/);\n  if (segments.includes('..')) return null;\n  return value.split('\\\\').join('/');\n}\n\nfunction integerOrZero(value) {\n  return typeof value === 'number' && Number.isFinite(value) ? value : 0;\n}\n\nfunction numberOrNull(value) {\n  return typeof value === 'number' && Number.isFinite(value) ? value : null;\n}\n\nfunction stringArrayOrEmpty(value, maxLength = 120) {\n  if (!Array.isArray(value)) return [];\n  return value.filter((item) => typeof item === 'string').map((item) => sanitizeText(item, maxLength));\n}\n\nfunction normalizeStatus(value) {\n  return typeof value === 'string' && TASK_STATUSES.has(value) ? value : 'unknown';\n}\n\nfunction normalizeVerdict(value) {\n  return typeof value === 'string' && REVIEW_VERDICTS.has(value) ? value : 'unknown';\n}\n\nfunction normalizeRateState(value) {\n  return typeof value === 'string' && RATE_STATES.has(value) ? value : 'unknown';\n}\n\nfunction shortRevision(asOf) {\n  return typeof asOf === 'string' && /^[0-9a-f]{40}$/.test(asOf) ? asOf.slice(0, 12) : 'unknown';\n}\n\nfunction projectPassRate(raw) {\n  const source = raw && typeof raw === 'object' ? raw : {};\n  return {\n    state: normalizeRateState(source.state),\n    percent: numberOrNull(source.percent),\n    numerator: integerOrZero(source.numerator),\n    denominator: integerOrZero(source.denominator),\n    strictAcceptedCount: integerOrZero(source.strictAcceptedCount),\n    acceptedWithLimitationCount: integerOrZero(source.acceptedWithLimitationCount),\n    changesRequestedCount: integerOrZero(source.changesRequestedCount),\n    blockedCount: integerOrZero(source.blockedCount),\n    excludedCount: integerOrZero(source.excludedCount),\n    unknownCount: integerOrZero(source.unknownCount),\n    totalReviewFiles: integerOrZero(source.totalReviewFiles),\n    reason: sanitizeNullableText(source.reason),\n  };\n}\n\nfunction projectCurrentTask(item) {\n  const source = item && typeof item === 'object' ? item : {};\n  return {\n    id: sanitizeText(source.id ?? '', 120),\n    title: sanitizeText(source.title ?? ''),\n    role: sanitizeNullableText(source.role, 120),\n    status: normalizeStatus(source.status),\n    wave: numberOrNull(source.wave),\n    receiptStatus: sanitizeNullableText(source.receiptStatus, 120),\n    auditConclusion: sanitizeNullableText(source.auditConclusion, 120),\n    awaitingLeadAdoption: source.awaitingLeadAdoption === true,\n    reason: sanitizeNullableText(source.reason),\n  };\n}\n\nfunction projectNextTask(item) {\n  const source = item && typeof item === 'object' ? item : {};\n  return {\n    id: sanitizeText(source.id ?? '', 120),\n    title: sanitizeText(source.title ??"... 12896 more characters,
+    expected: /export function formatDisplayTitle/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at dsh-pf-route-config/test/host-progress-endpoint.test.mjs:208:1
+✖ GET /progress defaults to plan/5 and returns the sanitized progress projection (47.089291ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + '--review-scope=all'
+  - '--review-scope=plan'
+                    ^
+
+      at file:///private/tmp/pf-panel-v2-baseline/dsh-pf-route-config/test/host-progress-endpoint.test.mjs:231:12
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async TestContext.<anonymous> (file:///private/tmp/pf-panel-v2-baseline/dsh-pf-route-config/test/host-progress-endpoint.test.mjs:211:3)
+      at async Test.run (node:internal/test_runner/test:1125:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '--review-scope=all',
+    expected: '--review-scope=plan',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at dsh-pf-route-config/test/host-progress-endpoint.test.mjs:239:1
+✖ GET /progress passes explicit plan scope and limit 20 through to the CLI (49.422417ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /^--now=\d{4}-\d{2}-\d{2}T/. Input:
+
+  '--json'
+
+      at file:///private/tmp/pf-panel-v2-baseline/dsh-pf-route-config/test/host-progress-endpoint.test.mjs:255:12
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async TestContext.<anonymous> (file:///private/tmp/pf-panel-v2-baseline/dsh-pf-route-config/test/host-progress-endpoint.test.mjs:242:3)
+      at async Test.run (node:internal/test_runner/test:1125:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '--json',
+    expected: /^--now=\d{4}-\d{2}-\d{2}T/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at dsh-pf-route-config/test/host-progress-endpoint.test.mjs:463:1
+✖ V2: GET /progress validates PF_PROGRESS_SCHED_STATE_DIR and passes it only when safe (57.957417ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+
+    assert.ok(argv[0].includes('--sched-state-dir=' + schedDir))
+
+      at file:///private/tmp/pf-panel-v2-baseline/dsh-pf-route-config/test/host-progress-endpoint.test.mjs:478:12
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async TestContext.<anonymous> (file:///private/tmp/pf-panel-v2-baseline/dsh-pf-route-config/test/host-progress-endpoint.test.mjs:469:3)
+      at async Test.run (node:internal/test_runner/test:1125:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at dsh-pf-route-config/test/host-progress-endpoint.test.mjs:497:1
+✖ V2: GET /progress returns enriched displayTitle / active-run / review fields through the whitelist (37.087833ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  undefined !== '核心'
+
+      at file:///private/tmp/pf-panel-v2-baseline/dsh-pf-route-config/test/host-progress-endpoint.test.mjs:526:12
+      at async TestContext.<anonymous> (file:///private/tmp/pf-panel-v2-baseline/dsh-pf-route-config/test/host-progress-endpoint.test.mjs:518:3)
+      at async Test.run (node:internal/test_runner/test:1125:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: '核心',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at dsh-pf-route-config/test/progress-service.test.mjs:1:1
+✖ dsh-pf-route-config/test/progress-service.test.mjs (57.39075ms)
+  'test failed'

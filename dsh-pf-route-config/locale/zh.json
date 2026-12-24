@@ -1,7 +1,7 @@
 {
   "meta": {
-    "title": "PF 模型路由与进度",
-    "description": "在 Web 会话输入框上方查看 project-flow 模型路由、预览变更差异、明确确认保存并安全撤回最近一次写入，并只读查看 flow progress 进度投影。",
+    "title": "PF 任务面板",
+    "description": "在 Web 会话输入框上方查看 project-flow 模型路由配置，并默认只读展示当前阶段的 flow progress 进度、最近审核单与未采纳审计回执。",
     "detail": "docs/DETAIL.md"
   }
 }

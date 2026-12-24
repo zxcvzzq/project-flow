@@ -6,7 +6,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { inspectProgressConfig, projectProgressForPanel, createProgressService } from '../src/progress-service.js';
+import { formatDisplayTitle, inspectProgressConfig, projectProgressForPanel, createProgressService } from '../src/progress-service.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const pkgRoot = path.resolve(__dirname, '..');
@@ -85,29 +85,33 @@ function sampleReport() {
     ],
     current: [
       {
-        id: 'T-1', title: 'Active task one', role: 'builder', status: 'in_progress', wave: 1,
+        id: 'T-1', title: 'Active task one', displayTitle: 'Active task one', role: 'builder', status: 'in_progress', wave: 1,
         receiptStatus: 'READY_FOR_REVIEW', auditConclusion: 'ACCEPTED_WITH_LIMITATION', awaitingLeadAdoption: false,
         reason: 'in_progress_reason', dependsOn: [], upstreamAwaitingAdoption: false, waitingOn: [],
+        activeRunSource: 'agent_runs', activeRunStartedAt: '2026-12-24T00:00:00.000Z', activeRunSessionRef: 'sess-1',
       },
     ],
     next: [
       {
-        id: 'T-2', title: 'Next task two', role: 'auditor', status: 'ready', wave: 2,
+        id: 'T-2', title: 'Next task two', displayTitle: 'Next task two', role: 'auditor', status: 'ready', wave: 2,
         receiptStatus: null, auditConclusion: null, awaitingLeadAdoption: false,
         reason: null, upstreamAwaitingAdoption: false, waitingOn: [],
+        activeRunSource: null, activeRunStartedAt: null, activeRunSessionRef: null,
       },
       {
-        id: 'T-3', title: 'Next task three', role: 'auditor', status: 'ready', wave: 2,
+        id: 'T-3', title: 'Next task three', displayTitle: 'Next task three', role: 'auditor', status: 'ready', wave: 2,
         receiptStatus: null, auditConclusion: null, awaitingLeadAdoption: false,
         reason: null, upstreamAwaitingAdoption: false, waitingOn: [],
+        activeRunSource: null, activeRunStartedAt: null, activeRunSessionRef: null,
       },
     ],
     nextParallel: true,
     upcoming: [
       {
-        id: 'T-4', title: 'Upcoming task four', role: 'builder', status: 'pending', wave: 3,
+        id: 'T-4', title: 'Upcoming task four', displayTitle: 'Upcoming task four', role: 'builder', status: 'pending', wave: 3,
         waitingOn: ['T-2', 'T-3'], receiptStatus: null, auditConclusion: null, awaitingLeadAdoption: false,
         reason: null, upstreamAwaitingAdoption: false, dependsOn: ['T-2', 'T-3'],
+        activeRunSource: null, activeRunStartedAt: null, activeRunSessionRef: null,
       },
     ],
     summary: {
@@ -124,7 +128,7 @@ function sampleReport() {
       nextParallel: true,
     },
     reviews: {
-      scope: 'all',
+      scope: 'plan',
       scoped: false,
       totalReviewFiles: 3,
       scannedReviewFiles: 4,
@@ -139,6 +143,10 @@ function sampleReport() {
           verdict: 'accepted',
           reason: null,
           inPlanScope: true,
+          title: 'Active task one',
+          displayTitle: 'Active task one',
+          role: 'builder',
+          taskStatus: 'in_progress',
         },
       ],
       unadoptedAuditReceipts: [
@@ -147,8 +155,16 @@ function sampleReport() {
           receiptPath: 'docs/engineering/tasks/交付-T-2.md',
           auditConclusion: 'CHANGES_REQUESTED',
           awaitingLeadAdoption: true,
+          date: '2026-12-24',
+          dateSource: 'frontmatter',
+          title: 'Next task two',
+          displayTitle: 'Next task two',
+          role: 'auditor',
+          inPlanScope: true,
         },
       ],
+      unadoptedTotalCount: 1,
+      unadoptedOrderNote: 'unadopted ordered by provable date descending',
       passRate: {
         state: 'partial',
         value: 0.5,
@@ -321,18 +337,30 @@ test('projectProgressForPanel: parallel nextParallel, current/next/upcoming stay
   assert.equal(view.summary.nextParallel, true);
   assert.equal(view.current.length, 1);
   assert.deepEqual(Object.keys(view.current[0]).sort(), [
-    'auditConclusion', 'awaitingLeadAdoption', 'id', 'reason', 'receiptStatus', 'role', 'status', 'title', 'wave',
+    'activeRunSessionRef', 'activeRunSource', 'activeRunStartedAt', 'auditConclusion', 'awaitingLeadAdoption',
+    'displayTitle', 'id', 'reason', 'receiptStatus', 'role', 'status', 'title', 'wave',
   ]);
   assert.equal(view.current[0].awaitingLeadAdoption, false);
   assert.equal(view.current[0].receiptStatus, 'READY_FOR_REVIEW');
   assert.equal(view.current[0].auditConclusion, 'ACCEPTED_WITH_LIMITATION');
+  assert.equal(view.current[0].displayTitle, 'Active task one');
+  assert.equal(view.current[0].activeRunSource, 'agent_runs');
+  assert.equal(view.current[0].activeRunStartedAt, '2026-12-24T00:00:00.000Z');
+  assert.equal(view.current[0].activeRunSessionRef, 'sess-1');
   assert.equal(view.next.length, 2);
-  assert.deepEqual(Object.keys(view.next[0]).sort(), ['id', 'role', 'status', 'title', 'upstreamAwaitingAdoption', 'wave']);
+  assert.deepEqual(Object.keys(view.next[0]).sort(), [
+    'activeRunSessionRef', 'activeRunSource', 'activeRunStartedAt', 'displayTitle', 'id', 'role', 'status', 'title',
+    'upstreamAwaitingAdoption', 'wave',
+  ]);
+  assert.equal(view.next[0].activeRunSource, null);
   assert.equal(view.next[0].id, 'T-2');
   assert.equal(view.next[1].id, 'T-3');
   assert.equal(view.upcoming.length, 1);
   assert.deepEqual(view.upcoming[0].waitingOn, ['T-2', 'T-3']);
-  assert.deepEqual(Object.keys(view.upcoming[0]).sort(), ['id', 'role', 'status', 'title', 'waitingOn', 'wave']);
+  assert.deepEqual(Object.keys(view.upcoming[0]).sort(), [
+    'activeRunSessionRef', 'activeRunSource', 'activeRunStartedAt', 'displayTitle', 'id', 'role', 'status', 'title',
+    'waitingOn', 'wave',
+  ]);
   assert.equal(view.waves.length, 1);
   assert.equal(view.waves[0].parallel, true);
 });
@@ -394,14 +422,24 @@ test('projectProgressForPanel: passRate partial and unknown keep null percent an
 test('projectProgressForPanel: unadopted receipts and recent review shape drop raw-only fields', () => {
   const view = projectProgressForPanel(sampleReport(), { fetchedAt: '2026-12-24T01:02:03.000Z' });
   assert.deepEqual(view.reviews.unadoptedAuditReceipts, [
-    { taskId: 'T-2', receiptPath: 'docs/engineering/tasks/交付-T-2.md', auditConclusion: 'CHANGES_REQUESTED' },
+    {
+      taskId: 'T-2', receiptPath: 'docs/engineering/tasks/交付-T-2.md', auditConclusion: 'CHANGES_REQUESTED',
+      awaitingLeadAdoption: true, date: '2026-12-24', dateSource: 'frontmatter', title: 'Next task two',
+      displayTitle: 'Next task two', role: 'auditor', inPlanScope: true,
+    },
   ]);
+  assert.equal(view.reviews.unadoptedTotalCount, 1);
+  assert.equal(view.reviews.unadoptedOrderNote, 'unadopted ordered by provable date descending');
   assert.deepEqual(Object.keys(view.reviews.recent[0]).sort(), [
-    'date', 'fileName', 'inPlanScope', 'status', 'subjectId', 'verdict',
+    'date', 'displayTitle', 'fileName', 'inPlanScope', 'role', 'status', 'subjectId', 'taskStatus', 'title', 'verdict',
   ]);
   assert.equal(view.reviews.recent[0].verdict, 'accepted');
+  assert.equal(view.reviews.recent[0].displayTitle, 'Active task one');
+  assert.equal(view.reviews.recent[0].title, 'Active task one');
+  assert.equal(view.reviews.recent[0].role, 'builder');
+  assert.equal(view.reviews.recent[0].taskStatus, 'in_progress');
   assert.equal(view.reviews.sameDateOrderNote, 'same-date reviews are ordered by file name');
-  assert.equal(view.reviews.scope, 'all');
+  assert.equal(view.reviews.scope, 'plan');
   assert.equal(view.reviews.totalReviewFiles, 3);
   assert.equal(view.reviews.scannedReviewFiles, 4);
 });
@@ -460,7 +498,8 @@ test('createProgressService: default execFile args, timeout, maxBuffer and expli
   const call = calls[0];
   assert.equal(call.nodeBin, process.execPath);
   assert.deepEqual(call.args, [
-    cfg.cliEntry, 'progress', `--dir=${cfg.projectDir}`, '--review-scope=plan', '--review-limit=7', '--json',
+    cfg.cliEntry, 'progress', `--dir=${cfg.projectDir}`, '--review-scope=plan', '--review-limit=7',
+    '--now=2026-12-24T01:02:03.000Z', '--json',
   ]);
   assert.equal(call.opts.timeout, 10000);
   assert.equal(call.opts.maxBuffer, 2 * 1024 * 1024);
@@ -705,12 +744,13 @@ test('createProgressService: real default execFile runner parses argv and does n
   const result = await service.getProgress(ownerCaller(), { reviewScope: 'plan', reviewLimit: 4 });
   assert.equal(result.ok, true);
   assert.equal(result.status, 200);
-  assert.equal(result.progress.reviews.scope, 'all');
+  assert.equal(result.progress.reviews.scope, 'plan');
   const message = result.progress.diagnostics.find((d) => d.code === 'ARGV').message;
   assert.match(message, /progress/);
   assert.match(message, /--dir=\[path\]/);
   assert.match(message, /--review-scope=plan/);
   assert.match(message, /--review-limit=4/);
+  assert.match(message, /--now=\d{4}-\d{2}-\d{2}T/);
   assert.match(message, /--json$/);
   assert.equal(message.includes(cfg.projectDir), false);
 });
@@ -815,4 +855,111 @@ test('integration: real node src/cli.ts progress --json on a temp git repo retur
   assert.equal(planned.progress.reviews.scope, 'plan');
   const after = hashTree(projectDir);
   assert.equal(after, before, 'project directory SHA-256 must be unchanged (zero writes)');
+});
+
+test('V2: redactAbsolutePaths masks absolute POSIX and drive paths but never mangles relative source paths', () => {
+  const report = sampleReport();
+  report.current[0].title = '修复 src/core/scheduler.ts 与 /Users/secret/project/file.ts';
+  delete report.current[0].displayTitle;
+  report.diagnostics = [
+    {
+      code: 'PATH',
+      message: 'see /Users/secret/file.ts, （/Applications/DSH-NEXT.app/a.ts）, C:\\Users\\secret\\a.ts and src/core/scheduler.ts',
+    },
+  ];
+  const view = projectProgressForPanel(report, { fetchedAt: '2026-12-24T01:02:03.000Z' });
+  assert.match(view.current[0].title, /src\/core\/scheduler\.ts/);
+  assert.equal(view.current[0].title.includes('src[path]'), false);
+  assert.match(view.current[0].title, /\[path\]/);
+  const msg = view.diagnostics[0].message;
+  assert.match(msg, /src\/core\/scheduler\.ts/);
+  assert.equal(msg.includes('src[path]'), false);
+  assert.equal(msg.includes('/Users/secret'), false);
+  assert.equal(msg.includes('C:\\Users\\secret'), false);
+  assert.match(msg, /\[path\]/);
+  const report2 = sampleReport();
+  report2.current[0].role = 'dsh-pf-route-config/client.js';
+  const view2 = projectProgressForPanel(report2, { fetchedAt: '2026-12-24T01:02:03.000Z' });
+  assert.equal(view2.current[0].role, 'dsh-pf-route-config/client.js');
+});
+
+test('V2: formatDisplayTitle fallback mirrors core title cleaning and is exported', () => {
+  assert.equal(formatDisplayTitle('离线调度器核心（src/core/scheduler.ts & scheduler-router.ts）', 'T-1'), '离线调度器核心');
+  assert.equal(formatDisplayTitle('审计（只读审计）', 'T-2'), '审计（只读审计）');
+  assert.equal(formatDisplayTitle('T-3 · 标题', 'T-3'), '标题');
+  assert.equal(formatDisplayTitle('Task Brief - T-4 - 标题', 'T-4'), '标题');
+  assert.equal(formatDisplayTitle('', 'T-5'), 'T-5');
+  assert.equal(Array.from(formatDisplayTitle('长'.repeat(120), 'T-6')).length, 100);
+});
+
+test('V2: projectProgressForPanel falls back to formatDisplayTitle when displayTitle is absent', () => {
+  const report = sampleReport();
+  delete report.current[0].displayTitle;
+  report.current[0].title = '任务核心（src/core/a.ts）';
+  delete report.next[0].displayTitle;
+  report.next[0].title = '下一项（docs/plan.md）';
+  const view = projectProgressForPanel(report, { fetchedAt: '2026-12-24T01:02:03.000Z' });
+  assert.equal(view.current[0].displayTitle, '任务核心');
+  assert.equal(view.next[0].displayTitle, '下一项');
+});
+
+test('V2: createProgressService defaults reviewScope to plan and reviewLimit to 5', async () => {
+  const { calls, service } = fakeService(sampleReport());
+  const result = await service.getProgress(ownerCaller(), {});
+  assert.equal(result.ok, true);
+  assert.equal(calls.length, 1);
+  assert.ok(calls[0].args.includes('--review-scope=plan'));
+  assert.ok(calls[0].args.includes('--review-limit=5'));
+  assert.ok(calls[0].args.includes('--now=2026-12-24T01:02:03.000Z'));
+});
+
+test('V2: optional scheduler state dir is validated; valid adds --sched-state-dir, unsafe returns 503 without runner', async () => {
+  const cfg = makeConfig();
+  const schedDir = path.join(cfg.root, 'sched');
+  fs.mkdirSync(schedDir, { mode: 0o700 });
+  fs.chmodSync(schedDir, 0o700);
+  const calls = [];
+  const service = createProgressService({
+    projectDir: cfg.projectDir,
+    cliEntry: cfg.cliEntry,
+    schedStateDir: schedDir,
+    now: () => Date.parse('2026-12-24T01:02:03.000Z'),
+    _execRunner: async (_nodeBin, args) => {
+      calls.push(args);
+      return { exitCode: 0, stdout: JSON.stringify(sampleReport()), stderr: '' };
+    },
+  });
+  const ok = await service.getProgress(ownerCaller(), {});
+  assert.equal(ok.ok, true);
+  assert.ok(calls[0].includes('--sched-state-dir=' + schedDir));
+  let unsafeCalls = 0;
+  const unsafe = createProgressService({
+    projectDir: cfg.projectDir,
+    cliEntry: cfg.cliEntry,
+    schedStateDir: 'relative/sched',
+    _execRunner: async () => {
+      unsafeCalls += 1;
+      return { exitCode: 0, stdout: '{}', stderr: '' };
+    },
+  });
+  const bad = await unsafe.getProgress(ownerCaller(), {});
+  assert.equal(bad.ok, false);
+  assert.equal(bad.status, 503);
+  assert.equal(bad.code, 'PROGRESS_SCHED_DIR_UNSAFE');
+  assert.equal(unsafeCalls, 0);
+});
+
+test('V2: sample projection exposes unadoptedTotalCount and enriched role/task status without raw-only fields', () => {
+  const report = sampleReport();
+  report.reviews.recent[0].rawText = 'must not leak';
+  report.reviews.unadoptedAuditReceipts[0].rawText = 'must not leak';
+  report.reviews.unadoptedAuditReceipts[0].awaitingLeadAdoption = true;
+  const view = projectProgressForPanel(report, { fetchedAt: '2026-12-24T01:02:03.000Z' });
+  assert.equal(view.reviews.unadoptedTotalCount, 1);
+  assert.equal(view.reviews.recent[0].taskStatus, 'in_progress');
+  assert.equal(view.reviews.recent[0].role, 'builder');
+  assert.equal(Object.hasOwn(view.reviews.recent[0], 'rawText'), false);
+  assert.equal(Object.hasOwn(view.reviews.unadoptedAuditReceipts[0], 'rawText'), false);
+  assert.equal(view.reviews.unadoptedAuditReceipts[0].awaitingLeadAdoption, true);
+  assert.equal(view.reviews.unadoptedAuditReceipts[0].inPlanScope, true);
 });

@@ -1,7 +1,7 @@
 {
   "meta": {
-    "title": "PF Routing & Progress",
-    "description": "Inspect, preview diff, confirm save, and safely roll back project-flow model routing, or view the read-only flow progress projection, above the web conversation input.",
+    "title": "PF Task Panel",
+    "description": "Inspect and safely update project-flow model routing, and view the read-only current-stage progress, recent reviews, and unadopted audit receipts above the web conversation input.",
     "detail": "docs/DETAIL.md"
   }
 }
