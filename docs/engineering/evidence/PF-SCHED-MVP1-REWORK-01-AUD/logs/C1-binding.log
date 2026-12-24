@@ -1,0 +1,95 @@
+# C1 binding and boundary (independent read-only)
+## bindings
+PF_REWORK_D_OID=4a51fbb99c2a4a442c55e30032ccdd53fc455804
+PF_REWORK_D_TREE=a52bffb95c268752163c25b3eef44650d98b2114
+PF_REWORK_S_OID=00253a705f4f28a06f9212d241ee5809f871a442
+PF_REWORK_WORKTREE=/Applications/My_everything/dsh/project-flow/.worktrees/pf-sched-mvp1-rework-aud
+PF_REWORK_AUD_SETUP_OID=f66fdb16c778fd5370c295d5e5cfe90b3bf61a5c
+git worktree HEAD: 4a51fbb99c2a4a442c55e30032ccdd53fc455804
+git worktree HEAD^{tree}: a52bffb95c268752163c25b3eef44650d98b2114
+worktree porcelain entries: 0
+worktree branch: HEAD
+## ancestry
+is-ancestor D_SCHED -> S_REWORK: 0
+is-ancestor S_REWORK -> D_REWORK: 0
+is-ancestor D_REWORK -> main/f66fdb16c778fd5370c295d5e5cfe90b3bf61a5c: 1
+is-ancestor D_REWORK -> main: 1
+main HEAD: f66fdb16c778fd5370c295d5e5cfe90b3bf61a5c
+branches containing D_REWORK:
+  (no branch)
+  pf-sched-mvp1-rework-01
+## commit list S..D
+4a51fbb99c2a4a442c55e30032ccdd53fc455804 8f275ef6feecef9e51e68499ea1faf73c0189e1a docs(pf): deliver PF-SCHED-MVP1-REWORK-01 receipt and C4/C5 evidence
+8f275ef6feecef9e51e68499ea1faf73c0189e1a 00253a705f4f28a06f9212d241ee5809f871a442 fix(pf): increment reworkRound on supply_rework_package resolution (PF-SCHED-MVP1-REWORK-01)
+## first-parent chain D_SCHED..D
+4a51fbb99c2a4a442c55e30032ccdd53fc455804 8f275ef6feecef9e51e68499ea1faf73c0189e1a docs(pf): deliver PF-SCHED-MVP1-REWORK-01 receipt and C4/C5 evidence
+8f275ef6feecef9e51e68499ea1faf73c0189e1a 00253a705f4f28a06f9212d241ee5809f871a442 fix(pf): increment reworkRound on supply_rework_package resolution (PF-SCHED-MVP1-REWORK-01)
+00253a705f4f28a06f9212d241ee5809f871a442 8d6070a091901daf89b580e650ac54fbf35b7858 chore(pf): freeze scheduler MVP-1 F-01 rework and audit task pair
+8d6070a091901daf89b580e650ac54fbf35b7858 9b7e38ba45578124ebeb9ab78c8fc3c6b24c77df docs(pf): record scheduler MVP-1 audit CHANGES_REQUESTED and F-01 rework decision
+## protected paths diff S..D (must be empty)
+protected-diff-exit=0
+protected-name-status-count=0
+## full changed files S..D
+A	docs/engineering/evidence/PF-SCHED-MVP1-REWORK-01/.gitattributes
+A	docs/engineering/evidence/PF-SCHED-MVP1-REWORK-01/C1-green-directed-tests.exit
+A	docs/engineering/evidence/PF-SCHED-MVP1-REWORK-01/C1-green-directed-tests.log
+A	docs/engineering/evidence/PF-SCHED-MVP1-REWORK-01/C1-red-directed-tests.exit
+A	docs/engineering/evidence/PF-SCHED-MVP1-REWORK-01/C1-red-directed-tests.log
+A	docs/engineering/evidence/PF-SCHED-MVP1-REWORK-01/C1-red-green-and-reducer-fix.md
+A	docs/engineering/evidence/PF-SCHED-MVP1-REWORK-01/C2-event-flow-and-e2e-tests.md
+A	docs/engineering/evidence/PF-SCHED-MVP1-REWORK-01/C3-directed-and-guard-regression.md
+A	docs/engineering/evidence/PF-SCHED-MVP1-REWORK-01/C3-directed-and-guard.exit
+A	docs/engineering/evidence/PF-SCHED-MVP1-REWORK-01/C3-directed-and-guard.log
+A	docs/engineering/evidence/PF-SCHED-MVP1-REWORK-01/C3-docs-check.exit
+A	docs/engineering/evidence/PF-SCHED-MVP1-REWORK-01/C3-docs-check.log
+A	docs/engineering/evidence/PF-SCHED-MVP1-REWORK-01/C3-typecheck.exit
+A	docs/engineering/evidence/PF-SCHED-MVP1-REWORK-01/C3-typecheck.log
+A	docs/engineering/evidence/PF-SCHED-MVP1-REWORK-01/C4-exclusive-full-check.md
+A	docs/engineering/evidence/PF-SCHED-MVP1-REWORK-01/C4-failure-triage-isolated-c7-r3.log
+A	docs/engineering/evidence/PF-SCHED-MVP1-REWORK-01/C4-flake-isolated-run-1.exit
+A	docs/engineering/evidence/PF-SCHED-MVP1-REWORK-01/C4-flake-isolated-run-1.full.log
+A	docs/engineering/evidence/PF-SCHED-MVP1-REWORK-01/C4-flake-isolated-run-2.exit
+A	docs/engineering/evidence/PF-SCHED-MVP1-REWORK-01/C4-flake-isolated-run-2.full.log
+A	docs/engineering/evidence/PF-SCHED-MVP1-REWORK-01/C4-flake-isolated-run-3.exit
+A	docs/engineering/evidence/PF-SCHED-MVP1-REWORK-01/C4-flake-isolated-run-3.full.log
+A	docs/engineering/evidence/PF-SCHED-MVP1-REWORK-01/C4-full-check-attempt1-failed.exit
+A	docs/engineering/evidence/PF-SCHED-MVP1-REWORK-01/C4-full-check-attempt1-failed.log
+A	docs/engineering/evidence/PF-SCHED-MVP1-REWORK-01/C4-full-check.exit
+A	docs/engineering/evidence/PF-SCHED-MVP1-REWORK-01/C4-full-check.log
+A	docs/engineering/evidence/PF-SCHED-MVP1-REWORK-01/C4-mid-ps-attempt1-failed.log
+A	docs/engineering/evidence/PF-SCHED-MVP1-REWORK-01/C4-mid-ps.log
+A	docs/engineering/evidence/PF-SCHED-MVP1-REWORK-01/C4-post-ps-attempt1-failed.log
+A	docs/engineering/evidence/PF-SCHED-MVP1-REWORK-01/C4-post-ps.log
+A	docs/engineering/evidence/PF-SCHED-MVP1-REWORK-01/C4-pre-ps-aborted-contended.log
+A	docs/engineering/evidence/PF-SCHED-MVP1-REWORK-01/C4-pre-ps-attempt1-failed.log
+A	docs/engineering/evidence/PF-SCHED-MVP1-REWORK-01/C4-pre-ps.log
+A	docs/engineering/evidence/PF-SCHED-MVP1-REWORK-01/C5-check-return.err
+A	docs/engineering/evidence/PF-SCHED-MVP1-REWORK-01/C5-check-return.exit
+A	docs/engineering/evidence/PF-SCHED-MVP1-REWORK-01/C5-check-return.log
+A	docs/engineering/evidence/PF-SCHED-MVP1-REWORK-01/C5-delivery-check.err
+A	docs/engineering/evidence/PF-SCHED-MVP1-REWORK-01/C5-delivery-check.exit
+A	docs/engineering/evidence/PF-SCHED-MVP1-REWORK-01/C5-delivery-check.log
+A	docs/engineering/evidence/PF-SCHED-MVP1-REWORK-01/C5-diff-check.exit
+A	docs/engineering/evidence/PF-SCHED-MVP1-REWORK-01/C5-diff-check.log
+A	docs/engineering/evidence/PF-SCHED-MVP1-REWORK-01/C5-diff-name-status.log
+A	docs/engineering/evidence/PF-SCHED-MVP1-REWORK-01/C5-forbidden-diff.log
+A	docs/engineering/evidence/PF-SCHED-MVP1-REWORK-01/C5-no-mode-links.log
+A	docs/engineering/evidence/PF-SCHED-MVP1-REWORK-01/C5-receipt-check.err
+A	docs/engineering/evidence/PF-SCHED-MVP1-REWORK-01/C5-receipt-check.exit
+A	docs/engineering/evidence/PF-SCHED-MVP1-REWORK-01/C5-receipt-check.log
+A	docs/engineering/evidence/PF-SCHED-MVP1-REWORK-01/C5-scope-and-delivery.md
+A	docs/engineering/evidence/PF-SCHED-MVP1-REWORK-01/C5-task-preflight.err
+A	docs/engineering/evidence/PF-SCHED-MVP1-REWORK-01/C5-task-preflight.exit
+A	docs/engineering/evidence/PF-SCHED-MVP1-REWORK-01/C5-task-preflight.log
+A	docs/engineering/evidence/PF-SCHED-MVP1-REWORK-01/C5-task-validate.err
+A	docs/engineering/evidence/PF-SCHED-MVP1-REWORK-01/C5-task-validate.exit
+A	docs/engineering/evidence/PF-SCHED-MVP1-REWORK-01/C5-task-validate.log
+A	docs/engineering/tasks/交付-PF-SCHED-MVP1-REWORK-01.md
+M	src/core/scheduler.ts
+M	tests/scheduler-core.test.ts
+M	tests/scheduler-e2e.test.ts
+## audit task package present in main tree?
+100644 blob 7302f100016cc814aea0e5ae330f509c76b9e478	docs/engineering/tasks/PF-SCHED-MVP1-REWORK-01-AUD.task.json
+100644 blob a963f25cafb086a11edcdf29c7a84f4125c2daa6	"docs/engineering/tasks/\344\273\273\345\212\241\344\271\246-PF-SCHED-MVP1-REWORK-01-AUD.md"
+main HEAD resolved: f66fdb16c778fd5370c295d5e5cfe90b3bf61a5c
+main status porcelain entries: 6

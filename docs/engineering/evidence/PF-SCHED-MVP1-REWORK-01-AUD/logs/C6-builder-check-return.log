@@ -1,0 +1,4 @@
+# C6-builder-check-return
+# cmd: node src/cli.ts check-return --task=docs/engineering/tasks/PF-SCHED-MVP1-REWORK-01.task.json --receipt=docs/engineering/tasks/交付-PF-SCHED-MVP1-REWORK-01.md --base=00253a705f4f28a06f9212d241ee5809f871a442 --json
+# head: 4a51fbb99c2a4a442c55e30032ccdd53fc455804
+{"schemaVersion":1,"ok":true,"summary":{"errors":0,"warnings":1},"findings":[{"rule":"CR-12","severity":"warning","message":"declared in ## 变更文件 but not actually changed: `docs/engineering/tasks/交付-PF-SCHED-MVP1-REWORK-01.md`","hint":"Remove that path from ## 变更文件, or confirm whether --base points at the intended starting point","path":"docs/engineering/tasks/交付-PF-SCHED-MVP1-REWORK-01.md","line":22}]}

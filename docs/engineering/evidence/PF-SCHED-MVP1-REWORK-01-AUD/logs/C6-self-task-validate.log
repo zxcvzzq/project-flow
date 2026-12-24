@@ -1,0 +1,4 @@
+# C6-self-task-validate
+# cmd: node src/cli.ts task validate --task=docs/engineering/tasks/PF-SCHED-MVP1-REWORK-01-AUD.task.json --json
+# head: f66fdb16c778fd5370c295d5e5cfe90b3bf61a5c
+{"schemaVersion":1,"ok":true,"taskPath":"docs/engineering/tasks/PF-SCHED-MVP1-REWORK-01-AUD.task.json","id":"PF-SCHED-MVP1-REWORK-01-AUD","role":"auditor","head":"c344f111d55f54c3d3c664df89985491c04d46dc","base":"f66fdb16c778fd5370c295d5e5cfe90b3bf61a5c","errors":[],"warnings":[]}

@@ -1,0 +1,74 @@
+# independent F-01 reducer/event-flow probe
+# cwd: /Applications/My_everything/dsh/project-flow/.worktrees/pf-sched-mvp1-rework-aud
+# head: 4a51fbb99c2a4a442c55e30032ccdd53fc455804
+# cmd: node /private/tmp/pf-rework-audit/probe-reducer.mjs  + "/Applications/My_everything/dsh/project-flow/.worktrees/pf-sched-mvp1-rework-aud"
+PASS M1.router.target ::  actual="planner" expected="planner"
+PASS M1.router.nextTaskStatus ::  actual="escalated_planner" expected="escalated_planner"
+PASS M1.router.trigger ::  actual="audit_changes_requested_needs_rework_package" expected="audit_changes_requested_needs_rework_package"
+PASS M1.round-before-resolve ::  actual=0 expected=0
+PASS M1.status-escalated-planner ::  actual="escalated_planner" expected="escalated_planner"
+PASS M2.round-after-first-supply ::  actual=1 expected=1
+PASS M2.status-rework-pending ::  actual="rework_pending" expected="rework_pending"
+PASS M2.other-task-untouched ::  actual=0 expected=0
+PASS M2.escalation-resolved ::  actual="resolved" expected="resolved"
+PASS M3.replay-same-eventId-returns-identical-state :: stateVersion=10 round=1
+PASS M3.replay-no-version-bump ::  actual=10 expected=10
+PASS M3.replay-no-second-increment ::  actual=1 expected=1
+PASS M4.same-eventId-different-payload-conflict ::  actual="EVENT_CONFLICT" expected="EVENT_CONFLICT"
+PASS M4.second-resolve-new-eventId-rejected ::  actual="INVALID_TRANSITION" expected="INVALID_TRANSITION"
+PASS M4.round-still-1 ::  actual=1 expected=1
+PASS M5.round-before-second-resolve ::  actual=1 expected=1
+PASS M5.router.target ::  actual="planner" expected="planner"
+PASS M5.router.trigger ::  actual="audit_changes_requested_needs_rework_package" expected="audit_changes_requested_needs_rework_package"
+PASS M6.round-after-second-supply ::  actual=2 expected=2
+PASS M6.status-rework-pending ::  actual="rework_pending" expected="rework_pending"
+PASS M7.round-before-third-audit ::  actual=2 expected=2
+PASS M7.router.target ::  actual="lead" expected="lead"
+PASS M7.router.nextTaskStatus ::  actual="escalated_lead" expected="escalated_lead"
+PASS M7.router.trigger ::  actual="rework_cap_reached" expected="rework_cap_reached"
+PASS M7.router.escalation.target ::  actual="lead" expected="lead"
+PASS M7.router.hints ::  actual=["manual_override","cancel_task"] expected=["manual_override","cancel_task"]
+PASS M8.status-escalated-lead ::  actual="escalated_lead" expected="escalated_lead"
+PASS M8.round-not-incremented-at-cap ::  actual=2 expected=2
+PASS M8.escalation-trigger-recorded ::  actual="rework_cap_reached" expected="rework_cap_reached"
+PASS N.manual_override.round-stays-0 ::  actual=0 expected=0
+PASS N.manual_override.status ::  actual="admitted" expected="admitted"
+PASS N.fix_auth_and_resume.round-stays-0 ::  actual=0 expected=0
+PASS N.fix_auth_and_resume.status ::  actual="admitted" expected="admitted"
+PASS N.update_approval_and_plan.round-stays-0 ::  actual=0 expected=0
+PASS N.update_approval_and_plan.status ::  actual="admitted" expected="admitted"
+PASS N.topup_budget_and_resume.round-stays-0 ::  actual=0 expected=0
+PASS N.topup_budget_and_resume.status ::  actual="admitted" expected="admitted"
+PASS N.adopt_and_close.round-stays-0 ::  actual=0 expected=0
+PASS N.adopt_and_close.status ::  actual="completed" expected="completed"
+PASS N.cancel_task.round-stays-0 ::  actual=0 expected=0
+PASS N.cancel_task.status ::  actual="cancelled" expected="cancelled"
+PASS N2.round-1-after-supply ::  actual=1 expected=1
+PASS N2.round-stays-1-after-non-supply ::  actual=1 expected=1
+PASS N2.status-admitted ::  actual="admitted" expected="admitted"
+PASS P.missing.round-stays-0 ::  actual=0 expected=0
+PASS P.missing.status-rework-pending ::  actual="rework_pending" expected="rework_pending"
+PASS P.missing.stateVersion-advanced-once ::  actual=10 expected=10
+PASS P.blank-spaces.round-stays-0 ::  actual=0 expected=0
+PASS P.blank-spaces.status-rework-pending ::  actual="rework_pending" expected="rework_pending"
+PASS P.blank-spaces.stateVersion-advanced-once ::  actual=10 expected=10
+PASS P.empty.invalid-event ::  actual="INVALID_EVENT" expected="INVALID_EVENT"
+PASS P.empty.round-stays-0 ::  actual=0 expected=0
+PASS P.empty.no-state-advance ::  actual=9 expected=9
+PASS W.both-escalated ::  actual=["escalated_planner","escalated_planner"] expected=["escalated_planner","escalated_planner"]
+PASS W.a1-only-incremented ::  actual=[1,0] expected=[1,0]
+PASS W.a2-remains-escalated ::  actual="escalated_planner" expected="escalated_planner"
+PASS W.builders-untouched ::  actual=[0,0] expected=[0,0]
+PASS W.a2-escalation-still-open ::  actual="open" expected="open"
+PASS Z.router.target ::  actual="lead" expected="lead"
+PASS Z.router.nextTaskStatus ::  actual="escalated_lead" expected="escalated_lead"
+PASS Z.router.trigger ::  actual="rework_cap_reached" expected="rework_cap_reached"
+PASS Z.round-before-open ::  actual=0 expected=0
+PASS Z.status-escalated-lead ::  actual="escalated_lead" expected="escalated_lead"
+PASS Z.round-stays-0 ::  actual=0 expected=0
+PASS Z.manual-override-round-stays-0 ::  actual=0 expected=0
+PASS Z.manual-override-status ::  actual="admitted" expected="admitted"
+PASS Q.audit-flow-input-not-mutated :: input state unchanged by claim/dispatch/audit/route flow
+PASS Q.resolve-input-not-mutated :: input state unchanged by escalation_resolved
+PASS Q.resolve-next-round-1 ::  actual=1 expected=1
+PROBE_SUMMARY {"probe":"F-01 reducer/event-flow","root":"/Applications/My_everything/dsh/project-flow/.worktrees/pf-sched-mvp1-rework-aud","checks":69,"passed":69,"failed":0,"records":[{"scenario":"M","batch":"aud-probe-main","roundPath":[0,1,2],"finalStatus":"escalated_lead","finalTrigger":"rework_cap_reached","stateVersion":19}]}

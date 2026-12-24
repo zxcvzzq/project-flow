@@ -1,0 +1,123 @@
+# independent F-01 real CLI probe
+# cwd: /Applications/My_everything/dsh/project-flow/.worktrees/pf-sched-mvp1-rework-aud
+# head: 4a51fbb99c2a4a442c55e30032ccdd53fc455804
+# cmd: node /private/tmp/pf-rework-audit/probe-cli.mjs /Applications/My_everything/dsh/project-flow/.worktrees/pf-sched-mvp1-rework-aud
+CASE main root=/private/tmp/pf-rework-audit/cli-cases/main-pV6k5e maxRework=2 setup=f72ee0291c29a2fda58ef5f521ab39f3b8982952
+PASS main.init.exit0 :: exit=0 stateVersion=1
+PASS main.enqueue.exit0 :: exit=0 admitted=["B1","A1"] checks=6
+TICK main-tick1 exit=1 ok=false stateVersion=10 error={"code":"ESCALATION_OPENED","message":"escalation opened: esc-aud-cli-main-A1-audit_changes_requested_needs_rework_package-9"} escalatedCount=1 actions=["claim:B1","feedback:B1:builder_delivered_ok","dispatch:B1:completed","claim:A1","escalation:esc-aud-cli-main-A1-audit_changes_requested_needs_rework_package-9","feedback:A1:audit_changes_requested_in_scope","dispatch:A1:completed"]
+PASS main.tick1.exit1-escalation :: exit=1 error={"code":"ESCALATION_OPENED","message":"escalation opened: esc-aud-cli-main-A1-audit_changes_requested_needs_rework_package-9"}
+PASS main.tick1.a1-escalated-planner :: A1.status=escalated_planner
+PASS main.tick1.round-0 :: A1.reworkRound=0
+PASS main.tick1.b1-delivered-mech :: B1.status=builder_delivered mechanicalCheckPassed=true
+PASS main.tick1.open-planner-escalation :: open={"target":"planner","trigger":"audit_changes_requested_needs_rework_package"}
+ESCALATE main-escalate1 exit=0 alreadyResolved=undefined stateVersion=11 nextTaskState=rework_pending
+PASS main.escalate1.exit0 :: exit=0
+PASS main.escalate1.round-1 :: A1.reworkRound=1
+PASS main.escalate1.status-rework-pending :: A1.status=rework_pending
+PASS main.escalate1.no-open-escalation :: open=0
+ESCALATE main-escalate1-replay exit=0 alreadyResolved=true stateVersion=11 nextTaskState=rework_pending
+PASS main.escalate1-replay.already-resolved :: alreadyResolved=true
+PASS main.escalate1-replay.state-unchanged :: stateVersion=11 round=1 status=rework_pending
+TICK main-tick2 exit=1 ok=false stateVersion=15 error={"code":"ESCALATION_OPENED","message":"escalation opened: esc-aud-cli-main-A1-audit_changes_requested_needs_rework_package-14"} escalatedCount=1 actions=["claim:A1","escalation:esc-aud-cli-main-A1-audit_changes_requested_needs_rework_package-14","feedback:A1:audit_changes_requested_in_scope","dispatch:A1:completed"]
+PASS main.tick2.exit1-escalation :: exit=1 error={"code":"ESCALATION_OPENED","message":"escalation opened: esc-aud-cli-main-A1-audit_changes_requested_needs_rework_package-14"}
+PASS main.tick2.planner-with-round-1 :: status=escalated_planner round=1 open={"target":"planner","trigger":"audit_changes_requested_needs_rework_package"}
+ESCALATE main-escalate2 exit=0 alreadyResolved=undefined stateVersion=16 nextTaskState=rework_pending
+PASS main.escalate2.exit0 :: exit=0
+PASS main.escalate2.round-2 :: round=2 status=rework_pending
+TICK main-tick3 exit=1 ok=false stateVersion=20 error={"code":"ESCALATION_OPENED","message":"escalation opened: esc-aud-cli-main-A1-rework_cap_reached-19"} escalatedCount=1 actions=["claim:A1","escalation:esc-aud-cli-main-A1-rework_cap_reached-19","feedback:A1:audit_changes_requested_in_scope","dispatch:A1:completed"]
+PASS main.tick3.exit1-escalation :: exit=1 error={"code":"ESCALATION_OPENED","message":"escalation opened: esc-aud-cli-main-A1-rework_cap_reached-19"}
+PASS main.tick3.escalated-lead :: A1.status=escalated_lead
+PASS main.tick3.round-stays-2 :: A1.reworkRound=2
+PASS main.tick3.trigger-rework-cap-reached :: open={"target":"lead","trigger":"rework_cap_reached"}
+PASS main.tick3.no-planner-escalation :: plannerOpen=0
+ESCALATE main-escalate3 exit=0 alreadyResolved=undefined stateVersion=21 nextTaskState=admitted
+PASS main.escalate3.manual-override-round-stays-2 :: exit=0 round=2 status=admitted
+CASE zero root=/private/tmp/pf-rework-audit/cli-cases/zero-GR6u1R maxRework=0 setup=2942e5079f0e133e9e206af2f094ae99ba3c22af
+PASS zero.init.exit0 :: exit=0 stateVersion=1
+PASS zero.enqueue.exit0 :: exit=0 admitted=["B1","A1"] checks=6
+TICK zero-tick1 exit=1 ok=false stateVersion=10 error={"code":"ESCALATION_OPENED","message":"escalation opened: esc-aud-cli-zero-A1-rework_cap_reached-9"} escalatedCount=1 actions=["claim:B1","feedback:B1:builder_delivered_ok","dispatch:B1:completed","claim:A1","escalation:esc-aud-cli-zero-A1-rework_cap_reached-9","feedback:A1:audit_changes_requested_in_scope","dispatch:A1:completed"]
+PASS zero.tick1.exit1-escalation :: exit=1 error={"code":"ESCALATION_OPENED","message":"escalation opened: esc-aud-cli-zero-A1-rework_cap_reached-9"}
+PASS zero.first-reject-escalated-lead :: status=escalated_lead open={"target":"lead","trigger":"rework_cap_reached"}
+PASS zero.round-0 :: A1.reworkRound=0
+CASE non-manual_override root=/private/tmp/pf-rework-audit/cli-cases/non-manual_override-2ZwFxV maxRework=2 setup=eda70c61d447058d84eb75d1cfd97803fefb4304
+PASS non-manual_override.init.exit0 :: exit=0 stateVersion=1
+PASS non-manual_override.enqueue.exit0 :: exit=0 admitted=["B1","A1"] checks=6
+TICK non-manual_override-tick1 exit=1 ok=false stateVersion=10 error={"code":"ESCALATION_OPENED","message":"escalation opened: esc-aud-cli-non-manual_override-A1-audit_changes_requested_needs_rework_package-9"} escalatedCount=1 actions=["claim:B1","feedback:B1:builder_delivered_ok","dispatch:B1:completed","claim:A1","escalation:esc-aud-cli-non-manual_override-A1-audit_changes_requested_needs_rework_package-9","feedback:A1:audit_changes_requested_in_scope","dispatch:A1:completed"]
+PASS non.manual_override.tick1-escalation :: exit=1
+ESCALATE non-manual_override-escalate exit=0 alreadyResolved=undefined stateVersion=11 nextTaskState=admitted
+PASS non.manual_override.escalate-exit0 :: exit=0
+PASS non.manual_override.round-stays-0 :: A1.reworkRound=0 status=admitted
+PASS non.manual_override.status :: status=admitted expected=admitted
+CASE non-fix_auth_and_resume root=/private/tmp/pf-rework-audit/cli-cases/non-fix_auth_and_resume-HQpKHi maxRework=2 setup=9b0d17a9668eda7082dd1273b613b597c190ac3e
+PASS non-fix_auth_and_resume.init.exit0 :: exit=0 stateVersion=1
+PASS non-fix_auth_and_resume.enqueue.exit0 :: exit=0 admitted=["B1","A1"] checks=6
+TICK non-fix_auth_and_resume-tick1 exit=1 ok=false stateVersion=10 error={"code":"ESCALATION_OPENED","message":"escalation opened: esc-aud-cli-non-fix_auth_and_resume-A1-audit_changes_requested_needs_rework_package-9"} escalatedCount=1 actions=["claim:B1","feedback:B1:builder_delivered_ok","dispatch:B1:completed","claim:A1","escalation:esc-aud-cli-non-fix_auth_and_resume-A1-audit_changes_requested_needs_rework_package-9","feedback:A1:audit_changes_requested_in_scope","dispatch:A1:completed"]
+PASS non.fix_auth_and_resume.tick1-escalation :: exit=1
+ESCALATE non-fix_auth_and_resume-escalate exit=0 alreadyResolved=undefined stateVersion=11 nextTaskState=admitted
+PASS non.fix_auth_and_resume.escalate-exit0 :: exit=0
+PASS non.fix_auth_and_resume.round-stays-0 :: A1.reworkRound=0 status=admitted
+PASS non.fix_auth_and_resume.status :: status=admitted expected=admitted
+CASE non-update_approval_and_plan root=/private/tmp/pf-rework-audit/cli-cases/non-update_approval_and_plan-moeWUA maxRework=2 setup=1d067079ccd651fbe6e792b7b9c1633894895d31
+PASS non-update_approval_and_plan.init.exit0 :: exit=0 stateVersion=1
+PASS non-update_approval_and_plan.enqueue.exit0 :: exit=0 admitted=["B1","A1"] checks=6
+TICK non-update_approval_and_plan-tick1 exit=1 ok=false stateVersion=10 error={"code":"ESCALATION_OPENED","message":"escalation opened: esc-aud-cli-non-update_approval_and_plan-A1-audit_changes_requested_needs_rework_package-9"} escalatedCount=1 actions=["claim:B1","feedback:B1:builder_delivered_ok","dispatch:B1:completed","claim:A1","escalation:esc-aud-cli-non-update_approval_and_plan-A1-audit_changes_requested_needs_rework_package-9","feedback:A1:audit_changes_requested_in_scope","dispatch:A1:completed"]
+PASS non.update_approval_and_plan.tick1-escalation :: exit=1
+ESCALATE non-update_approval_and_plan-escalate exit=0 alreadyResolved=undefined stateVersion=11 nextTaskState=admitted
+PASS non.update_approval_and_plan.escalate-exit0 :: exit=0
+PASS non.update_approval_and_plan.round-stays-0 :: A1.reworkRound=0 status=admitted
+PASS non.update_approval_and_plan.status :: status=admitted expected=admitted
+CASE non-topup_budget_and_resume root=/private/tmp/pf-rework-audit/cli-cases/non-topup_budget_and_resume-GTREEn maxRework=2 setup=4d33096bbbc8c49ea4deb0c199a667d748c4ad36
+PASS non-topup_budget_and_resume.init.exit0 :: exit=0 stateVersion=1
+PASS non-topup_budget_and_resume.enqueue.exit0 :: exit=0 admitted=["B1","A1"] checks=6
+TICK non-topup_budget_and_resume-tick1 exit=1 ok=false stateVersion=10 error={"code":"ESCALATION_OPENED","message":"escalation opened: esc-aud-cli-non-topup_budget_and_resume-A1-audit_changes_requested_needs_rework_package-9"} escalatedCount=1 actions=["claim:B1","feedback:B1:builder_delivered_ok","dispatch:B1:completed","claim:A1","escalation:esc-aud-cli-non-topup_budget_and_resume-A1-audit_changes_requested_needs_rework_package-9","feedback:A1:audit_changes_requested_in_scope","dispatch:A1:completed"]
+PASS non.topup_budget_and_resume.tick1-escalation :: exit=1
+ESCALATE non-topup_budget_and_resume-escalate exit=0 alreadyResolved=undefined stateVersion=11 nextTaskState=admitted
+PASS non.topup_budget_and_resume.escalate-exit0 :: exit=0
+PASS non.topup_budget_and_resume.round-stays-0 :: A1.reworkRound=0 status=admitted
+PASS non.topup_budget_and_resume.status :: status=admitted expected=admitted
+CASE non-adopt_and_close root=/private/tmp/pf-rework-audit/cli-cases/non-adopt_and_close-jhkaND maxRework=2 setup=148b55bd9da5fdc71de46f70d0b118f4ba46613c
+PASS non-adopt_and_close.init.exit0 :: exit=0 stateVersion=1
+PASS non-adopt_and_close.enqueue.exit0 :: exit=0 admitted=["B1","A1"] checks=6
+TICK non-adopt_and_close-tick1 exit=1 ok=false stateVersion=10 error={"code":"ESCALATION_OPENED","message":"escalation opened: esc-aud-cli-non-adopt_and_close-A1-audit_changes_requested_needs_rework_package-9"} escalatedCount=1 actions=["claim:B1","feedback:B1:builder_delivered_ok","dispatch:B1:completed","claim:A1","escalation:esc-aud-cli-non-adopt_and_close-A1-audit_changes_requested_needs_rework_package-9","feedback:A1:audit_changes_requested_in_scope","dispatch:A1:completed"]
+PASS non.adopt_and_close.tick1-escalation :: exit=1
+ESCALATE non-adopt_and_close-escalate exit=0 alreadyResolved=undefined stateVersion=11 nextTaskState=completed
+PASS non.adopt_and_close.escalate-exit0 :: exit=0
+PASS non.adopt_and_close.round-stays-0 :: A1.reworkRound=0 status=completed
+PASS non.adopt_and_close.status :: status=completed expected=completed
+CASE non-cancel_task root=/private/tmp/pf-rework-audit/cli-cases/non-cancel_task-thOfsb maxRework=2 setup=9a028e87e68b207750052a20d815a957f2d20c39
+PASS non-cancel_task.init.exit0 :: exit=0 stateVersion=1
+PASS non-cancel_task.enqueue.exit0 :: exit=0 admitted=["B1","A1"] checks=6
+TICK non-cancel_task-tick1 exit=1 ok=false stateVersion=10 error={"code":"ESCALATION_OPENED","message":"escalation opened: esc-aud-cli-non-cancel_task-A1-audit_changes_requested_needs_rework_package-9"} escalatedCount=1 actions=["claim:B1","feedback:B1:builder_delivered_ok","dispatch:B1:completed","claim:A1","escalation:esc-aud-cli-non-cancel_task-A1-audit_changes_requested_needs_rework_package-9","feedback:A1:audit_changes_requested_in_scope","dispatch:A1:completed"]
+PASS non.cancel_task.tick1-escalation :: exit=1
+ESCALATE non-cancel_task-escalate exit=0 alreadyResolved=undefined stateVersion=11 nextTaskState=cancelled
+PASS non.cancel_task.escalate-exit0 :: exit=0
+PASS non.cancel_task.round-stays-0 :: A1.reworkRound=0 status=cancelled
+PASS non.cancel_task.status :: status=cancelled expected=cancelled
+CASE supply-missing root=/private/tmp/pf-rework-audit/cli-cases/supply-missing-ZyE7SF maxRework=2 setup=312fab63566fef9371f5fb7bcb2ba21f9d967236
+PASS supply-missing.init.exit0 :: exit=0 stateVersion=1
+PASS supply-missing.enqueue.exit0 :: exit=0 admitted=["B1","A1"] checks=6
+TICK supply-missing-tick1 exit=1 ok=false stateVersion=10 error={"code":"ESCALATION_OPENED","message":"escalation opened: esc-aud-cli-supply-missing-A1-audit_changes_requested_needs_rework_package-9"} escalatedCount=1 actions=["claim:B1","feedback:B1:builder_delivered_ok","dispatch:B1:completed","claim:A1","escalation:esc-aud-cli-supply-missing-A1-audit_changes_requested_needs_rework_package-9","feedback:A1:audit_changes_requested_in_scope","dispatch:A1:completed"]
+PASS supply.missing.tick1-escalation :: exit=1
+ESCALATE supply-missing-escalate exit=0 alreadyResolved=undefined stateVersion=11 nextTaskState=rework_pending
+PASS supply.missing.escalate-exit0 :: exit=0
+PASS supply.missing.round-stays-0 :: A1.reworkRound=0 status=rework_pending
+PASS supply.missing.status-rework-pending :: A1.status=rework_pending
+PASS supply.missing.state-advanced-once :: stateVersion=10->11
+CASE supply-blank root=/private/tmp/pf-rework-audit/cli-cases/supply-blank-wzuh4A maxRework=2 setup=fbceb934f80f403c3b845f9126951735d13c4f42
+PASS supply-blank.init.exit0 :: exit=0 stateVersion=1
+PASS supply-blank.enqueue.exit0 :: exit=0 admitted=["B1","A1"] checks=6
+TICK supply-blank-tick1 exit=1 ok=false stateVersion=10 error={"code":"ESCALATION_OPENED","message":"escalation opened: esc-aud-cli-supply-blank-A1-audit_changes_requested_needs_rework_package-9"} escalatedCount=1 actions=["claim:B1","feedback:B1:builder_delivered_ok","dispatch:B1:completed","claim:A1","escalation:esc-aud-cli-supply-blank-A1-audit_changes_requested_needs_rework_package-9","feedback:A1:audit_changes_requested_in_scope","dispatch:A1:completed"]
+PASS supply.blank.tick1-escalation :: exit=1
+ESCALATE supply-blank-escalate exit=2 alreadyResolved=undefined stateVersion=undefined nextTaskState=undefined
+PASS supply.blank.cli-exit2 :: exit=2 error={"code":"INVALID_ARGUMENTS","message":"resolution.reworkBatchId must be a non-empty string when present","path":"/private/tmp/pf-rework-audit/cli-cases/supply-blank-wzuh4A/resolution-supply-blank.json"}
+PASS supply.blank.state-unchanged :: stateVersion=10 round=0 status=escalated_planner
+CASE supply-empty root=/private/tmp/pf-rework-audit/cli-cases/supply-empty-9UZzcc maxRework=2 setup=282b1fbff97464e13afd8228388cb577796d1dda
+PASS supply-empty.init.exit0 :: exit=0 stateVersion=1
+PASS supply-empty.enqueue.exit0 :: exit=0 admitted=["B1","A1"] checks=6
+TICK supply-empty-tick1 exit=1 ok=false stateVersion=10 error={"code":"ESCALATION_OPENED","message":"escalation opened: esc-aud-cli-supply-empty-A1-audit_changes_requested_needs_rework_package-9"} escalatedCount=1 actions=["claim:B1","feedback:B1:builder_delivered_ok","dispatch:B1:completed","claim:A1","escalation:esc-aud-cli-supply-empty-A1-audit_changes_requested_needs_rework_package-9","feedback:A1:audit_changes_requested_in_scope","dispatch:A1:completed"]
+PASS supply.empty.tick1-escalation :: exit=1
+ESCALATE supply-empty-escalate exit=2 alreadyResolved=undefined stateVersion=undefined nextTaskState=undefined
+PASS supply.empty.cli-exit2 :: exit=2 error={"code":"INVALID_ARGUMENTS","message":"resolution.reworkBatchId must be a non-empty string when present","path":"/private/tmp/pf-rework-audit/cli-cases/supply-empty-9UZzcc/resolution-supply-empty.json"}
+PASS supply.empty.state-unchanged :: stateVersion=10 round=0 status=escalated_planner
+PROBE_SUMMARY {"probe":"F-01 real CLI flow","root":"/Applications/My_everything/dsh/project-flow/.worktrees/pf-sched-mvp1-rework-aud","checks":81,"failed":0}

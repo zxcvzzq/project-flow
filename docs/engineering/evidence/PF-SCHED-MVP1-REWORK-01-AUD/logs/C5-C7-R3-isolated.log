@@ -1,0 +1,40 @@
+# isolated C7 R3 run 1 2026-12-25 00:46:46 CST
+# cmd: node --test --test-name-pattern='C7 R3 low-level HTTPS callback boundary' tests/deepseek-calibration-gate.test.ts
+# head: 4a51fbb99c2a4a442c55e30032ccdd53fc455804
+✔ C7 R3 low-level HTTPS callback boundary accepts transparent representations, refuses unsupported before parsing (707.717542ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 821.791209
+RUN=0
+# isolated C7 R3 run 2 2026-12-25 00:46:47 CST
+# cmd: node --test --test-name-pattern='C7 R3 low-level HTTPS callback boundary' tests/deepseek-calibration-gate.test.ts
+# head: 4a51fbb99c2a4a442c55e30032ccdd53fc455804
+✔ C7 R3 low-level HTTPS callback boundary accepts transparent representations, refuses unsupported before parsing (744.418875ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 856.719583
+RUN=0
+# isolated C7 R3 run 3 2026-12-25 00:46:48 CST
+# cmd: node --test --test-name-pattern='C7 R3 low-level HTTPS callback boundary' tests/deepseek-calibration-gate.test.ts
+# head: 4a51fbb99c2a4a442c55e30032ccdd53fc455804
+✔ C7 R3 low-level HTTPS callback boundary accepts transparent representations, refuses unsupported before parsing (723.226292ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 842.373084
+RUN=0
+# summary: 3 sequential isolated runs; each echoed runN exit=0; all 3 show 1 pass / 0 fail

@@ -1,0 +1,5 @@
+# C6 self check-return
+# cwd: /Applications/My_everything/dsh/project-flow
+# head: f66fdb16c778fd5370c295d5e5cfe90b3bf61a5c
+# cmd: node src/cli.ts check-return --task=docs/engineering/tasks/PF-SCHED-MVP1-REWORK-01-AUD.task.json --receipt=docs/engineering/tasks/交付-PF-SCHED-MVP1-REWORK-01-AUD.md --base=f66fdb16c778fd5370c295d5e5cfe90b3bf61a5c --json
+{"schemaVersion":1,"ok":true,"summary":{"errors":0,"warnings":1},"findings":[{"rule":"CR-12","severity":"warning","message":"declared in ## 变更文件 but not actually changed: `docs/engineering/tasks/交付-PF-SCHED-MVP1-REWORK-01-AUD.md`","hint":"Remove that path from ## 变更文件, or confirm whether --base points at the intended starting point","path":"docs/engineering/tasks/交付-PF-SCHED-MVP1-REWORK-01-AUD.md","line":35}]}

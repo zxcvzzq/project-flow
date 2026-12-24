@@ -1,0 +1,9 @@
+# C4 docs:check
+# cwd: /Applications/My_everything/dsh/project-flow/.worktrees/pf-sched-mvp1-rework-aud
+# head: 4a51fbb99c2a4a442c55e30032ccdd53fc455804
+# cmd: npm run docs:check
+
+> project-flow@0.1.0 docs:check
+> node scripts/check-docs.mjs
+
+文档校验通过（启动包 v4.6，工具 0.1.0）。

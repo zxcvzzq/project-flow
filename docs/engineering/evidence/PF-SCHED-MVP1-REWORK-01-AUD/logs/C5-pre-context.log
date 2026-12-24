@@ -1,0 +1,12 @@
+# pre context 2026-12-25 00:35:27 CST
+cwd=/Applications/My_everything/dsh/project-flow/.worktrees/pf-sched-mvp1-rework-aud
+HEAD=4a51fbb99c2a4a442c55e30032ccdd53fc455804
+TREE=a52bffb95c268752163c25b3eef44650d98b2114
+porcelain_before=0
+Darwin Bookie.local 27.2.0 Darwin Kernel Version 27.2.0: Thu Oct 15 00:02:46 PDT 2026; root:xnu-13432.41.4~25/RELEASE_ARM64_T6000 arm64
+v24.14.1
+tsc=Version 7.0.2
+# process check: pre snapshot is written by /private/tmp/pf-rework-audit/ps-snapshot.mjs
+pre_snapshot_exit=0
+starting_exclusive_fullcheck 2026-12-25 00:35:27 CST root=19710
+check_pid=19750

@@ -1,0 +1,10 @@
+# C4 typecheck
+# cwd: /Applications/My_everything/dsh/project-flow/.worktrees/pf-sched-mvp1-rework-aud
+# head: 4a51fbb99c2a4a442c55e30032ccdd53fc455804
+# tsc binary resolved from /Applications/My_everything/dsh/project-flow/node_modules/.bin (D worktree has no node_modules; no files copied/written)
+# cmd: PATH=/Applications/My_everything/dsh/project-flow/node_modules/.bin:$PATH npm run typecheck
+# tsc: Version 7.0.2
+
+> project-flow@0.1.0 typecheck
+> tsc --noEmit
+

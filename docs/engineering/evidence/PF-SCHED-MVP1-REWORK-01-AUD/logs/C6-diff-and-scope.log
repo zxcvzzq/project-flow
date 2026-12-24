@@ -1,0 +1,130 @@
+# C6 scope checks S→D
+# HEAD: 4a51fbb99c2a4a442c55e30032ccdd53fc455804 tree: a52bffb95c268752163c25b3eef44650d98b2114
+## git diff --name-status --no-renames
+A	docs/engineering/evidence/PF-SCHED-MVP1-REWORK-01/.gitattributes
+A	docs/engineering/evidence/PF-SCHED-MVP1-REWORK-01/C1-green-directed-tests.exit
+A	docs/engineering/evidence/PF-SCHED-MVP1-REWORK-01/C1-green-directed-tests.log
+A	docs/engineering/evidence/PF-SCHED-MVP1-REWORK-01/C1-red-directed-tests.exit
+A	docs/engineering/evidence/PF-SCHED-MVP1-REWORK-01/C1-red-directed-tests.log
+A	docs/engineering/evidence/PF-SCHED-MVP1-REWORK-01/C1-red-green-and-reducer-fix.md
+A	docs/engineering/evidence/PF-SCHED-MVP1-REWORK-01/C2-event-flow-and-e2e-tests.md
+A	docs/engineering/evidence/PF-SCHED-MVP1-REWORK-01/C3-directed-and-guard-regression.md
+A	docs/engineering/evidence/PF-SCHED-MVP1-REWORK-01/C3-directed-and-guard.exit
+A	docs/engineering/evidence/PF-SCHED-MVP1-REWORK-01/C3-directed-and-guard.log
+A	docs/engineering/evidence/PF-SCHED-MVP1-REWORK-01/C3-docs-check.exit
+A	docs/engineering/evidence/PF-SCHED-MVP1-REWORK-01/C3-docs-check.log
+A	docs/engineering/evidence/PF-SCHED-MVP1-REWORK-01/C3-typecheck.exit
+A	docs/engineering/evidence/PF-SCHED-MVP1-REWORK-01/C3-typecheck.log
+A	docs/engineering/evidence/PF-SCHED-MVP1-REWORK-01/C4-exclusive-full-check.md
+A	docs/engineering/evidence/PF-SCHED-MVP1-REWORK-01/C4-failure-triage-isolated-c7-r3.log
+A	docs/engineering/evidence/PF-SCHED-MVP1-REWORK-01/C4-flake-isolated-run-1.exit
+A	docs/engineering/evidence/PF-SCHED-MVP1-REWORK-01/C4-flake-isolated-run-1.full.log
+A	docs/engineering/evidence/PF-SCHED-MVP1-REWORK-01/C4-flake-isolated-run-2.exit
+A	docs/engineering/evidence/PF-SCHED-MVP1-REWORK-01/C4-flake-isolated-run-2.full.log
+A	docs/engineering/evidence/PF-SCHED-MVP1-REWORK-01/C4-flake-isolated-run-3.exit
+A	docs/engineering/evidence/PF-SCHED-MVP1-REWORK-01/C4-flake-isolated-run-3.full.log
+A	docs/engineering/evidence/PF-SCHED-MVP1-REWORK-01/C4-full-check-attempt1-failed.exit
+A	docs/engineering/evidence/PF-SCHED-MVP1-REWORK-01/C4-full-check-attempt1-failed.log
+A	docs/engineering/evidence/PF-SCHED-MVP1-REWORK-01/C4-full-check.exit
+A	docs/engineering/evidence/PF-SCHED-MVP1-REWORK-01/C4-full-check.log
+A	docs/engineering/evidence/PF-SCHED-MVP1-REWORK-01/C4-mid-ps-attempt1-failed.log
+A	docs/engineering/evidence/PF-SCHED-MVP1-REWORK-01/C4-mid-ps.log
+A	docs/engineering/evidence/PF-SCHED-MVP1-REWORK-01/C4-post-ps-attempt1-failed.log
+A	docs/engineering/evidence/PF-SCHED-MVP1-REWORK-01/C4-post-ps.log
+A	docs/engineering/evidence/PF-SCHED-MVP1-REWORK-01/C4-pre-ps-aborted-contended.log
+A	docs/engineering/evidence/PF-SCHED-MVP1-REWORK-01/C4-pre-ps-attempt1-failed.log
+A	docs/engineering/evidence/PF-SCHED-MVP1-REWORK-01/C4-pre-ps.log
+A	docs/engineering/evidence/PF-SCHED-MVP1-REWORK-01/C5-check-return.err
+A	docs/engineering/evidence/PF-SCHED-MVP1-REWORK-01/C5-check-return.exit
+A	docs/engineering/evidence/PF-SCHED-MVP1-REWORK-01/C5-check-return.log
+A	docs/engineering/evidence/PF-SCHED-MVP1-REWORK-01/C5-delivery-check.err
+A	docs/engineering/evidence/PF-SCHED-MVP1-REWORK-01/C5-delivery-check.exit
+A	docs/engineering/evidence/PF-SCHED-MVP1-REWORK-01/C5-delivery-check.log
+A	docs/engineering/evidence/PF-SCHED-MVP1-REWORK-01/C5-diff-check.exit
+A	docs/engineering/evidence/PF-SCHED-MVP1-REWORK-01/C5-diff-check.log
+A	docs/engineering/evidence/PF-SCHED-MVP1-REWORK-01/C5-diff-name-status.log
+A	docs/engineering/evidence/PF-SCHED-MVP1-REWORK-01/C5-forbidden-diff.log
+A	docs/engineering/evidence/PF-SCHED-MVP1-REWORK-01/C5-no-mode-links.log
+A	docs/engineering/evidence/PF-SCHED-MVP1-REWORK-01/C5-receipt-check.err
+A	docs/engineering/evidence/PF-SCHED-MVP1-REWORK-01/C5-receipt-check.exit
+A	docs/engineering/evidence/PF-SCHED-MVP1-REWORK-01/C5-receipt-check.log
+A	docs/engineering/evidence/PF-SCHED-MVP1-REWORK-01/C5-scope-and-delivery.md
+A	docs/engineering/evidence/PF-SCHED-MVP1-REWORK-01/C5-task-preflight.err
+A	docs/engineering/evidence/PF-SCHED-MVP1-REWORK-01/C5-task-preflight.exit
+A	docs/engineering/evidence/PF-SCHED-MVP1-REWORK-01/C5-task-preflight.log
+A	docs/engineering/evidence/PF-SCHED-MVP1-REWORK-01/C5-task-validate.err
+A	docs/engineering/evidence/PF-SCHED-MVP1-REWORK-01/C5-task-validate.exit
+A	docs/engineering/evidence/PF-SCHED-MVP1-REWORK-01/C5-task-validate.log
+A	docs/engineering/tasks/交付-PF-SCHED-MVP1-REWORK-01.md
+M	src/core/scheduler.ts
+M	tests/scheduler-core.test.ts
+M	tests/scheduler-e2e.test.ts
+## git diff --check
+diff-check-exit=0
+## git diff --raw (mode types)
+:000000 100644 0000000 f5f7d06 A	docs/engineering/evidence/PF-SCHED-MVP1-REWORK-01/.gitattributes
+:000000 100644 0000000 573541a A	docs/engineering/evidence/PF-SCHED-MVP1-REWORK-01/C1-green-directed-tests.exit
+:000000 100644 0000000 5e8eeb6 A	docs/engineering/evidence/PF-SCHED-MVP1-REWORK-01/C1-green-directed-tests.log
+:000000 100644 0000000 d00491f A	docs/engineering/evidence/PF-SCHED-MVP1-REWORK-01/C1-red-directed-tests.exit
+:000000 100644 0000000 d7b96ef A	docs/engineering/evidence/PF-SCHED-MVP1-REWORK-01/C1-red-directed-tests.log
+:000000 100644 0000000 a46cf66 A	docs/engineering/evidence/PF-SCHED-MVP1-REWORK-01/C1-red-green-and-reducer-fix.md
+:000000 100644 0000000 01faaa7 A	docs/engineering/evidence/PF-SCHED-MVP1-REWORK-01/C2-event-flow-and-e2e-tests.md
+:000000 100644 0000000 fcb552d A	docs/engineering/evidence/PF-SCHED-MVP1-REWORK-01/C3-directed-and-guard-regression.md
+:000000 100644 0000000 573541a A	docs/engineering/evidence/PF-SCHED-MVP1-REWORK-01/C3-directed-and-guard.exit
+:000000 100644 0000000 e28582a A	docs/engineering/evidence/PF-SCHED-MVP1-REWORK-01/C3-directed-and-guard.log
+:000000 100644 0000000 573541a A	docs/engineering/evidence/PF-SCHED-MVP1-REWORK-01/C3-docs-check.exit
+:000000 100644 0000000 565910b A	docs/engineering/evidence/PF-SCHED-MVP1-REWORK-01/C3-docs-check.log
+:000000 100644 0000000 573541a A	docs/engineering/evidence/PF-SCHED-MVP1-REWORK-01/C3-typecheck.exit
+:000000 100644 0000000 ed600a4 A	docs/engineering/evidence/PF-SCHED-MVP1-REWORK-01/C3-typecheck.log
+:000000 100644 0000000 ba48549 A	docs/engineering/evidence/PF-SCHED-MVP1-REWORK-01/C4-exclusive-full-check.md
+:000000 100644 0000000 f0837a7 A	docs/engineering/evidence/PF-SCHED-MVP1-REWORK-01/C4-failure-triage-isolated-c7-r3.log
+:000000 100644 0000000 573541a A	docs/engineering/evidence/PF-SCHED-MVP1-REWORK-01/C4-flake-isolated-run-1.exit
+:000000 100644 0000000 183b225 A	docs/engineering/evidence/PF-SCHED-MVP1-REWORK-01/C4-flake-isolated-run-1.full.log
+:000000 100644 0000000 573541a A	docs/engineering/evidence/PF-SCHED-MVP1-REWORK-01/C4-flake-isolated-run-2.exit
+:000000 100644 0000000 c5b88f3 A	docs/engineering/evidence/PF-SCHED-MVP1-REWORK-01/C4-flake-isolated-run-2.full.log
+:000000 100644 0000000 573541a A	docs/engineering/evidence/PF-SCHED-MVP1-REWORK-01/C4-flake-isolated-run-3.exit
+:000000 100644 0000000 f54e5ad A	docs/engineering/evidence/PF-SCHED-MVP1-REWORK-01/C4-flake-isolated-run-3.full.log
+:000000 100644 0000000 d00491f A	docs/engineering/evidence/PF-SCHED-MVP1-REWORK-01/C4-full-check-attempt1-failed.exit
+:000000 100644 0000000 8c5407c A	docs/engineering/evidence/PF-SCHED-MVP1-REWORK-01/C4-full-check-attempt1-failed.log
+:000000 100644 0000000 573541a A	docs/engineering/evidence/PF-SCHED-MVP1-REWORK-01/C4-full-check.exit
+:000000 100644 0000000 c4d20a8 A	docs/engineering/evidence/PF-SCHED-MVP1-REWORK-01/C4-full-check.log
+:000000 100644 0000000 73ecb02 A	docs/engineering/evidence/PF-SCHED-MVP1-REWORK-01/C4-mid-ps-attempt1-failed.log
+:000000 100644 0000000 f526c7b A	docs/engineering/evidence/PF-SCHED-MVP1-REWORK-01/C4-mid-ps.log
+:000000 100644 0000000 9c5250a A	docs/engineering/evidence/PF-SCHED-MVP1-REWORK-01/C4-post-ps-attempt1-failed.log
+:000000 100644 0000000 18fe4c8 A	docs/engineering/evidence/PF-SCHED-MVP1-REWORK-01/C4-post-ps.log
+:000000 100644 0000000 4439ef9 A	docs/engineering/evidence/PF-SCHED-MVP1-REWORK-01/C4-pre-ps-aborted-contended.log
+:000000 100644 0000000 40f4a15 A	docs/engineering/evidence/PF-SCHED-MVP1-REWORK-01/C4-pre-ps-attempt1-failed.log
+:000000 100644 0000000 293a149 A	docs/engineering/evidence/PF-SCHED-MVP1-REWORK-01/C4-pre-ps.log
+:000000 100644 0000000 e69de29 A	docs/engineering/evidence/PF-SCHED-MVP1-REWORK-01/C5-check-return.err
+:000000 100644 0000000 573541a A	docs/engineering/evidence/PF-SCHED-MVP1-REWORK-01/C5-check-return.exit
+:000000 100644 0000000 66605c6 A	docs/engineering/evidence/PF-SCHED-MVP1-REWORK-01/C5-check-return.log
+:000000 100644 0000000 e69de29 A	docs/engineering/evidence/PF-SCHED-MVP1-REWORK-01/C5-delivery-check.err
+:000000 100644 0000000 573541a A	docs/engineering/evidence/PF-SCHED-MVP1-REWORK-01/C5-delivery-check.exit
+:000000 100644 0000000 5044079 A	docs/engineering/evidence/PF-SCHED-MVP1-REWORK-01/C5-delivery-check.log
+:000000 100644 0000000 573541a A	docs/engineering/evidence/PF-SCHED-MVP1-REWORK-01/C5-diff-check.exit
+:000000 100644 0000000 e69de29 A	docs/engineering/evidence/PF-SCHED-MVP1-REWORK-01/C5-diff-check.log
+:000000 100644 0000000 fcf5800 A	docs/engineering/evidence/PF-SCHED-MVP1-REWORK-01/C5-diff-name-status.log
+:000000 100644 0000000 e69de29 A	docs/engineering/evidence/PF-SCHED-MVP1-REWORK-01/C5-forbidden-diff.log
+:000000 100644 0000000 abda668 A	docs/engineering/evidence/PF-SCHED-MVP1-REWORK-01/C5-no-mode-links.log
+:000000 100644 0000000 e69de29 A	docs/engineering/evidence/PF-SCHED-MVP1-REWORK-01/C5-receipt-check.err
+:000000 100644 0000000 573541a A	docs/engineering/evidence/PF-SCHED-MVP1-REWORK-01/C5-receipt-check.exit
+:000000 100644 0000000 1d20e64 A	docs/engineering/evidence/PF-SCHED-MVP1-REWORK-01/C5-receipt-check.log
+:000000 100644 0000000 10d63f0 A	docs/engineering/evidence/PF-SCHED-MVP1-REWORK-01/C5-scope-and-delivery.md
+:000000 100644 0000000 e69de29 A	docs/engineering/evidence/PF-SCHED-MVP1-REWORK-01/C5-task-preflight.err
+:000000 100644 0000000 573541a A	docs/engineering/evidence/PF-SCHED-MVP1-REWORK-01/C5-task-preflight.exit
+:000000 100644 0000000 e669f13 A	docs/engineering/evidence/PF-SCHED-MVP1-REWORK-01/C5-task-preflight.log
+:000000 100644 0000000 e69de29 A	docs/engineering/evidence/PF-SCHED-MVP1-REWORK-01/C5-task-validate.err
+:000000 100644 0000000 573541a A	docs/engineering/evidence/PF-SCHED-MVP1-REWORK-01/C5-task-validate.exit
+:000000 100644 0000000 88728e3 A	docs/engineering/evidence/PF-SCHED-MVP1-REWORK-01/C5-task-validate.log
+:000000 100644 0000000 b143c38 A	"docs/engineering/tasks/\344\272\244\344\273\230-PF-SCHED-MVP1-REWORK-01.md"
+:100644 100644 966fe94 a4ff8ec M	src/core/scheduler.ts
+:100644 100644 098338b 40d20e2 M	tests/scheduler-core.test.ts
+:100644 100644 43cb367 af1faaa M	tests/scheduler-e2e.test.ts
+## changed paths with mode 120000 (symlinks)
+mode-120000-count=0
+## binary numstat rows
+binary-count=0
+## package/config protected paths diff
+protected-config-diff-exit=0
+## count changed paths
+      58
