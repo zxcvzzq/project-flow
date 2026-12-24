@@ -1,0 +1,210 @@
+== scope check 2026-12-24T09:01:38+0800 ==
+BASE=b82064285cbe692f8e46b635f4a7bf4a5e12240c
+== git status --porcelain=v1 -uall ==
+A  docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01-REWORK-01/C1-green-after-fix.exit
+A  docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01-REWORK-01/C1-green-after-fix.log
+A  docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01-REWORK-01/C1-red-green-and-minimal-fix.md
+A  docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01-REWORK-01/C1-red-initial.exit
+A  docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01-REWORK-01/C1-red-initial.log
+A  docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01-REWORK-01/C2-tests-env-and-doc-sync.md
+A  docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01-REWORK-01/C3-directed-tests.exit
+A  docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01-REWORK-01/C3-directed-tests.log
+A  docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01-REWORK-01/C3-docs-check.exit
+A  docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01-REWORK-01/C3-docs-check.log
+A  docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01-REWORK-01/C3-electron-probe-and-directed-tests.md
+A  docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01-REWORK-01/C3-electron-probe-command.txt
+A  docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01-REWORK-01/C3-electron-probe.exit
+A  docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01-REWORK-01/C3-electron-probe.stderr.log
+A  docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01-REWORK-01/C3-electron-probe.stdout.json
+A  docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01-REWORK-01/C3-node-check.log
+A  docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01-REWORK-01/C3-plugin-js-files.txt
+A  docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01-REWORK-01/C3-typecheck.exit
+A  docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01-REWORK-01/C3-typecheck.log
+A  docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01-REWORK-01/C4-exclusive-full-check.md
+A  docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01-REWORK-01/C4-full-check.exit
+A  docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01-REWORK-01/C4-full-check.log
+A  docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01-REWORK-01/C4-mid-ps.log
+A  docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01-REWORK-01/C4-op008-ps-summary.txt
+A  docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01-REWORK-01/C4-post-ps-filtered.log
+A  docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01-REWORK-01/C4-post-ps.log
+A  docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01-REWORK-01/C4-post.timestamp
+A  docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01-REWORK-01/C4-pre-ps-filtered.log
+A  docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01-REWORK-01/C4-pre-ps.log
+A  docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01-REWORK-01/C4-pre.timestamp
+A  docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01-REWORK-01/C5-check-return.log
+A  docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01-REWORK-01/C5-delivery-check.log
+A  docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01-REWORK-01/C5-receipt-check.log
+A  docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01-REWORK-01/C5-scope-and-delivery.md
+AM docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01-REWORK-01/C5-scope-check.log
+A  docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01-REWORK-01/C5-task-preflight.log
+A  docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01-REWORK-01/C5-task-validate.log
+A  docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01-REWORK-01/attempt1-tool-timeout/C4-full-check.log
+A  docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01-REWORK-01/attempt1-tool-timeout/C4-mid-ps.log
+A  docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01-REWORK-01/attempt1-tool-timeout/C4-pre-ps-filtered.log
+A  docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01-REWORK-01/attempt1-tool-timeout/C4-pre-ps.log
+A  docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01-REWORK-01/attempt1-tool-timeout/C4-pre.timestamp
+A  docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01-REWORK-01/attempt1-tool-timeout/README.txt
+M  docs/engineering/plans/next-phase-20261224/DOCK-PROGRESS-TAB.md
+A  "docs/engineering/tasks/\344\272\244\344\273\230-PF-DOCK-PROGRESS-TAB-01-REWORK-01.md"
+M  dsh-pf-route-config/src/progress-service.js
+M  dsh-pf-route-config/test/progress-service.test.mjs
+== git diff --name-status --no-renames S ==
+A	docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01-REWORK-01/C1-green-after-fix.exit
+A	docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01-REWORK-01/C1-green-after-fix.log
+A	docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01-REWORK-01/C1-red-green-and-minimal-fix.md
+A	docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01-REWORK-01/C1-red-initial.exit
+A	docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01-REWORK-01/C1-red-initial.log
+A	docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01-REWORK-01/C2-tests-env-and-doc-sync.md
+A	docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01-REWORK-01/C3-directed-tests.exit
+A	docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01-REWORK-01/C3-directed-tests.log
+A	docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01-REWORK-01/C3-docs-check.exit
+A	docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01-REWORK-01/C3-docs-check.log
+A	docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01-REWORK-01/C3-electron-probe-and-directed-tests.md
+A	docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01-REWORK-01/C3-electron-probe-command.txt
+A	docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01-REWORK-01/C3-electron-probe.exit
+A	docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01-REWORK-01/C3-electron-probe.stderr.log
+A	docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01-REWORK-01/C3-electron-probe.stdout.json
+A	docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01-REWORK-01/C3-node-check.log
+A	docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01-REWORK-01/C3-plugin-js-files.txt
+A	docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01-REWORK-01/C3-typecheck.exit
+A	docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01-REWORK-01/C3-typecheck.log
+A	docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01-REWORK-01/C4-exclusive-full-check.md
+A	docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01-REWORK-01/C4-full-check.exit
+A	docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01-REWORK-01/C4-full-check.log
+A	docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01-REWORK-01/C4-mid-ps.log
+A	docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01-REWORK-01/C4-op008-ps-summary.txt
+A	docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01-REWORK-01/C4-post-ps-filtered.log
+A	docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01-REWORK-01/C4-post-ps.log
+A	docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01-REWORK-01/C4-post.timestamp
+A	docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01-REWORK-01/C4-pre-ps-filtered.log
+A	docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01-REWORK-01/C4-pre-ps.log
+A	docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01-REWORK-01/C4-pre.timestamp
+A	docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01-REWORK-01/C5-check-return.log
+A	docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01-REWORK-01/C5-delivery-check.log
+A	docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01-REWORK-01/C5-receipt-check.log
+A	docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01-REWORK-01/C5-scope-and-delivery.md
+A	docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01-REWORK-01/C5-scope-check.log
+A	docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01-REWORK-01/C5-task-preflight.log
+A	docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01-REWORK-01/C5-task-validate.log
+A	docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01-REWORK-01/attempt1-tool-timeout/C4-full-check.log
+A	docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01-REWORK-01/attempt1-tool-timeout/C4-mid-ps.log
+A	docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01-REWORK-01/attempt1-tool-timeout/C4-pre-ps-filtered.log
+A	docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01-REWORK-01/attempt1-tool-timeout/C4-pre-ps.log
+A	docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01-REWORK-01/attempt1-tool-timeout/C4-pre.timestamp
+A	docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01-REWORK-01/attempt1-tool-timeout/README.txt
+M	docs/engineering/plans/next-phase-20261224/DOCK-PROGRESS-TAB.md
+A	docs/engineering/tasks/交付-PF-DOCK-PROGRESS-TAB-01-REWORK-01.md
+M	dsh-pf-route-config/src/progress-service.js
+M	dsh-pf-route-config/test/progress-service.test.mjs
+== git diff --cached --name-status --no-renames S ==
+A	docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01-REWORK-01/C1-green-after-fix.exit
+A	docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01-REWORK-01/C1-green-after-fix.log
+A	docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01-REWORK-01/C1-red-green-and-minimal-fix.md
+A	docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01-REWORK-01/C1-red-initial.exit
+A	docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01-REWORK-01/C1-red-initial.log
+A	docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01-REWORK-01/C2-tests-env-and-doc-sync.md
+A	docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01-REWORK-01/C3-directed-tests.exit
+A	docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01-REWORK-01/C3-directed-tests.log
+A	docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01-REWORK-01/C3-docs-check.exit
+A	docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01-REWORK-01/C3-docs-check.log
+A	docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01-REWORK-01/C3-electron-probe-and-directed-tests.md
+A	docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01-REWORK-01/C3-electron-probe-command.txt
+A	docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01-REWORK-01/C3-electron-probe.exit
+A	docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01-REWORK-01/C3-electron-probe.stderr.log
+A	docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01-REWORK-01/C3-electron-probe.stdout.json
+A	docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01-REWORK-01/C3-node-check.log
+A	docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01-REWORK-01/C3-plugin-js-files.txt
+A	docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01-REWORK-01/C3-typecheck.exit
+A	docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01-REWORK-01/C3-typecheck.log
+A	docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01-REWORK-01/C4-exclusive-full-check.md
+A	docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01-REWORK-01/C4-full-check.exit
+A	docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01-REWORK-01/C4-full-check.log
+A	docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01-REWORK-01/C4-mid-ps.log
+A	docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01-REWORK-01/C4-op008-ps-summary.txt
+A	docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01-REWORK-01/C4-post-ps-filtered.log
+A	docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01-REWORK-01/C4-post-ps.log
+A	docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01-REWORK-01/C4-post.timestamp
+A	docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01-REWORK-01/C4-pre-ps-filtered.log
+A	docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01-REWORK-01/C4-pre-ps.log
+A	docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01-REWORK-01/C4-pre.timestamp
+A	docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01-REWORK-01/C5-check-return.log
+A	docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01-REWORK-01/C5-delivery-check.log
+A	docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01-REWORK-01/C5-receipt-check.log
+A	docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01-REWORK-01/C5-scope-and-delivery.md
+A	docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01-REWORK-01/C5-scope-check.log
+A	docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01-REWORK-01/C5-task-preflight.log
+A	docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01-REWORK-01/C5-task-validate.log
+A	docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01-REWORK-01/attempt1-tool-timeout/C4-full-check.log
+A	docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01-REWORK-01/attempt1-tool-timeout/C4-mid-ps.log
+A	docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01-REWORK-01/attempt1-tool-timeout/C4-pre-ps-filtered.log
+A	docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01-REWORK-01/attempt1-tool-timeout/C4-pre-ps.log
+A	docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01-REWORK-01/attempt1-tool-timeout/C4-pre.timestamp
+A	docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01-REWORK-01/attempt1-tool-timeout/README.txt
+M	docs/engineering/plans/next-phase-20261224/DOCK-PROGRESS-TAB.md
+A	docs/engineering/tasks/交付-PF-DOCK-PROGRESS-TAB-01-REWORK-01.md
+M	dsh-pf-route-config/src/progress-service.js
+M	dsh-pf-route-config/test/progress-service.test.mjs
+== scope verification ==
+{
+  "base": "b82064285cbe692f8e46b635f4a7bf4a5e12240c",
+  "changedCount": 47,
+  "changed": [
+    "docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01-REWORK-01/C1-green-after-fix.exit",
+    "docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01-REWORK-01/C1-green-after-fix.log",
+    "docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01-REWORK-01/C1-red-green-and-minimal-fix.md",
+    "docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01-REWORK-01/C1-red-initial.exit",
+    "docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01-REWORK-01/C1-red-initial.log",
+    "docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01-REWORK-01/C2-tests-env-and-doc-sync.md",
+    "docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01-REWORK-01/C3-directed-tests.exit",
+    "docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01-REWORK-01/C3-directed-tests.log",
+    "docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01-REWORK-01/C3-docs-check.exit",
+    "docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01-REWORK-01/C3-docs-check.log",
+    "docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01-REWORK-01/C3-electron-probe-and-directed-tests.md",
+    "docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01-REWORK-01/C3-electron-probe-command.txt",
+    "docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01-REWORK-01/C3-electron-probe.exit",
+    "docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01-REWORK-01/C3-electron-probe.stderr.log",
+    "docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01-REWORK-01/C3-electron-probe.stdout.json",
+    "docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01-REWORK-01/C3-node-check.log",
+    "docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01-REWORK-01/C3-plugin-js-files.txt",
+    "docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01-REWORK-01/C3-typecheck.exit",
+    "docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01-REWORK-01/C3-typecheck.log",
+    "docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01-REWORK-01/C4-exclusive-full-check.md",
+    "docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01-REWORK-01/C4-full-check.exit",
+    "docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01-REWORK-01/C4-full-check.log",
+    "docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01-REWORK-01/C4-mid-ps.log",
+    "docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01-REWORK-01/C4-op008-ps-summary.txt",
+    "docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01-REWORK-01/C4-post-ps-filtered.log",
+    "docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01-REWORK-01/C4-post-ps.log",
+    "docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01-REWORK-01/C4-post.timestamp",
+    "docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01-REWORK-01/C4-pre-ps-filtered.log",
+    "docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01-REWORK-01/C4-pre-ps.log",
+    "docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01-REWORK-01/C4-pre.timestamp",
+    "docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01-REWORK-01/C5-check-return.log",
+    "docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01-REWORK-01/C5-delivery-check.log",
+    "docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01-REWORK-01/C5-receipt-check.log",
+    "docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01-REWORK-01/C5-scope-and-delivery.md",
+    "docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01-REWORK-01/C5-scope-check.log",
+    "docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01-REWORK-01/C5-task-preflight.log",
+    "docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01-REWORK-01/C5-task-validate.log",
+    "docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01-REWORK-01/attempt1-tool-timeout/C4-full-check.log",
+    "docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01-REWORK-01/attempt1-tool-timeout/C4-mid-ps.log",
+    "docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01-REWORK-01/attempt1-tool-timeout/C4-pre-ps-filtered.log",
+    "docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01-REWORK-01/attempt1-tool-timeout/C4-pre-ps.log",
+    "docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01-REWORK-01/attempt1-tool-timeout/C4-pre.timestamp",
+    "docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01-REWORK-01/attempt1-tool-timeout/README.txt",
+    "docs/engineering/plans/next-phase-20261224/DOCK-PROGRESS-TAB.md",
+    "docs/engineering/tasks/交付-PF-DOCK-PROGRESS-TAB-01-REWORK-01.md",
+    "dsh-pf-route-config/src/progress-service.js",
+    "dsh-pf-route-config/test/progress-service.test.mjs"
+  ],
+  "outsideAllowed": [],
+  "forbiddenTouched": [],
+  "symlinks": [],
+  "binary": [],
+  "packageFilesChanged": []
+}
+SCOPE_VERIFY_EXIT=0
+== git diff --check S ==
+DIFF_CHECK_EXIT=0
+== git diff --cached --check S ==
+STAGED_DIFF_CHECK_EXIT=0

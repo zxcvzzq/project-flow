@@ -399,7 +399,7 @@ function defaultExecRunner(nodeBin, args, opts) {
 }
 
 function buildChildEnv() {
-  const env = { GIT_OPTIONAL_LOCKS: '0', GIT_TERMINAL_PROMPT: '0' };
+  const env = { ELECTRON_RUN_AS_NODE: '1', GIT_OPTIONAL_LOCKS: '0', GIT_TERMINAL_PROMPT: '0' };
   for (const key of ['PATH', 'HOME', 'LANG', 'LC_ALL']) {
     if (typeof process.env[key] === 'string') env[key] = process.env[key];
   }

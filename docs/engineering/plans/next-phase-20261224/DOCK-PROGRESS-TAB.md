@@ -108,6 +108,7 @@ export function createProgressService(options = {});
       windowsHide: true,
       encoding: 'utf8',
       env: {
+        ELECTRON_RUN_AS_NODE: '1',
         PATH: process.env.PATH,
         HOME: process.env.HOME,
         LANG: process.env.LANG,
@@ -118,6 +119,7 @@ export function createProgressService(options = {});
     }
   )
   ```
+- **Electron 宿主子进程环境约束**：打包 Electron 主进程中 `process.execPath` 指向 Electron 可执行文件，因此 `buildChildEnv()` 仅为该次 `execFile` 子进程注入 `ELECTRON_RUN_AS_NODE: '1'`，使其以 Node CLI 模式运行；不改写宿主 `process.env`，不扩大既有白名单（仅 PATH/HOME/LANG/LC_ALL 与 GIT_OPTIONAL_LOCKS/GIT_TERMINAL_PROMPT），`shell: false`、超时/`maxBuffer`、只读与路径脱敏语义保持不变。2026-12-24 回归测试与携带该变量的真实 Electron 只读探针验证：子进程观测到 `ELECTRON_RUN_AS_NODE === '1'`，`progress --json` 返回 200 投影（缺该变量时 stdout 非 JSON，映射为 502 `PROGRESS_INVALID_OUTPUT`）。
 - **In-flight 并发合并**：以 `${reviewScope}:${reviewLimit}` 为 key 维护内存 `Map<string, Promise<...>>`，同一参数并发请求共享同一次 `execFile` 调用，结束后在 `finally` 清除 key。
 - **鉴权校验**：每次 `getProgress(caller, query)` 入口必须重新断言 `caller` 为活跃同源 owner（否则抛 `RouteServiceAuthError` 401/403，复用与 `src/service.js` 一致的鉴权标准）。
 - **错误状态码与脱敏**：
