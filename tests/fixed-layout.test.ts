@@ -688,6 +688,14 @@ test('C5 real failures and controllable probe doubles fail closed and name a sta
         return mutator(request, realProbe(request));
       },
     });
+  const gitfileFatal = (message: string): LayoutLocatorError => fault(() => {
+    const error = new Error('synthetic gitfile failure') as NodeJS.ErrnoException & { status?: number; stderr?: string };
+    error.status = 128;
+    error.stderr = message + '\n';
+    throw error;
+  });
+  assert.equal(gitfileFatal('fatal: not a git repository: /nonexistent/pf-layout-01-missing-git-dir').code, 'NOT_A_REPOSITORY');
+  assert.equal(gitfileFatal('fatal: gitfile does not point to a valid repository: /tmp/pf-layout-01-missing-git-dir/.git').code, 'NOT_A_REPOSITORY');
   const timeoutError = fault((request) => {
     const error: NodeJS.ErrnoException & { killed?: boolean; signal?: string } = new Error('synthetic timeout');
     error.code = 'ETIMEDOUT';

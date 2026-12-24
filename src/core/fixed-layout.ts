@@ -3207,7 +3207,7 @@ function mapProbeError(error: unknown, stage: string): LayoutLocatorError {
   if (code === 'ENOBUFS' || combined.includes('maxbuffer')) {
     return new LayoutLocatorError('GIT_OUTPUT_LIMIT', stage, 'git probe exceeded its output budget.');
   }
-  if (combined.includes('not a git repository') || combined.includes('invalid gitfile') || combined.includes('not a gitfile')) {
+  if (combined.includes('not a git repository') || combined.includes('invalid gitfile') || combined.includes('not a gitfile') || combined.includes('gitfile does not point to a valid repository')) {
     return new LayoutLocatorError('NOT_A_REPOSITORY', stage, 'git reported no usable repository or gitfile' + (stderr.trim() !== '' ? ': ' + stderr.trim().slice(0, 300) : '') );
   }
   const status = probeError.status;

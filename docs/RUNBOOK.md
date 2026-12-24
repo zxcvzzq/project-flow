@@ -224,11 +224,12 @@ node src/cli.ts log --command=push --limit=10
 ## 7. Tests and coverage
 
 ```bash
-npm run test:coverage   # Node native coverage; thresholds lines 88 / branches 68 / functions 94 (CI skips the macOS case, leaving margin)
+npm run test:coverage   # Node native coverage over src/**; thresholds lines 88 / branches 68 / functions 94
 npm run docs:check      # starter kit version, package/version.ts consistency
 npm run deps:check      # npm audit (blocking on high/critical) + outdated report
 ```
 
+- `test:coverage` counts only production sources under `src/**` (`--test-coverage-include='src/**'`, with `tests/**` excluded), so helper scripts such as `scripts/**` and temporary `/tmp` fixtures do not dilute the `all files` table; the 88 / 68 / 94 thresholds are unchanged.
 - The coverage thresholds are currently slightly below the baseline (89/71/95); they are for preventing regressions, not chasing numbers.
 - When a test fails, read the concrete assertion first; do not use `--test-name-pattern` to filter red cases away and call it green.
 - When adding "does not exist/boundary" cases, first use input that definitely exists to confirm the path really reaches the business logic (prevent false green).
@@ -255,7 +256,8 @@ node src/cli.ts audit status --json        # whether the report HEAD has drifted
 npm ci && npm run typecheck && npm run test:coverage && npm run docs:check && npm run deps:check && npm run build
 ```
 
-- CI: `.github/workflows/ci.yml` (push main + PR); read-only permissions, does not run gate, injects no secrets.
+- CI: `.github/workflows/ci.yml` (push main + PR + manual `workflow_dispatch`); runs on `macos-latest` with a 30-minute job timeout and `actions/checkout@v4` `fetch-depth: 0` (full history for history-dependent tests); read-only permissions, does not run gate, injects no secrets.
+- Billing: GitHub-hosted `macos-latest` is free for public repositories; private repositories bill macOS minutes at 10× the Linux rate, so a 30-minute macOS job consumes 300 Linux-equivalent billing minutes.
 - Branch protection must be enabled by hand in GitHub settings (not done in code).
 - Do not push, do not commit `dist/`, and do not run `gate` in CI (a PR may change `gate.json`).
 
