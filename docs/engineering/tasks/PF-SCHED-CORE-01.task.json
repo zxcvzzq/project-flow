@@ -1,0 +1,265 @@
+{
+  "id": "PF-SCHED-CORE-01",
+  "title": "离线调度器纯状态机、写集静态互斥与 12 类反馈路由核心（src/core/scheduler.ts & scheduler-router.ts）",
+  "plan_version": 1,
+  "preparation_status": "prepared",
+  "depends_on_steps": [],
+  "role": "builder",
+  "owner": "builder-sched-core-01",
+  "reviewer": "lead",
+  "risk": "L2",
+  "review_level": "L2",
+  "read_only": false,
+  "repo": {
+    "path": "/Applications/My_everything/dsh/project-flow",
+    "branch": "main",
+    "head": "a5f12d422b028b76a0eae96b81f78a85c0332093",
+    "tree": "fcb4a511a273a3b8cccd6a75fb3adfcb55b3b273"
+  },
+  "objective": "按已冻结设计合同 docs/engineering/plans/next-phase-20261224/SCHED-CONTRACT.md（§1、§2、§3）实现离线调度器 MVP-1 的纯状态机核心 src/core/scheduler.ts 与 12 类确定性反馈路由器 src/core/scheduler-router.ts。作为 Wave 1 三路并行子任务之一（与 PF-SCHED-STORE-01、PF-SCHED-BRIDGE-01 写集零重叠且零交叉 import），两模块必须保持 100% 纯函数、零 fs、零 child_process、零网络、零壁钟；完整复用既有 src/core/glob.ts、src/core/models.ts、src/core/run-continue.ts、src/core/task-package.ts（L-001，严禁复制判定逻辑）；严格锁定默认配置（maxParallelBuilders=2 上限 4、maxMechanicalRetries=2、maxReworkRounds=2、maxTransientRetries=1、activePolls=0）与全部硬闸（auth_failed 立即停机绝不切模型、quota_exhausted 切下一候选池尽升 user、output_truncated 复用 run-continue decide()、mechanical_check_failed 原地退原 builder 最多 2 次、audit CHANGES_REQUESTED 一律生成 EscalationPacket(target:'planner')、audit_accepted 只能进入 awaiting_lead_adoption 绝不自动 merge/gate/push、budget_denied_or_exhausted 暂停整批升 user）。补充 >=28 个独立离线测试于 tests/scheduler-core.test.ts，保留先红后绿落仓原件与 OP-008 独占 npm run check 真实 exit 0，仅在本地分支提交交付 READY_FOR_REVIEW。",
+  "dependencies": [
+    "前序冻结：lead 审签 docs/engineering/plans/next-phase-20261224/SCHED-CONTRACT.md 与本批 5 对正式任务包/书并提交单一冻结 setup 提交 S。",
+    "Wave 1 并行隔离：本包与 PF-SCHED-STORE-01、PF-SCHED-BRIDGE-01 在同一基线 S 上并行开工；严禁 import scheduler-store.ts、scheduler-bridge.ts、scheduler-exec.ts，确保本分支独立通过 npm run typecheck 与 npm run check。",
+    "开工前必须核对 lead 派工绑定的 PF_SETUP_OID（S 完整 40 位 OID）与独立干净工作树绝对路径 PF_WORKTREE；缺绑定或工作树非 clean 立即停报 BLOCKED。",
+    "停止点：若发现需要改动 src/cli.ts、既有 src/core/*、既有 tests/* 或发现合同字段冲突，立即停报 lead，严禁自行扩权或修改合同。"
+  ],
+  "required_reading": [
+    {
+      "path": "AGENTS.md",
+      "section": "角色权限、写集边界、经验闭环与硬规则"
+    },
+    {
+      "path": "skills/project-flow-builder/SKILL.md",
+      "section": "builder 施工、证据落仓、十节回执与机械自检流程"
+    },
+    {
+      "path": "docs/engineering/plans/next-phase-20261224/SCHED-CONTRACT.md",
+      "section": "§1 已锁定决策、§2 既有模块复用与 Wave 1 零交叉导入硬规则、§3 Wave 1A 完整导出符号/类型/错误码/路由表合同"
+    },
+    {
+      "path": "src/core/glob.ts",
+      "section": "normalizePath、classifyPathDeclaration、matchPathDeclaration（直接复用做对称写集冲突判断，只读不改）"
+    },
+    {
+      "path": "src/core/models.ts",
+      "section": "classifyFailure、DEFAULT_QUOTA_PATTERNS、DEFAULT_AUTH_PATTERNS（直接复用分类 auth/quota，只读不改）"
+    },
+    {
+      "path": "src/core/run-continue.ts",
+      "section": "decide、validateState、validateObservation、RunContinueState、RunObservation（直接复用判 output_truncated，只读不改）"
+    }
+  ],
+  "allowed_paths": [
+    "src/core/scheduler.ts",
+    "src/core/scheduler-router.ts",
+    "tests/scheduler-core.test.ts",
+    "docs/engineering/evidence/PF-SCHED-CORE-01/**",
+    "docs/engineering/tasks/交付-PF-SCHED-CORE-01.md"
+  ],
+  "forbidden_paths": [
+    ".git/**",
+    ".worktrees/**",
+    "src/cli.ts",
+    "src/commands/**",
+    "src/tools/**",
+    "src/core/scheduler-store.ts",
+    "src/core/scheduler-bridge.ts",
+    "src/core/glob.ts",
+    "src/core/models.ts",
+    "src/core/model-routing.ts",
+    "src/core/run-continue.ts",
+    "src/core/task-package.ts",
+    "src/core/dual-seat.ts",
+    "src/core/cli-loop.ts",
+    "src/core/job-journal.ts",
+    "src/core/managed-job.ts",
+    "src/core/job-dsh-transport.ts",
+    "src/core/lock.ts",
+    "src/core/atomic.ts",
+    "src/core/planner-intake.ts",
+    "src/core/progress.ts",
+    "src/core/run-budget.ts",
+    "src/core/task-preflight.ts",
+    "src/core/delivery-check.ts",
+    "src/core/authoring.ts",
+    "src/core/authoring-source-evidence.ts",
+    "tests/scheduler-store.test.ts",
+    "tests/scheduler-bridge.test.ts",
+    "tests/scheduler-e2e.test.ts",
+    "tests/cli.test.ts",
+    "tests/json-contract.test.ts",
+    "tests/cli-automation-wiring.test.ts",
+    "tests/dual-seat.test.ts",
+    "tests/cli-loop.test.ts",
+    "tests/run-continue.test.ts",
+    "tests/glob.test.ts",
+    "dsh-pf-route-config/**",
+    "plugin/**",
+    "skills/**",
+    "scripts/**",
+    "package.json",
+    "package-lock.json",
+    "tsconfig.json",
+    "tsconfig.build.json",
+    ".flow.json",
+    "gate.json",
+    "models.json",
+    "models.example.json",
+    "README.md",
+    "docs/DESIGN.md",
+    "docs/kit/**",
+    "docs/engineering/plans/**",
+    "docs/engineering/review/**",
+    "docs/engineering/ledger/**",
+    "docs/engineering/experience/**",
+    "docs/engineering/audit/**",
+    "docs/engineering/tasks/PF-SCHED-CORE-01.task.json",
+    "docs/engineering/tasks/任务书-PF-SCHED-CORE-01.md",
+    "docs/engineering/tasks/PF-SCHED-STORE-01.task.json",
+    "docs/engineering/tasks/任务书-PF-SCHED-STORE-01.md",
+    "docs/engineering/tasks/交付-PF-SCHED-STORE-01.md",
+    "docs/engineering/evidence/PF-SCHED-STORE-01/**",
+    "docs/engineering/tasks/PF-SCHED-BRIDGE-01.task.json",
+    "docs/engineering/tasks/任务书-PF-SCHED-BRIDGE-01.md",
+    "docs/engineering/tasks/交付-PF-SCHED-BRIDGE-01.md",
+    "docs/engineering/evidence/PF-SCHED-BRIDGE-01/**",
+    "docs/engineering/tasks/PF-SCHED-CLI-01.task.json",
+    "docs/engineering/tasks/任务书-PF-SCHED-CLI-01.md",
+    "docs/engineering/tasks/交付-PF-SCHED-CLI-01.md",
+    "docs/engineering/evidence/PF-SCHED-CLI-01/**",
+    "docs/engineering/tasks/PF-SCHED-MVP1-AUD.task.json",
+    "docs/engineering/tasks/任务书-PF-SCHED-MVP1-AUD.md",
+    "docs/engineering/tasks/交付-PF-SCHED-MVP1-AUD.md",
+    "docs/engineering/evidence/PF-SCHED-MVP1-AUD/**"
+  ],
+  "criteria": [
+    {
+      "id": "C1",
+      "statement": "Schema、配置边界、入队图校验与纯 Reducer（src/core/scheduler.ts）。严格按 SCHED-CONTRACT.md §3.1 导出 SCHED_SCHEMA_VERSION、SCHED_ENQUEUE_KIND、SCHED_ESCALATION_KIND、DEFAULT_SCHED_CONFIG、SchedulerCoreError、normalizeSchedulerConfig、parseEnqueueManifest、validateBatchGraphAndCoverage、createInitialSchedulerState、applySchedulerEvent、replaySchedulerEvents 及全部合同类型。校验：maxParallelBuilders 默认 2（合法 1..4，越界抛 INVALID_CONFIG）、maxMechanicalRetries 默认 2（0..5）、maxReworkRounds 默认 2（0..5）、activePolls 恒为 0；parseEnqueueManifest 强制校验 64 位小写 hex approvedPlanSha256、40 位小写 hex setupCommit、安全相对 planPath、去重非空 taskIds 与 auditPairs；validateBatchGraphAndCoverage 拦截环依赖（DAG_CYCLE）、悬空依赖（DANGLING_DEPENDENCY）、未覆盖 builder/ops 目标（UNCOVERED_AUDIT_TARGET）与非只读审计任务（NON_READONLY_AUDITOR）；applySchedulerEvent 与 replaySchedulerEvents 不可变、校验 seq/stateVersion 连续性、拦截非法状态迁移（如 audit_delivered 直接转 completed）且重复重放字节确定性一致。",
+      "evidence": "docs/engineering/evidence/PF-SCHED-CORE-01/C1-state-machine.md"
+    },
+    {
+      "id": "C2",
+      "statement": "写集静态互斥与并行可派发筛选（src/core/scheduler.ts）。复用 src/core/glob.ts 实现 pathsMayOverlap、detectWriteSetConflicts 与 selectNextClaimableTasks：精确识别 4 种合法声明形式（exact、recursive <dir>/**、children <dir>/*、suffix <dir>/<prefix>*）之间的所有重叠组合（含共享单文件如 src/cli.ts、目录前缀互含、同目录前缀相交、对称顺序一致），遇不支持中置通配符直接抛 UNSUPPORTED_PATH_DECLARATION；selectNextClaimableTasks 严格执行 batchStatus==='active'、并行 builder 上限 maxParallelBuilders、DAG 前置拓扑就绪（builder 依赖完成/已达前置，auditor 要求其全部 auditTargets 均已通过机械预检）以及与当前运行中及同轮已选任务写集 0 重叠。",
+      "evidence": "docs/engineering/evidence/PF-SCHED-CORE-01/C2-writeset-conflicts.md"
+    },
+    {
+      "id": "C3",
+      "statement": "12 类反馈分类器、确定性路由表与升级单工厂（src/core/scheduler-router.ts）。按 SCHED-CONTRACT.md §3.2 导出 classifyDispatchFeedback、buildEscalationPacket、routeSchedulerFeedback、validateEscalationResolution。完整覆盖全部 12 类 FeedbackKind 与优先级：① redlineViolation → write_boundary_or_redline_violation（isolateWorktree=true，转 escalated_lead）；② budgetDenied → budget_denied_or_exhausted（pauseBatch=true，batchStatus=paused_budget，转 escalated_user）；③ scopeAmbiguousReason → scope_ambiguous_or_change_required（绝不扩权，转 escalated_planner）；④ 复用 src/core/models.ts classifyFailure 识别 auth_failed（switchModelTo 恒 null，立即转 escalated_user 绝不切模型）；⑤ quota_exhausted 切下一未耗尽候选，池尽转 escalated_user；⑥ output_truncated 直接复用 src/core/run-continue.ts decide() 判 resume_pending 或 stop 转 escalated_lead；⑦ timeout_or_transient_network 受 maxTransientRetries（默认 1）约束；⑧ audit_accepted 仅转 awaiting_lead_adoption 并生成 target:'lead' 升级单（绝不直接 completed 或自动 merge/gate/push）；⑨ audit_changes_requested_in_scope 一律生成 target:'planner' 升级单（达 maxReworkRounds 强制转 escalated_lead）；⑩ audit_blocked 转 escalated_lead；⑪ mechanical_check_failed 在 <maxMechanicalRetries（默认 2）时回原 builder 进 rework_pending 并携带 findings[]，达上限转 escalated_lead；⑫ builder_delivered_ok 推进就绪态等待或触发审计。",
+      "evidence": "docs/engineering/evidence/PF-SCHED-CORE-01/C3-feedback-router.md"
+    },
+    {
+      "id": "C4",
+      "statement": "纯度守卫、先红后绿落仓与 OP-008 独占全量门禁。新增 tests/scheduler-core.test.ts（>=28 个独立离线 test），覆盖全部状态迁移与非法迁移负例、写集 4 种形式重叠正反例、全部 12 类反馈路由及所有上限分支、重放字节确定性，以及静态纯度守卫测试（源码断言 src/core/scheduler.ts 与 src/core/scheduler-router.ts 零 node:fs、零 node:child_process、零 Date.now/new Date()、零 setInterval/setTimeout、零交叉导入 Wave 1B/1C）。留存真实先红（exit 1）→ 转绿（exit 0）原始日志于证据目录；跑通定向测试（tests/scheduler-core.test.ts、tests/glob.test.ts、tests/models.test.ts、tests/run-continue.test.ts）、npm run typecheck、npm run docs:check，并按 OP-008 做 pre/mid/post ps 采样确认零外部并发后独占运行完整 /usr/bin/time -p npm run check 取得真实 exit 0（0 fail）。",
+      "evidence": "docs/engineering/evidence/PF-SCHED-CORE-01/C4-tests-and-full-check.md"
+    },
+    {
+      "id": "C5",
+      "statement": "极窄写集、机械自检、十节回执与 READY_FOR_REVIEW 本地交付提交。相对 ${PF_SETUP_OID:?} 的 git -c core.quotePath=false diff --name-status --no-renames 严格仅含本任务 allowed_paths 5 类路径，无新依赖/二进制/符号链接，git diff --check ${PF_SETUP_OID:?} exit 0；实跑 task validate、task preflight、receipt check 与 delivery check --base=${PF_SETUP_OID:?} --json 全 exit 0；十节回执包含自决记录、需要人工复核与经验系统交付检查（OP-002/OP-008/L-001 采纳或拒绝理由），状态仅标 READY_FOR_REVIEW，本地分支提交交付 D_1A，不碰 main/gate/push。",
+      "evidence": "docs/engineering/evidence/PF-SCHED-CORE-01/C5-scope-and-delivery.md"
+    }
+  ],
+  "non_goals": [
+    "不实现任何文件持久化、锁、子进程调用、git worktree 或 CLI 入口（分别归属 Wave 1B、Wave 1C、Wave 2）。",
+    "不修改 src/cli.ts、任何既有 src/core/*、src/commands/*、tests/*、package.json、README.md 或 SCHED-CONTRACT.md。",
+    "不引入任何定时器、壁钟读取、网络请求、真实模型调用或第三方依赖。",
+    "不自动执行 merge、gate 或 push，不自称 ACCEPTED。"
+  ],
+  "estimate": {
+    "minutes": 75,
+    "extensionMinutes": 30,
+    "basis": "纯 TypeScript 状态机与 12 类确定性路由核（零 IO），合同接口、错误码与复用点全部锁定，配套 >=28 离线单测与独占全量 check。",
+    "confidence": "high"
+  },
+  "delivery": {
+    "requireCommit": true,
+    "checkReturn": true,
+    "base": "HEAD"
+  },
+  "output_schema": {
+    "sections": [
+      "一句话结果",
+      "变更文件",
+      "逐条判据结论",
+      "验证证据",
+      "未验证",
+      "自决记录",
+      "需要人工复核",
+      "需要决定",
+      "经验系统交付检查",
+      "本次发现"
+    ],
+    "receipt": "docs/engineering/tasks/交付-PF-SCHED-CORE-01.md",
+    "format": "delivery_receipt",
+    "status_values": [
+      "READY_FOR_REVIEW",
+      "DONE_WITH_UNVERIFIED",
+      "BLOCKED"
+    ],
+    "max_words": 3500
+  },
+  "experience": {
+    "note": "2026-12-24 在仓库根只读执行三源 `lesson suggest --include-kit`（builder + src/core + 兼容；builder + src/core + 测试；均 exit 0）：operator.state=ok（entries=12），project 命中 L-001，kit.state=unavailable（/Applications/My_everything/dsh/多Agent动态并行工程启动包/06-通用经验 不存在，未检索，不称无匹配）。选入 L-001、OP-002、OP-008；拒绝 OP-003、OP-009、OP-012。",
+    "candidates": [
+      {
+        "id": "L-001",
+        "rule": "跨入口复用判定时，先加“同一份无记录输入分别跑两个入口”的一致性测试，再考虑抽共享纯函数；只复制条件分支必须可见、可测、可回收。",
+        "why": "调度核心必须直接复用 src/core/glob.ts、src/core/models.ts 与 src/core/run-continue.ts 的既有判定纯函数，并在测试中锁住与既有入口的一致性，严禁复制两套规则。",
+        "hit": "project; tag 测试",
+        "evidence": "project ledger L-001；2026-12-24 `lesson suggest --include-kit --role=builder --path=src/core --tag=测试 --limit=6 --json`"
+      },
+      {
+        "id": "OP-002",
+        "rule": "新增非阻断 warning 前先枚举 stderr 消费者（透传层、“无警告”夹具、空 stderr 断言），给夹具补“显式无”内容再落实现；不要把“不改退出码”当成“无兼容成本”。",
+        "why": "纯状态机与路由器必须把所有诊断/升级信息放在结构化返回值与 SchedulerCoreError 中，严禁向 console/stderr 散打日志破坏下游 CLI --json 通道。",
+        "hit": "operator; tag 兼容",
+        "evidence": "operator ledger OP-002；2026-12-24 `lesson suggest --include-kit --role=builder --path=src/core --tag=兼容 --limit=6 --json`"
+      },
+      {
+        "id": "OP-008",
+        "rule": "全量测试门禁必须在独占且无重复进程的负载环境下运行；每次只保留一个全量 check 进程，其余会话先等待或分时复跑，失败时先核对并发进程再归因代码",
+        "why": "交付前独占运行 npm run check 必须保留 pre/mid/post ps 采样原件证明零外部并发。",
+        "hit": "operator; tag 测试",
+        "evidence": "operator ledger OP-008；2026-12-24 `lesson suggest --include-kit --role=builder --path=src/core --tag=测试 --limit=6 --json`"
+      }
+    ],
+    "rejected": [
+      {
+        "id": "OP-003",
+        "reason": "linked worktree git hooks 路径经验；本纯核任务零 IO 不触碰 git worktree 或 hooks。"
+      },
+      {
+        "id": "OP-009",
+        "reason": "临时锁文件与 manifest 删除顺序经验；归属 Wave 1B 存储锁任务，本纯核任务不写锁文件。"
+      },
+      {
+        "id": "OP-012",
+        "reason": "预算 reserve/begin/settle 生命周期接线经验；归属 Wave 1C 执行层，本纯核任务仅做纯状态路由。"
+      }
+    ]
+  },
+  "doc_impact": {
+    "note": "设计合同 docs/engineering/plans/next-phase-20261224/SCHED-CONTRACT.md 已随 setup 提交 S 冻结；本任务仅交付纯核源码、单测、证据与交付回执，不修改 README.md、docs/DESIGN.md 或其他文档。"
+  },
+  "decision": {
+    "needs": "lead",
+    "blocking": true,
+    "question": "是否审签 PF-SCHED-CORE-01 并与同批 SCHED-CONTRACT.md 及另 4 份任务迁入冻结基线 S 后与 Wave 1B/1C 三路并行派工？",
+    "options": [
+      "A（审签迁入冻结 S 并三路并行派发 Wave 1A/1B/1C）",
+      "B（调整 SCHED-CONTRACT.md §3 接口或判据后再签收）"
+    ],
+    "recommendation": "A：Wave 1A 零 IO、零交叉导入、写集零重叠，与 1B/1C 可真正并行并独立通过全量 check。",
+    "consequence": "签收仅授权离线实现与交付 READY_FOR_REVIEW，不替代 Wave 2 集成、Wave 3 独立审计、gate 或 push。"
+  },
+  "authoring": {
+    "seat": "agy neon xhigh",
+    "output_ref": "agy-neon-xhigh/PF-SCHED-CORE-01/v1",
+    "content_sha256": "eb282cbe2adb537682746c2b7fa4ac33449e2b155605e715631716b41fb65c44",
+    "waiver": {
+      "approval_ref": "owner-session-2026-12-23-planner-agy-neon-xhigh (负责人2026-12-23会话指示改用 agy neon xhigh 做 planner)",
+      "reason": "负责人 2026-12-23 在会话中明确指示：『之后planner 没有astra了，用agy的neon xhigh做planner吧』。本任务包与任务书由 agy neon xhigh 实际起草，不冒充 Astra，亦不替代 lead 审签、独立审计或 gate。",
+      "substitute": "agy neon xhigh"
+    }
+  }
+}

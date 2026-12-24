@@ -1,0 +1,264 @@
+{
+  "id": "PF-SCHED-CLI-01",
+  "title": "离线调度器 CLI 装配与离线端到端闭环（src/commands/scheduler.ts & src/cli.ts 单写者集成）",
+  "plan_version": 1,
+  "preparation_status": "prepared",
+  "depends_on_steps": [
+    "PF-SCHED-CORE-01",
+    "PF-SCHED-STORE-01",
+    "PF-SCHED-BRIDGE-01"
+  ],
+  "role": "builder",
+  "owner": "builder-sched-cli-01",
+  "reviewer": "lead",
+  "risk": "L2",
+  "review_level": "L2",
+  "read_only": false,
+  "repo": {
+    "path": "/Applications/My_everything/dsh/project-flow",
+    "branch": "main",
+    "head": "a5f12d422b028b76a0eae96b81f78a85c0332093",
+    "tree": "fcb4a511a273a3b8cccd6a75fb3adfcb55b3b273"
+  },
+  "objective": "作为本批唯一 src/cli.ts 写者，在 Wave 1 三包（PF-SCHED-CORE-01、PF-SCHED-STORE-01、PF-SCHED-BRIDGE-01）合入集成基线 S_W2 后，按已冻结设计合同 docs/engineering/plans/next-phase-20261224/SCHED-CONTRACT.md（§1、§6、§7）实现 src/commands/scheduler.ts（导出 SCHED_USAGE 与 runSched，完整装配 init/enqueue/tick/feedback/status/escalate/recover/cancel 八个子命令）并最小接入 src/cli.ts（case 'sched'、help sched、USAGE 与错参回退，既有命令与帮助文本零改动）。严格保证所有参数/输入错误 exit 2 无堆栈、运行期门禁/预算/升级暂停 exit 1 并携带稳定 error code、--json 单行 stdout 且 stderr 严格空（OP-002）、activePolls: 0 无常驻定时器、status 与全部 --dry-run 模式严格只读零写入。新增 >=18 个真实 node src/cli.ts sched 子进程端到端离线闭环测试于 tests/scheduler-e2e.test.ts，留存先红后绿原件、既有 CLI 守卫全回归与 OP-008 独占 npm run check exit 0，仅在本地分支提交交付 READY_FOR_REVIEW。",
+  "dependencies": [
+    "前序集成：Wave 1 三个并行任务（PF-SCHED-CORE-01、PF-SCHED-STORE-01、PF-SCHED-BRIDGE-01）全部交付并由 lead 合并至集成基线 S_W2，使 src/core/scheduler.ts、scheduler-router.ts、scheduler-store.ts、scheduler-bridge.ts 与 src/commands/scheduler-exec.ts 均已在基线树就位。",
+    "开工前必须核对 lead 派工绑定的 PF_SETUP_OID（即 S_W2 完整 40 位 OID）与独立干净工作树绝对路径 PF_WORKTREE；缺绑定、Wave 1 任一文件缺失或工作树非 clean 立即停报 BLOCKED。",
+    "停止点：本任务严禁修改 Wave 1 新增的 5 个模块源码与 3 份测试；若集成中发现 Wave 1 模块违反 SCHED-CONTRACT.md 或存在阻断缺陷，立即停报 lead，严禁越界修改 src/core/** 或 src/commands/scheduler-exec.ts。"
+  ],
+  "required_reading": [
+    {
+      "path": "AGENTS.md",
+      "section": "角色权限、写集边界、经验闭环与硬规则"
+    },
+    {
+      "path": "skills/project-flow-builder/SKILL.md",
+      "section": "builder 施工、证据落仓、十节回执与机械自检流程"
+    },
+    {
+      "path": "docs/engineering/plans/next-phase-20261224/SCHED-CONTRACT.md",
+      "section": "§1 已锁定决策、§3–§5 Wave 1 导出接口、§6 Wave 2 八子命令语法/退出码/JSON/错误码契约、§7 安全与只读边界"
+    },
+    {
+      "path": "src/cli.ts",
+      "section": "顶部命令导入、USAGE 区块、help <cmd> 分支、switch (command) 与 parseArgs catch 回退（最小接线点）"
+    },
+    {
+      "path": "src/commands/delivery-check.ts",
+      "section": "近期独立子命令模块导出 *_USAGE、严格参数解析与 --json 纯净错误信封写法参照（只读不改）"
+    },
+    {
+      "path": "tests/cli-automation-wiring.test.ts",
+      "section": "既有 CLI help 与 --json 单行/空 stderr 守卫测试规范（只读不改，必须持续全绿）"
+    }
+  ],
+  "allowed_paths": [
+    "src/commands/scheduler.ts",
+    "src/cli.ts",
+    "tests/scheduler-e2e.test.ts",
+    "docs/engineering/evidence/PF-SCHED-CLI-01/**",
+    "docs/engineering/tasks/交付-PF-SCHED-CLI-01.md"
+  ],
+  "forbidden_paths": [
+    ".git/**",
+    ".worktrees/**",
+    "src/core/**",
+    "src/tools/**",
+    "src/commands/scheduler-exec.ts",
+    "src/commands/run.ts",
+    "src/commands/dispatch.ts",
+    "src/commands/task.ts",
+    "src/commands/task-preflight.ts",
+    "src/commands/delivery-check.ts",
+    "src/commands/dual-seat.ts",
+    "src/commands/run-budget.ts",
+    "src/commands/managed-job.ts",
+    "src/commands/progress.ts",
+    "src/commands/cli-loop.ts",
+    "src/commands/planner-intake.ts",
+    "src/commands/brief.ts",
+    "src/commands/check-return.ts",
+    "tests/scheduler-core.test.ts",
+    "tests/scheduler-store.test.ts",
+    "tests/scheduler-bridge.test.ts",
+    "tests/cli.test.ts",
+    "tests/json-contract.test.ts",
+    "tests/cli-automation-wiring.test.ts",
+    "tests/dual-seat.test.ts",
+    "tests/cli-loop.test.ts",
+    "tests/planner-intake.test.ts",
+    "tests/managed-job-cli.test.ts",
+    "tests/managed-job-budget.test.ts",
+    "tests/e1-four-entry.test.ts",
+    "tests/fixed-layout-custody.test.ts",
+    "tests/progress.test.ts",
+    "dsh-pf-route-config/**",
+    "plugin/**",
+    "skills/**",
+    "scripts/**",
+    "package.json",
+    "package-lock.json",
+    "tsconfig.json",
+    "tsconfig.build.json",
+    ".flow.json",
+    "gate.json",
+    "models.json",
+    "models.example.json",
+    "README.md",
+    "docs/DESIGN.md",
+    "docs/kit/**",
+    "docs/engineering/plans/**",
+    "docs/engineering/review/**",
+    "docs/engineering/ledger/**",
+    "docs/engineering/experience/**",
+    "docs/engineering/audit/**",
+    "docs/engineering/tasks/PF-SCHED-CLI-01.task.json",
+    "docs/engineering/tasks/任务书-PF-SCHED-CLI-01.md",
+    "docs/engineering/tasks/PF-SCHED-CORE-01.task.json",
+    "docs/engineering/tasks/任务书-PF-SCHED-CORE-01.md",
+    "docs/engineering/tasks/交付-PF-SCHED-CORE-01.md",
+    "docs/engineering/evidence/PF-SCHED-CORE-01/**",
+    "docs/engineering/tasks/PF-SCHED-STORE-01.task.json",
+    "docs/engineering/tasks/任务书-PF-SCHED-STORE-01.md",
+    "docs/engineering/tasks/交付-PF-SCHED-STORE-01.md",
+    "docs/engineering/evidence/PF-SCHED-STORE-01/**",
+    "docs/engineering/tasks/PF-SCHED-BRIDGE-01.task.json",
+    "docs/engineering/tasks/任务书-PF-SCHED-BRIDGE-01.md",
+    "docs/engineering/tasks/交付-PF-SCHED-BRIDGE-01.md",
+    "docs/engineering/evidence/PF-SCHED-BRIDGE-01/**",
+    "docs/engineering/tasks/PF-SCHED-MVP1-AUD.task.json",
+    "docs/engineering/tasks/任务书-PF-SCHED-MVP1-AUD.md",
+    "docs/engineering/tasks/交付-PF-SCHED-MVP1-AUD.md",
+    "docs/engineering/evidence/PF-SCHED-MVP1-AUD/**"
+  ],
+  "criteria": [
+    {
+      "id": "C1",
+      "statement": "八个 CLI 子命令完整实现与 src/cli.ts 最小接线（src/commands/scheduler.ts & src/cli.ts）。按 SCHED-CONTRACT.md §6 导出 SCHED_USAGE 与 runSched(argv)，完整实现 flow sched init / enqueue / tick / feedback / status / escalate / recover / cancel 八个子命令并组合 Wave 1A/1B/1C 模块；在 src/cli.ts 仅最小注册 import、USAGE 条目、help sched、case 'sched' 与 parseArgs 错参回退（既有全部命令帮助与路由零改动）。严格执行 OP-002 / OP-010 退出码与 JSON 契约：错参/坏文件/日志损坏/CAS 或事件冲突一律 exit 2 无堆栈；运行期门禁拒绝/预算暂停/升级开启一律 exit 1 并携带 §6.3 稳定错误码；--json 模式下 stdout 严格单行 JSON + 单个换行符且 stderr 严格为空；所有输出固定 activePolls: 0 且无任何定时器。",
+      "evidence": "docs/engineering/evidence/PF-SCHED-CLI-01/C1-cli-subcommands-and-wiring.md"
+    },
+    {
+      "id": "C2",
+      "statement": "端到端离线并行闭环与 12 类反馈路由实测（tests/scheduler-e2e.test.ts）。通过真实子进程 node src/cli.ts sched ... 在系统临时 git 仓与本地 Node mock 执行器上跑通：① 正常并行闭环：init → enqueue（2 个无写集重叠并行 builder + 1 个依赖二者的共享文件 builder + 1 个整批只读 auditor）→ tick 并发派发 2 个无冲突 builder（写集冲突或前置未就绪的第 3 个 builder 保持等待）→ 自动 delivery check → 派第 3 个 builder → 自动在独立只读 clone 派发 auditor → ACCEPTED_WITH_LIMITATION 严格停在 awaiting_lead_adoption（验证主仓 main 零改动、零自动 gate/push）→ escalate 人工确认采纳后转 completed；② 全反馈路由闭环：mechanical_check_failed 自动退原 builder 修复通过（<=2）与超限升 lead、quota_exhausted 切下一候选成功与池尽升 user、auth_failed 立即停机不切模型转 escalated_user、output_truncated 经 run-continue 续跑、audit CHANGES_REQUESTED 生成 EscalationPacket(target:'planner') 并由新返修包恢复、scope_ambiguous 升级 planner 不扩权、audit_blocked 冻结升 lead、budget_denied 暂停整批、writable auditor 即使无 estimate 亦被硬拒。",
+      "evidence": "docs/engineering/evidence/PF-SCHED-CLI-01/C2-e2e-parallel-and-routing.md"
+    },
+    {
+      "id": "C3",
+      "statement": "崩溃恢复、OP-008 锁争用、三层桥接模式与只读命令零漂移实测（tests/scheduler-e2e.test.ts）。真实子进程验证：① 死 PID 残留 claim 经 flow sched recover 按 revoke → reap → freeze 接管并隔离迟到产出；② OP-008 full-check.lock 被占用时拒绝并发；③ --backend=bridge-command 的 sync/async 模式、未命名 bridge fail-closed (bridge_blocked)、8787 禁连端口拒绝；④ --backend=manual-bridge 写 outbox → flow sched feedback 幂等回填推进（核验同 eventId 幂等、异 payload 报 EVENT_CONFLICT、全程零伪造 agent-runs.jsonl）；⑤ flow sched status 与 enqueue/tick/recover --dry-run 执行前后 <state-dir> 与目标仓 SHA-256 快照 100% 一致，且与 sched-events.jsonl 重放完全对齐。",
+      "evidence": "docs/engineering/evidence/PF-SCHED-CLI-01/C3-recovery-bridge-and-readonly.md"
+    },
+    {
+      "id": "C4",
+      "statement": "先红后绿落仓、全套 CLI 守卫回归与 OP-008 独占全量门禁。tests/scheduler-e2e.test.ts 包含 >=18 个独立端到端测试；留存真实先红（exit 1）→ 转绿（exit 0）原件日志；实跑既有 CLI 守卫与相关回归（tests/scheduler-e2e.test.ts、tests/scheduler-core.test.ts、tests/scheduler-store.test.ts、tests/scheduler-bridge.test.ts、tests/cli.test.ts、tests/json-contract.test.ts、tests/cli-automation-wiring.test.ts、tests/dual-seat.test.ts、tests/cli-loop.test.ts、tests/planner-intake.test.ts、tests/managed-job-cli.test.ts、tests/managed-job-budget.test.ts、tests/e1-four-entry.test.ts、tests/fixed-layout-custody.test.ts、tests/progress.test.ts）、npm run typecheck、npm run docs:check 全部 exit 0；按 OP-008 做 pre/mid/post ps 采样确认零外部并发后独占运行完整 /usr/bin/time -p npm run check 真实 exit 0（0 fail）。",
+      "evidence": "docs/engineering/evidence/PF-SCHED-CLI-01/C4-regressions-and-full-check.md"
+    },
+    {
+      "id": "C5",
+      "statement": "极窄写集、机械自检、十节回执与 READY_FOR_REVIEW 本地交付提交。相对 ${PF_SETUP_OID:?}（S_W2）的 git -c core.quotePath=false diff --name-status --no-renames 严格仅含本任务 allowed_paths 5 类路径（Wave 1 源码/测试零改动），无新依赖/二进制/符号链接，git diff --check ${PF_SETUP_OID:?} exit 0；实跑 task validate、task preflight、receipt check 与 delivery check --base=${PF_SETUP_OID:?} --json 全 exit 0；十节回执含自决/人工复核/经验检查（OP-002/OP-010/OP-008），状态仅标 READY_FOR_REVIEW，本地分支提交交付 D_SCHED，不碰 main/gate/push。",
+      "evidence": "docs/engineering/evidence/PF-SCHED-CLI-01/C5-scope-and-delivery.md"
+    }
+  ],
+  "non_goals": [
+    "不修改 Wave 1 新增的 src/core/scheduler*.ts、src/commands/scheduler-exec.ts 或其单测文件。",
+    "不修改既有非 sched 命令行为、帮助文本或任何既有测试文件，不新增 MCP 工具或 DSH Web 面板（留作 MVP-2）。",
+    "不引入定时器/后台守护循环、真实模型/网络调用或第三方依赖。",
+    "不自动合入 main、不跑 gate、不 push，不自称 ACCEPTED。"
+  ],
+  "estimate": {
+    "minutes": 90,
+    "extensionMinutes": 30,
+    "basis": "装配 8 个 flow sched 子命令、最小接入 src/cli.ts、编写 >=18 个真实子进程离线端到端闭环测试与全套回归 + 独占全量门禁。",
+    "confidence": "high"
+  },
+  "delivery": {
+    "requireCommit": true,
+    "checkReturn": true,
+    "base": "HEAD"
+  },
+  "output_schema": {
+    "sections": [
+      "一句话结果",
+      "变更文件",
+      "逐条判据结论",
+      "验证证据",
+      "未验证",
+      "自决记录",
+      "需要人工复核",
+      "需要决定",
+      "经验系统交付检查",
+      "本次发现"
+    ],
+    "receipt": "docs/engineering/tasks/交付-PF-SCHED-CLI-01.md",
+    "format": "delivery_receipt",
+    "status_values": [
+      "READY_FOR_REVIEW",
+      "DONE_WITH_UNVERIFIED",
+      "BLOCKED"
+    ],
+    "max_words": 3500
+  },
+  "experience": {
+    "note": "2026-12-24 在仓库根只读执行三源 `lesson suggest --include-kit`（builder + src/cli.ts + 兼容；exit 0）：operator.state=ok（entries=12），project 命中 L-001，kit.state=unavailable（/Applications/My_everything/dsh/多Agent动态并行工程启动包/06-通用经验 不存在，未检索，不称无匹配）。选入 OP-002、OP-010、OP-008；拒绝 L-001、OP-011、OP-012。",
+    "candidates": [
+      {
+        "id": "OP-002",
+        "rule": "新增非阻断 warning 前先枚举 stderr 消费者（透传层、“无警告”夹具、空 stderr 断言），给夹具补“显式无”内容再落实现；不要把“不改退出码”当成“无兼容成本”。",
+        "why": "锁定全部 8 个 flow sched 子命令在 --json 模式下 stdout 严格单行 JSON 且 stderr 严格为空，避免破坏下游包装层与 json-contract 守卫。",
+        "hit": "operator; tag 兼容",
+        "evidence": "operator ledger OP-002；2026-12-24 `lesson suggest --include-kit --role=builder --path=src/cli.ts --tag=兼容 --limit=6 --json`"
+      },
+      {
+        "id": "OP-010",
+        "rule": "输入与账本预检失败用 `RunInputError`（exit 2、input 错误结构）；reserve 拒绝与 settle 失败/超支折叠进 `RunResult.budget`（ok=false、CLI exit 1、保留 `budget.error.code` 与每 attempt 记录）并停止后续候选，避免把运行期拒绝误报成参数错误或丢失稳定 code。",
+        "why": "指导 flow sched CLI 清晰分离参数/文件/坏日志错误（exit 2）与运行期门禁/预算/升级拒绝（exit 1）并稳定透传 error.code。",
+        "hit": "operator; path cli",
+        "evidence": "operator ledger OP-010；2026-12-24 `lesson suggest --include-kit --role=builder --path=src/cli.ts --tag=兼容 --limit=6 --json`"
+      },
+      {
+        "id": "OP-008",
+        "rule": "全量测试门禁必须在独占且无重复进程的负载环境下运行；每次只保留一个全量 check 进程，其余会话先等待或分时复跑，失败时先核对并发进程再归因代码",
+        "why": "最终全量 npm run check 必须按 OP-008 留存 pre/mid/post ps 采样原件。",
+        "hit": "operator; path ts",
+        "evidence": "operator ledger OP-008；2026-12-24 `lesson suggest --include-kit --role=builder --path=src/cli.ts --tag=兼容 --limit=6 --json`"
+      }
+    ],
+    "rejected": [
+      {
+        "id": "L-001",
+        "reason": "纯函数双入口一致性经验；CLI 接线层直接调用 Wave 1A/1B/1C 已冻结模块，不新增重复判定。"
+      },
+      {
+        "id": "OP-011",
+        "reason": "预算 reserve/settle 实现顺序经验；已由 Wave 1C scheduler-exec.ts 落实，本包聚焦 CLI 与 E2E 接线。"
+      },
+      {
+        "id": "OP-012",
+        "reason": "预算 begin-after-reserve 外层 catch 最坏结算经验；已由 Wave 1C 落实，本包经端到端验证其退出码透传。"
+      }
+    ]
+  },
+  "doc_impact": {
+    "note": "设计合同 docs/engineering/plans/next-phase-20261224/SCHED-CONTRACT.md 已随 setup 提交 S 冻结；本任务仅新增 CLI 命令接线、端到端测试、证据与交付回执，不修改 README.md 或 docs/DESIGN.md。"
+  },
+  "decision": {
+    "needs": "lead",
+    "blocking": true,
+    "question": "是否将 PF-SCHED-CLI-01 与 Wave 1 三包及 Wave 3 整批审计同批审签入 S，待 Wave 1 合入 S_W2 后派发本 Wave 2 单写者集成？",
+    "options": [
+      "A（同批审签入 S；Wave 1 三包合入 S_W2 后绑定 PF_SETUP_OID=S_W2 派发 Wave 2）",
+      "B（调整 §6 CLI 子命令或端到端场景范围后再签收）"
+    ],
+    "recommendation": "A：单写者集中改 src/cli.ts，与 Wave 1 零写集冲突，交付 D_SCHED 后直接进入 Wave 3 统一审计。",
+    "consequence": "签收仅确立 Wave 2 集成合同；未合并 Wave 1 形成 S_W2 前不得提前派发。"
+  },
+  "authoring": {
+    "seat": "agy neon xhigh",
+    "output_ref": "agy-neon-xhigh/PF-SCHED-CLI-01/v1",
+    "content_sha256": "1aaf626ba42161fbc2d74e346369e886508abb597b4d5027c18ae95fb6be123a",
+    "waiver": {
+      "approval_ref": "owner-session-2026-12-23-planner-agy-neon-xhigh (负责人2026-12-23会话指示改用 agy neon xhigh 做 planner)",
+      "reason": "负责人 2026-12-23 在会话中明确指示：『之后planner 没有astra了，用agy的neon xhigh做planner吧』。本任务包与任务书由 agy neon xhigh 实际起草，不冒充 Astra，亦不替代 lead 审签、独立审计或 gate。",
+      "substitute": "agy neon xhigh"
+    }
+  }
+}

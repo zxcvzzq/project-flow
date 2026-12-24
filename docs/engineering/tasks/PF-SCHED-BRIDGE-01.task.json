@@ -1,0 +1,273 @@
+{
+  "id": "PF-SCHED-BRIDGE-01",
+  "title": "离线调度器执行后端协议、隔离工作树与只读审计编排（src/core/scheduler-bridge.ts & src/commands/scheduler-exec.ts）",
+  "plan_version": 1,
+  "preparation_status": "prepared",
+  "depends_on_steps": [],
+  "role": "builder",
+  "owner": "builder-sched-bridge-01",
+  "reviewer": "lead",
+  "risk": "L2",
+  "review_level": "L2",
+  "read_only": false,
+  "repo": {
+    "path": "/Applications/My_everything/dsh/project-flow",
+    "branch": "main",
+    "head": "a5f12d422b028b76a0eae96b81f78a85c0332093",
+    "tree": "fcb4a511a273a3b8cccd6a75fb3adfcb55b3b273"
+  },
+  "objective": "按已冻结设计合同 docs/engineering/plans/next-phase-20261224/SCHED-CONTRACT.md（§1、§2、§5）实现调度器三层执行后端协议 src/core/scheduler-bridge.ts（pf-sched-bridge.v1 stdin/stdout sync+async、manual-bridge outbox、synthetic-fixture 测试替身，硬禁 8787/8812 端口探测与未命名 bridge 假成功，绝不伪造 agent-runs.jsonl 行）及本地隔离执行编排 src/commands/scheduler-exec.ts（真实复用既有 runTask、buildDispatchPrompt、validateTaskFile + preflightTaskPackage、parsePlannerIntakeSnapshot + projectPlannerIntake、extractTaskRefsFromPlanText、runDeliveryCheck、run-budget reserve/settle 与 dual-seat git/snapshot/parseReviewConclusion）。强制执行：auditor/reviewer 全候选 readOnly===true 硬门（无论是否声明 estimate）、builder 独立 git worktree、auditor 独立只读 clone + 审后快照防篡改校验、OP-011/OP-012 预算 reserve→exec→worst-case settle 顺序、dry-run 零副作用。作为 Wave 1 三路并行子任务之一，写集零重叠且严禁导入 Wave 1A/1B 文件。补充 >=20 个全离线测试于 tests/scheduler-bridge.test.ts，保留先红后绿原件与 OP-008 独占 npm run check exit 0，仅在本地分支提交 READY_FOR_REVIEW。",
+  "dependencies": [
+    "前序冻结：lead 审签 docs/engineering/plans/next-phase-20261224/SCHED-CONTRACT.md 与本批 5 对正式任务包/书并提交单一冻结 setup 提交 S。",
+    "Wave 1 并行隔离：本包与 PF-SCHED-CORE-01、PF-SCHED-STORE-01 在同一基线 S 上并行开工；严禁 import scheduler.ts、scheduler-router.ts、scheduler-store.ts，确保独立通过 npm run typecheck 与 npm run check。",
+    "开工前必须核对 lead 派工绑定的 PF_SETUP_OID（S 完整 40 位 OID）与独立干净工作树绝对路径 PF_WORKTREE；缺绑定或工作树非 clean 立即停报 BLOCKED。",
+    "停止点：若发现需要改动 src/cli.ts、src/commands/run.ts、src/commands/delivery-check.ts、src/core/dual-seat.ts 或任何既有文件，立即停报 lead，严禁自行扩权。"
+  ],
+  "required_reading": [
+    {
+      "path": "AGENTS.md",
+      "section": "角色权限、写集边界、经验闭环、禁止伪造 agent-runs.jsonl 与硬规则"
+    },
+    {
+      "path": "skills/project-flow-builder/SKILL.md",
+      "section": "builder 施工、证据落仓、十节回执与机械自检流程"
+    },
+    {
+      "path": "docs/engineering/plans/next-phase-20261224/SCHED-CONTRACT.md",
+      "section": "§1 已锁定决策、§2 既有模块复用与 Wave 1 零交叉导入硬规则、§5 Wave 1C 协议与隔离编排合同"
+    },
+    {
+      "path": "src/commands/run.ts",
+      "section": "runTask、RunOptions、RunResult 与 assertResolvedCandidatesReadOnlyEligible 门禁（只读复用，不修改）"
+    },
+    {
+      "path": "src/core/dual-seat.ts",
+      "section": "snapshotWorktree、diffSnapshots、parseReviewConclusion、gitHeadOf、gitIsAncestor、gitWorktreeClean（直接复用，只读不改）"
+    },
+    {
+      "path": "src/commands/run-budget.ts",
+      "section": "resolveRunBudget、reserveRunBudgetAttempt、settleRunBudgetAttempt 顺序与最坏结算口径（直接复用，只读不改）"
+    },
+    {
+      "path": "src/core/job-dsh-transport.ts",
+      "section": "FORBIDDEN_HOST_PORTS（8787/8812）与未命名接收端 fail-closed 模式（只读参考/复用，不修改）"
+    }
+  ],
+  "allowed_paths": [
+    "src/core/scheduler-bridge.ts",
+    "src/commands/scheduler-exec.ts",
+    "tests/scheduler-bridge.test.ts",
+    "docs/engineering/evidence/PF-SCHED-BRIDGE-01/**",
+    "docs/engineering/tasks/交付-PF-SCHED-BRIDGE-01.md"
+  ],
+  "forbidden_paths": [
+    ".git/**",
+    ".worktrees/**",
+    "src/cli.ts",
+    "src/tools/**",
+    "src/core/scheduler.ts",
+    "src/core/scheduler-router.ts",
+    "src/core/scheduler-store.ts",
+    "src/commands/scheduler.ts",
+    "src/commands/run.ts",
+    "src/commands/dispatch.ts",
+    "src/commands/task.ts",
+    "src/commands/task-preflight.ts",
+    "src/commands/delivery-check.ts",
+    "src/commands/dual-seat.ts",
+    "src/commands/run-budget.ts",
+    "src/commands/managed-job.ts",
+    "src/commands/progress.ts",
+    "src/commands/brief.ts",
+    "src/commands/check-return.ts",
+    "src/core/models.ts",
+    "src/core/dual-seat.ts",
+    "src/core/job-dsh-transport.ts",
+    "src/core/task-package.ts",
+    "src/core/task-preflight.ts",
+    "src/core/planner-intake.ts",
+    "src/core/progress.ts",
+    "src/core/atomic.ts",
+    "src/core/lock.ts",
+    "src/core/run-budget.ts",
+    "src/core/run-continue.ts",
+    "tests/scheduler-core.test.ts",
+    "tests/scheduler-store.test.ts",
+    "tests/scheduler-e2e.test.ts",
+    "tests/dual-seat.test.ts",
+    "tests/run.test.ts",
+    "tests/run-budget.test.ts",
+    "tests/delivery-check.test.ts",
+    "tests/task-preflight.test.ts",
+    "tests/cli.test.ts",
+    "tests/json-contract.test.ts",
+    "dsh-pf-route-config/**",
+    "plugin/**",
+    "skills/**",
+    "scripts/**",
+    "package.json",
+    "package-lock.json",
+    "tsconfig.json",
+    "tsconfig.build.json",
+    ".flow.json",
+    "gate.json",
+    "models.json",
+    "models.example.json",
+    "README.md",
+    "docs/DESIGN.md",
+    "docs/kit/**",
+    "docs/engineering/plans/**",
+    "docs/engineering/review/**",
+    "docs/engineering/ledger/**",
+    "docs/engineering/experience/**",
+    "docs/engineering/audit/**",
+    "docs/engineering/tasks/PF-SCHED-BRIDGE-01.task.json",
+    "docs/engineering/tasks/任务书-PF-SCHED-BRIDGE-01.md",
+    "docs/engineering/tasks/PF-SCHED-CORE-01.task.json",
+    "docs/engineering/tasks/任务书-PF-SCHED-CORE-01.md",
+    "docs/engineering/tasks/交付-PF-SCHED-CORE-01.md",
+    "docs/engineering/evidence/PF-SCHED-CORE-01/**",
+    "docs/engineering/tasks/PF-SCHED-STORE-01.task.json",
+    "docs/engineering/tasks/任务书-PF-SCHED-STORE-01.md",
+    "docs/engineering/tasks/交付-PF-SCHED-STORE-01.md",
+    "docs/engineering/evidence/PF-SCHED-STORE-01/**",
+    "docs/engineering/tasks/PF-SCHED-CLI-01.task.json",
+    "docs/engineering/tasks/任务书-PF-SCHED-CLI-01.md",
+    "docs/engineering/tasks/交付-PF-SCHED-CLI-01.md",
+    "docs/engineering/evidence/PF-SCHED-CLI-01/**",
+    "docs/engineering/tasks/PF-SCHED-MVP1-AUD.task.json",
+    "docs/engineering/tasks/任务书-PF-SCHED-MVP1-AUD.md",
+    "docs/engineering/tasks/交付-PF-SCHED-MVP1-AUD.md",
+    "docs/engineering/evidence/PF-SCHED-MVP1-AUD/**"
+  ],
+  "criteria": [
+    {
+      "id": "C1",
+      "statement": "pf-sched-bridge.v1 协议、manual-bridge outbox 与红线守卫（src/core/scheduler-bridge.ts）。按 SCHED-CONTRACT.md §5.1 导出 SCHED_BRIDGE_PROTOCOL、SCHED_BRIDGE_ENV、SCHED_BRIDGE_MAX_SNIPPET_BYTES、SchedulerBridgeError、validateDispatchEnvelope、parseBridgeAck、parseDispatchOutcome、assertBridgeCommandSafe、writeManualBridgeOutbox、runBridgeCommand。严格校验：auditor/reviewer 信封 readOnly!==true 立即抛 INVALID_ENVELOPE；assertBridgeCommandSafe 复用 FORBIDDEN_HOST_PORTS（8787/8812）拦截宿主未文档化端口探测抛 FORBIDDEN_BRIDGE_PORT；未配置 bridgeCmd 且未设 FLOW_SCHED_BRIDGE_CMD 时 fail-closed 返回 status:'blocked' 与 failureKind:'bridge_blocked'（绝不假成功）；sync/async 单行 stdin/stdout JSON 协议校验 dispatchId 一致并截断 stdout/stderr <= 4096B；writeManualBridgeOutbox 原子写入 <stateDir>/outbox/dispatch-<dispatchId>.json 且绝不写入或伪造 agent-runs.jsonl。",
+      "evidence": "docs/engineering/evidence/PF-SCHED-BRIDGE-01/C1-bridge-protocol.md"
+    },
+    {
+      "id": "C2",
+      "statement": "独立 git worktree、独立只读审计 clone 与 F1 级 readOnly 硬门（src/commands/scheduler-exec.ts）。按 SCHED-CONTRACT.md §5.2 导出 assertAllAuditorsReadOnly、prepareBuilderWorktree、prepareAuditorReadOnlyClone、verifyAuditorReadOnlyClone 与 runPostBuilderMechanicalCheck：assertAllAuditorsReadOnly 对 auditor/reviewer 角色解析出的所有候选执行器强制检查 executor.readOnly===true（无论任务包是否声明 estimate），任一可写候选即返 AUDITOR_NOT_READONLY；prepareBuilderWorktree 基于 setupCommit 建独立 detach worktree（绝不改动主仓分支/HEAD）；prepareAuditorReadOnlyClone 基于交付对象库建独立 git clone --no-hardlinks 并采 snapshotWorktree 基线；verifyAuditorReadOnlyClone 审后重采 diffSnapshots 核验 HEAD 未动且除 allowedPaths 外零篡改，并用 parseReviewConclusion 解析三选一结论；runPostBuilderMechanicalCheck 校验提交血缘、worktree clean 并真实复用 runDeliveryCheck。",
+      "evidence": "docs/engineering/evidence/PF-SCHED-BRIDGE-01/C2-worktree-and-readonly-clone.md"
+    },
+    {
+      "id": "C3",
+      "statement": "入队 5 项预检复用、OP-011/OP-012 预算生命周期与 dry-run 零副作用（src/commands/scheduler-exec.ts）。导出 runEnqueuePreflightChecks（真实复用 sha256Bytes、extractTaskRefsFromPlanText、parsePlannerIntakeSnapshot + projectPlannerIntake、gitHeadOf、validateTaskFile + preflightTaskPackage 与只读审计覆盖校验，绝不向 stdout 打印噪声）与 executeScheduledDispatch：dryRun===true 时零工作树、零预算预占、零子进程、零 outbox 写盘；配置显式 budgetLedger + budgetApprovalRef 时严格先 resolveRunBudget + reserveRunBudgetAttempt（失败立即返回 status:'budget_denied' 不启动进程），再执行后端，并在 try/finally 内以 settleRunBudgetAttempt 结算（异常或失败按 completed:false 无 usage 最坏结算，遵循 OP-011/OP-012）；三后端 cli-run-task（复用 buildDispatchPrompt + runTask）、bridge-command、manual-bridge 与受控 synthetic-fixture 全部分发清晰。",
+      "evidence": "docs/engineering/evidence/PF-SCHED-BRIDGE-01/C3-budget-preflight-and-dryrun.md"
+    },
+    {
+      "id": "C4",
+      "statement": "全离线 mock 测试、先红后绿落仓与 OP-008 独占全量门禁。新增 tests/scheduler-bridge.test.ts（>=20 个独立离线 test，全部使用系统临时 git 仓 + 本地 Node mock CLI / mock bridge，零真实模型、零网络），覆盖：cli-run-task 正反例（quota 切候选、auth 立即停、无 estimate 可写 auditor 被 assertAllAuditorsReadOnly 硬拒）、bridge-command sync/async/blocked/坏 JSON/8787 禁连端口、manual-bridge outbox 且零伪造 agent-runs.jsonl、预算 reserve 拒绝不启动进程与执行异常最坏结算、runEnqueuePreflightChecks 正反例、独立 worktree 与审计只读 clone 篡改检出、dry-run 零写入、零交叉导入 Wave 1A/1B 守卫。留存先红（exit 1）→ 后绿（exit 0）原件；跑通定向回归（scheduler-bridge/dual-seat/run/run-budget/delivery-check/task-preflight）、npm run typecheck、npm run docs:check 与 OP-008 独占完整 /usr/bin/time -p npm run check（pre/mid/post ps 采样）真实 exit 0。",
+      "evidence": "docs/engineering/evidence/PF-SCHED-BRIDGE-01/C4-tests-and-full-check.md"
+    },
+    {
+      "id": "C5",
+      "statement": "极窄写集、机械自检、十节回执与 READY_FOR_REVIEW 本地交付提交。相对 ${PF_SETUP_OID:?} 的 git -c core.quotePath=false diff --name-status --no-renames 严格仅含本任务 allowed_paths 5 类路径，无新依赖/二进制/符号链接，git diff --check ${PF_SETUP_OID:?} exit 0；实跑 task validate、task preflight、receipt check 与 delivery check --base=${PF_SETUP_OID:?} --json 全 exit 0；十节回执含自决/人工复核/经验检查（OP-010/OP-011/OP-012），状态仅标 READY_FOR_REVIEW，本地分支提交交付 D_1C，不碰 main/gate/push。",
+      "evidence": "docs/engineering/evidence/PF-SCHED-BRIDGE-01/C5-scope-and-delivery.md"
+    }
+  ],
+  "non_goals": [
+    "不实现状态机 reducer、写集冲突或 12 类反馈路由（归属 Wave 1A PF-SCHED-CORE-01）。",
+    "不实现事件账本持久化、CAS 锁或 OP-008 锁（归属 Wave 1B PF-SCHED-STORE-01）。",
+    "不修改 src/cli.ts 或实现 flow sched CLI 解析（归属 Wave 2 PF-SCHED-CLI-01）。",
+    "不调用真实模型/网络/真实 DSH 宿主，不探测 8787/8812 端口，不伪造 agent-runs.jsonl，不修改既有源码或测试。"
+  ],
+  "estimate": {
+    "minutes": 90,
+    "extensionMinutes": 30,
+    "basis": "pf-sched-bridge.v1 协议 + 本地隔离 worktree/只读 clone/预算/预检/交付检查真实复用接线 + >=20 离线 mock 集成测试 + 独占全量 check。",
+    "confidence": "high"
+  },
+  "delivery": {
+    "requireCommit": true,
+    "checkReturn": true,
+    "base": "HEAD"
+  },
+  "output_schema": {
+    "sections": [
+      "一句话结果",
+      "变更文件",
+      "逐条判据结论",
+      "验证证据",
+      "未验证",
+      "自决记录",
+      "需要人工复核",
+      "需要决定",
+      "经验系统交付检查",
+      "本次发现"
+    ],
+    "receipt": "docs/engineering/tasks/交付-PF-SCHED-BRIDGE-01.md",
+    "format": "delivery_receipt",
+    "status_values": [
+      "READY_FOR_REVIEW",
+      "DONE_WITH_UNVERIFIED",
+      "BLOCKED"
+    ],
+    "max_words": 3500
+  },
+  "experience": {
+    "note": "2026-12-24 在仓库根只读执行三源 `lesson suggest --include-kit`（builder + src/commands + 预算；builder + src/core + 测试；均 exit 0）：operator.state=ok（entries=12），project 命中 L-001，kit.state=unavailable（/Applications/My_everything/dsh/多Agent动态并行工程启动包/06-通用经验 不存在，未检索，不称无匹配）。选入 OP-010、OP-011、OP-012；拒绝 OP-003、OP-009、L-001。",
+    "candidates": [
+      {
+        "id": "OP-010",
+        "rule": "输入与账本预检失败用 `RunInputError`（exit 2、input 错误结构）；reserve 拒绝与 settle 失败/超支折叠进 `RunResult.budget`（ok=false、CLI exit 1、保留 `budget.error.code` 与每 attempt 记录）并停止后续候选，避免把运行期拒绝误报成参数错误或丢失稳定 code。",
+        "why": "严格区分配置/入参错误与运行期 budget_denied，返回稳定 budgetError.code 供上层路由暂停整批。",
+        "hit": "operator; tag 预算",
+        "evidence": "operator ledger OP-010；2026-12-24 `lesson suggest --include-kit --role=builder --path=src/commands --tag=预算 --limit=6 --json`"
+      },
+      {
+        "id": "OP-011",
+        "rule": "把预算绑定作为既有冻结计划事件的可选元数据持久化（不改 reducer），在每条 launch 的 worktree/journal/spawn 之前按稳定 requestId reserve（初始受理的 reserve 要早于 job ledger/journal 分区创建），只在显式观察结束/取消/takeover 时用缺 usage+incomplete 的最坏全额 settle，失败则以带稳定 gate code 的 intervention 停车。",
+        "why": "锁定 reserve 必须早于 worktree/spawn 副作用，并在异常终止时做最坏全额 settle。",
+        "hit": "operator; tag 预算",
+        "evidence": "operator ledger OP-011；2026-12-24 `lesson suggest --include-kit --role=builder --path=src/commands --tag=预算 --limit=6 --json`"
+      },
+      {
+        "id": "OP-012",
+        "rule": "把可回退的 begin 放在 reserve 成功之后、所有队列/启动副作用之前，外层 catch 必须先对未清 pending 做 `completed:false` 的无 usage 最坏结算再 seal/重抛；测试该分支时不要把 ledger 放进被 precheck 要求 clean 的 workspace（会在 reserve 前就失败），可用已存在但只读(0555) 的 evidence root 触发 begin 建目录失败，从而无需内部 hook 地覆盖 begin-after-reserve。",
+        "why": "指导 executeScheduledDispatch 外层 try/finally 异常最坏结算及离线黑盒测试构造（ledger 与干净 worktree 分离）。",
+        "hit": "operator; tag 预算",
+        "evidence": "operator ledger OP-012；2026-12-24 `lesson suggest --include-kit --role=builder --path=src/commands --tag=预算 --limit=6 --json`"
+      }
+    ],
+    "rejected": [
+      {
+        "id": "OP-003",
+        "reason": "git hooks 路径经验；本任务不安装或修改 git hooks。"
+      },
+      {
+        "id": "OP-009",
+        "reason": "封存临时锁删除顺序经验；归属 Wave 1B 存储锁任务。"
+      },
+      {
+        "id": "L-001",
+        "reason": "双入口纯函数一致性经验；本任务已直接复用 runTask/preflightTaskPackage/runDeliveryCheck，且单任务候选限 3 条优先选预算生命线 3 条。"
+      }
+    ]
+  },
+  "doc_impact": {
+    "note": "设计合同 docs/engineering/plans/next-phase-20261224/SCHED-CONTRACT.md 已随 setup 提交 S 冻结；本任务仅交付执行桥接源码、离线测试、证据与回执，不修改 README.md 或其他文档。"
+  },
+  "decision": {
+    "needs": "lead",
+    "blocking": true,
+    "question": "是否审签 PF-SCHED-BRIDGE-01 并与 SCHED-CONTRACT.md 及同批另 4 份任务冻结入 setup 提交 S 后与 Wave 1A/1B 三路并行派工？",
+    "options": [
+      "A（审签迁入冻结 S 并三路并行派发 Wave 1A/1B/1C）",
+      "B（调整 SCHED-CONTRACT.md §5 桥接/隔离接口后再签收）"
+    ],
+    "recommendation": "A：Wave 1C 与 1A/1B 写集零重叠、零交叉导入，三层后端与 F1 级只读硬门均可全离线测透。",
+    "consequence": "签收仅授权离线实现与交付 READY_FOR_REVIEW，不替代 Wave 2 集成、Wave 3 独立审计、gate 或 push。"
+  },
+  "authoring": {
+    "seat": "agy neon xhigh",
+    "output_ref": "agy-neon-xhigh/PF-SCHED-BRIDGE-01/v1",
+    "content_sha256": "70f975f351a6f68ff4647af20d0abc674b63597e940d8f0c0a2304c98f6c7563",
+    "waiver": {
+      "approval_ref": "owner-session-2026-12-23-planner-agy-neon-xhigh (负责人2026-12-23会话指示改用 agy neon xhigh 做 planner)",
+      "reason": "负责人 2026-12-23 在会话中明确指示：『之后planner 没有astra了，用agy的neon xhigh做planner吧』。本任务包与任务书由 agy neon xhigh 实际起草，不冒充 Astra，亦不替代 lead 审签、独立审计或 gate。",
+      "substitute": "agy neon xhigh"
+    }
+  }
+}

@@ -1,0 +1,252 @@
+{
+  "id": "PF-SCHED-STORE-01",
+  "title": "离线调度器事件账本、CAS 幂等、Claim 租约恢复与全量独占锁（src/core/scheduler-store.ts）",
+  "plan_version": 1,
+  "preparation_status": "prepared",
+  "depends_on_steps": [],
+  "role": "builder",
+  "owner": "builder-sched-store-01",
+  "reviewer": "lead",
+  "risk": "L2",
+  "review_level": "L2",
+  "read_only": false,
+  "repo": {
+    "path": "/Applications/My_everything/dsh/project-flow",
+    "branch": "main",
+    "head": "a5f12d422b028b76a0eae96b81f78a85c0332093",
+    "tree": "fcb4a511a273a3b8cccd6a75fb3adfcb55b3b273"
+  },
+  "objective": "按已冻结设计合同 docs/engineering/plans/next-phase-20261224/SCHED-CONTRACT.md（§1、§2、§4）实现调度器持久化存储、跨进程互斥、CAS 幂等追加、任务 claim/lease 崩溃恢复原语以及 OP-008 全量门禁独占槽（src/core/scheduler-store.ts）。作为 Wave 1 三路并行子任务之一（与 PF-SCHED-CORE-01、PF-SCHED-BRIDGE-01 写集零重叠且零交叉 import），严格复用既有 src/core/lock.ts（withLock）、src/core/atomic.ts（writeFileAtomic）与 src/core/job-journal.ts（deriveProjectKey），所有持久化文件仅落在显式 --state-dir 内（绝不污染主仓工作树）；严格保证同 eventId 幂等、异 payload 报 EVENT_CONFLICT、expectedStateVersion 失配报 CAS_CONFLICT、损坏尾行 fail-closed 报 CORRUPT_JOURNAL 并定位行号；OP-008 全量独占槽以 0o600 O_CREAT|O_EXCL 建锁，仅同 UID + 死 PID (ESRCH) + >=300s 时允许单次安全回收，释放核验 token 防误删他人锁。补充 >=20 个离线测试（含多子进程真实并发争用）于 tests/scheduler-store.test.ts，保留先红后绿原件与 OP-008 独占 npm run check exit 0，仅在本地分支提交 READY_FOR_REVIEW。",
+  "dependencies": [
+    "前序冻结：lead 审签 docs/engineering/plans/next-phase-20261224/SCHED-CONTRACT.md 与本批 5 对正式任务包/书并提交单一冻结 setup 提交 S。",
+    "Wave 1 并行隔离：本包与 PF-SCHED-CORE-01、PF-SCHED-BRIDGE-01 在同一基线 S 上并行开工；严禁 import scheduler.ts、scheduler-router.ts、scheduler-bridge.ts、scheduler-exec.ts，采用合同 §4 精确结构兼容类型确保独立通过 npm run typecheck 与 npm run check。",
+    "开工前必须核对 lead 派工绑定的 PF_SETUP_OID（S 完整 40 位 OID）与独立干净工作树绝对路径 PF_WORKTREE；缺绑定或工作树非 clean 立即停报 BLOCKED。",
+    "停止点：若发现需要改动 src/cli.ts、src/core/lock.ts、src/core/atomic.ts 或任何既有文件，立即停报 lead，严禁自行扩权。"
+  ],
+  "required_reading": [
+    {
+      "path": "AGENTS.md",
+      "section": "角色权限、写集边界、经验闭环与硬规则"
+    },
+    {
+      "path": "skills/project-flow-builder/SKILL.md",
+      "section": "builder 施工、证据落仓、十节回执与机械自检流程"
+    },
+    {
+      "path": "docs/engineering/plans/next-phase-20261224/SCHED-CONTRACT.md",
+      "section": "§1 已锁定决策、§2 零交叉导入硬规则、§4 Wave 1B 存储布局/导出符号/错误码/租约/OP-008 锁合同"
+    },
+    {
+      "path": "src/core/lock.ts",
+      "section": "withLock、LockError、token 校验与 stale 回收纪律（直接复用，只读不改）"
+    },
+    {
+      "path": "src/core/atomic.ts",
+      "section": "writeFileAtomic 原子写盘实现（直接复用，只读不改）"
+    },
+    {
+      "path": "src/core/job-journal.ts",
+      "section": "deriveProjectKey / resolveProjectKey 跨工作树稳定项目标识（只读参考/复用，不修改）"
+    }
+  ],
+  "allowed_paths": [
+    "src/core/scheduler-store.ts",
+    "tests/scheduler-store.test.ts",
+    "docs/engineering/evidence/PF-SCHED-STORE-01/**",
+    "docs/engineering/tasks/交付-PF-SCHED-STORE-01.md"
+  ],
+  "forbidden_paths": [
+    ".git/**",
+    ".worktrees/**",
+    "src/cli.ts",
+    "src/commands/**",
+    "src/tools/**",
+    "src/core/scheduler.ts",
+    "src/core/scheduler-router.ts",
+    "src/core/scheduler-bridge.ts",
+    "src/core/lock.ts",
+    "src/core/atomic.ts",
+    "src/core/job-journal.ts",
+    "src/core/managed-job.ts",
+    "src/core/cli-loop.ts",
+    "src/core/dual-seat.ts",
+    "src/core/glob.ts",
+    "src/core/models.ts",
+    "src/core/run-continue.ts",
+    "src/core/run-budget.ts",
+    "src/core/task-package.ts",
+    "src/core/progress.ts",
+    "tests/scheduler-core.test.ts",
+    "tests/scheduler-bridge.test.ts",
+    "tests/scheduler-e2e.test.ts",
+    "tests/lock.test.ts",
+    "tests/atomic.test.ts",
+    "tests/job-journal.test.ts",
+    "tests/cli.test.ts",
+    "tests/json-contract.test.ts",
+    "dsh-pf-route-config/**",
+    "plugin/**",
+    "skills/**",
+    "scripts/**",
+    "package.json",
+    "package-lock.json",
+    "tsconfig.json",
+    "tsconfig.build.json",
+    ".flow.json",
+    "gate.json",
+    "models.json",
+    "models.example.json",
+    "README.md",
+    "docs/DESIGN.md",
+    "docs/kit/**",
+    "docs/engineering/plans/**",
+    "docs/engineering/review/**",
+    "docs/engineering/ledger/**",
+    "docs/engineering/experience/**",
+    "docs/engineering/audit/**",
+    "docs/engineering/tasks/PF-SCHED-STORE-01.task.json",
+    "docs/engineering/tasks/任务书-PF-SCHED-STORE-01.md",
+    "docs/engineering/tasks/PF-SCHED-CORE-01.task.json",
+    "docs/engineering/tasks/任务书-PF-SCHED-CORE-01.md",
+    "docs/engineering/tasks/交付-PF-SCHED-CORE-01.md",
+    "docs/engineering/evidence/PF-SCHED-CORE-01/**",
+    "docs/engineering/tasks/PF-SCHED-BRIDGE-01.task.json",
+    "docs/engineering/tasks/任务书-PF-SCHED-BRIDGE-01.md",
+    "docs/engineering/tasks/交付-PF-SCHED-BRIDGE-01.md",
+    "docs/engineering/evidence/PF-SCHED-BRIDGE-01/**",
+    "docs/engineering/tasks/PF-SCHED-CLI-01.task.json",
+    "docs/engineering/tasks/任务书-PF-SCHED-CLI-01.md",
+    "docs/engineering/tasks/交付-PF-SCHED-CLI-01.md",
+    "docs/engineering/evidence/PF-SCHED-CLI-01/**",
+    "docs/engineering/tasks/PF-SCHED-MVP1-AUD.task.json",
+    "docs/engineering/tasks/任务书-PF-SCHED-MVP1-AUD.md",
+    "docs/engineering/tasks/交付-PF-SCHED-MVP1-AUD.md",
+    "docs/engineering/evidence/PF-SCHED-MVP1-AUD/**"
+  ],
+  "criteria": [
+    {
+      "id": "C1",
+      "statement": "Append-only 事件账本、CAS 乐观锁、幂等追加与损坏容错（src/core/scheduler-store.ts）。按 SCHED-CONTRACT.md §4 导出 SCHED_STORE_SCHEMA_VERSION、SchedulerStoreError（含全部 11 个稳定错误码）、initSchedulerStore、openSchedulerStore 与 SchedulerStore。initSchedulerStore 原子写入 meta.json 与初始事件，遇已初始化目录抛 STATE_DIR_ALREADY_EXISTS 绝不覆盖；appendEvent 经 src/core/lock.ts withLock(<stateDir>/locks/journal.lock) 互斥写入 sched-events.jsonl 并 fsyncSync：同 eventId 且 canonical payload 摘要一致返回 { action: 'idempotent' } 不重写行，同 eventId 异 payload 抛 EVENT_CONFLICT，expectedStateVersion 失配抛 CAS_CONFLICT；readEvents 严格校验每行 JSON 与 seq 连续性，遇到截断/损坏行抛 CORRUPT_JOURNAL 且附带精确 1-based lineNumber，绝不静默跳过；writeStateSnapshot 与 writeEscalationFile 经 src/core/atomic.ts writeFileAtomic 原子落盘。",
+      "evidence": "docs/engineering/evidence/PF-SCHED-STORE-01/C1-event-journal.md"
+    },
+    {
+      "id": "C2",
+      "statement": "任务 Claim/Lease 生命周期与崩溃恢复检测原语（src/core/scheduler-store.ts）。实现 claimTaskLease（0o600 原子写 <stateDir>/claims/<taskId>.claim.json，同任务已有未释放租约抛 LEASE_CONFLICT）、renewTaskLease（校验 token 匹配后延长 leaseExpiresAt）、releaseTaskLease（仅 token 匹配才删除，防误删他人租约）、listClaimLeases 与 inspectStaleClaims({ now, isPidAlive })：仅当 !isPidAlive(ownerPid) 或 now >= leaseExpiresAt 时输出 StaleClaimRecoveryItem（携带精确三步顺序 ['claim_revoked', 'process_reaped', 'worktree_frozen'] 与 quarantineLateOutput: true）；活跃未过期租约绝不误回收，纯观测绝不擅自删文件。",
+      "evidence": "docs/engineering/evidence/PF-SCHED-STORE-01/C2-claim-lease-recovery.md"
+    },
+    {
+      "id": "C3",
+      "statement": "OP-008 全局全量门禁独占槽（src/core/scheduler-store.ts）。导出 FULL_CHECK_LOCK_STALE_MS = 300_000、acquireFullCheckSlot、releaseFullCheckSlot、inspectFullCheckSlot。操作 <stateDir>/locks/full-check.lock（0o600 O_CREAT|O_EXCL JSON：{ schemaVersion:1, pid, uid, ownerId, taskId, token, acquiredAt }）：获取前先调 probeActiveTestProcs（若发现非空外部测试进程立即抛 FULL_CHECK_CONTENDED）；EEXIST 时读取已有锁——损坏锁抛 FULL_CHECK_LOCK_CORRUPT 绝不自动删，活进程/异 UID/未满 300s 抛 FULL_CHECK_CONTENDED，仅当同 UID + !isPidAlive(pid) + ageMs >= 300_000 时允许单次安全回收并在 handle.reclaimedStale 记录旧锁；releaseFullCheckSlot 严格核对 token 匹配才 unlink，并在 finally 兜底不掩盖原错（OP-009）。",
+      "evidence": "docs/engineering/evidence/PF-SCHED-STORE-01/C3-full-check-lock.md"
+    },
+    {
+      "id": "C4",
+      "statement": "多进程并发争用测试、先红后绿落仓与 OP-008 独占全量门禁。新增 tests/scheduler-store.test.ts（>=20 个独立离线 test），覆盖：init/open 重复初始化拒绝、真实多子进程并发 appendEvent CAS 争用（仅一胜者成功、败者 CAS_CONFLICT 且账本零损坏）、同 eventId 幂等/冲突、截断尾行 CORRUPT_JOURNAL 行号定位、claim/renew/release 错 token 拒绝与死 PID/过期租约 inspectStaleClaims、OP-008 双子进程真实互斥争用、外部测试进程探测拒绝、死 PID >=300s 同 UID 安全回收与损坏锁拒绝，以及零交叉导入 Wave 1A/1C 守卫。留存先红（exit 1）→ 后绿（exit 0）原件日志；跑通定向测试（scheduler-store/lock/atomic/job-journal）、npm run typecheck、npm run docs:check 与 OP-008 独占完整 /usr/bin/time -p npm run check（pre/mid/post ps 采样）真实 exit 0。",
+      "evidence": "docs/engineering/evidence/PF-SCHED-STORE-01/C4-tests-and-full-check.md"
+    },
+    {
+      "id": "C5",
+      "statement": "极窄写集、机械自检、十节回执与 READY_FOR_REVIEW 本地交付提交。相对 ${PF_SETUP_OID:?} 的 git -c core.quotePath=false diff --name-status --no-renames 严格仅含本任务 allowed_paths 4 类路径，无新依赖/二进制/符号链接，git diff --check ${PF_SETUP_OID:?} exit 0；实跑 task validate、task preflight、receipt check 与 delivery check --base=${PF_SETUP_OID:?} --json 全 exit 0；十节回执含自决/人工复核/经验检查（OP-008/OP-009/OP-003），状态仅标 READY_FOR_REVIEW，本地分支提交交付 D_1B，不碰 main/gate/push。",
+      "evidence": "docs/engineering/evidence/PF-SCHED-STORE-01/C5-scope-and-delivery.md"
+    }
+  ],
+  "non_goals": [
+    "不实现任务状态机 reducer 或 12 类反馈路由（归属 Wave 1A PF-SCHED-CORE-01）。",
+    "不实现桥接协议、git worktree、只读审计 clone 或执行器调用（归属 Wave 1C PF-SCHED-BRIDGE-01）。",
+    "不修改 src/cli.ts、src/core/lock.ts、src/core/atomic.ts 或任何既有文件，不新增依赖。",
+    "不创建常驻后台定时器或守护进程，不执行 merge/gate/push。"
+  ],
+  "estimate": {
+    "minutes": 75,
+    "extensionMinutes": 30,
+    "basis": "事件账本 CAS/幂等 + 租约恢复原语 + OP-008 独占槽 + >=20 离线含多进程并发测试 + 独占全量 check。",
+    "confidence": "high"
+  },
+  "delivery": {
+    "requireCommit": true,
+    "checkReturn": true,
+    "base": "HEAD"
+  },
+  "output_schema": {
+    "sections": [
+      "一句话结果",
+      "变更文件",
+      "逐条判据结论",
+      "验证证据",
+      "未验证",
+      "自决记录",
+      "需要人工复核",
+      "需要决定",
+      "经验系统交付检查",
+      "本次发现"
+    ],
+    "receipt": "docs/engineering/tasks/交付-PF-SCHED-STORE-01.md",
+    "format": "delivery_receipt",
+    "status_values": [
+      "READY_FOR_REVIEW",
+      "DONE_WITH_UNVERIFIED",
+      "BLOCKED"
+    ],
+    "max_words": 3500
+  },
+  "experience": {
+    "note": "2026-12-24 在仓库根只读执行三源 `lesson suggest --include-kit`（builder + src/core + 测试；exit 0）：operator.state=ok（entries=12），project 命中 L-001，kit.state=unavailable（/Applications/My_everything/dsh/多Agent动态并行工程启动包/06-通用经验 不存在，未检索，不称无匹配）。选入 OP-008、OP-009、OP-003；拒绝 L-001、OP-012。",
+    "candidates": [
+      {
+        "id": "OP-008",
+        "rule": "全量测试门禁必须在独占且无重复进程的负载环境下运行；每次只保留一个全量 check 进程，其余会话先等待或分时复跑，失败时先核对并发进程再归因代码",
+        "why": "既指导 C3 `FullCheckExclusiveSlot` 独占锁与外部测试进程采样设计，又约束 C4 交付前独占全量 check 执行。",
+        "hit": "operator; tag 测试",
+        "evidence": "operator ledger OP-008；2026-12-24 `lesson suggest --include-kit --role=builder --path=src/core --tag=测试 --limit=6 --json`"
+      },
+      {
+        "id": "OP-009",
+        "rule": "临时锁文件必须在写 manifest 之后、读取最终快照/自验之前删除（finally 保留兜底），并用真实封存到 verify 的回归测试固定该顺序。",
+        "why": "journal 锁与 full-check 锁必须遵循写完/验 token 后及时释放且 finally 兜底不掩盖异常的顺序纪律。",
+        "hit": "operator; tag 测试",
+        "evidence": "operator ledger OP-009；2026-12-24 `lesson suggest --include-kit --role=builder --path=src/core --tag=测试 --limit=6 --json`"
+      },
+      {
+        "id": "OP-003",
+        "rule": "git 在 linked worktree 里执行的是 common hooks（`git rev-parse --git-path hooks`），不是该 worktree 的 git-dir；安装路径必须用 git 实际读取的 hooks 路径，而令牌/授权文件才按 worktree 的 git-dir 分开放。",
+        "why": "提醒跨 worktree 共享状态（stateDir 锁/账本）与单工作树局部状态必须清晰隔离，通过显式 stateDir 与 projectKey 绑定而非混写工作树。",
+        "hit": "operator; tag 测试",
+        "evidence": "operator ledger OP-003；2026-12-24 `lesson suggest --include-kit --role=builder --path=src/core --tag=测试 --limit=6 --json`"
+      }
+    ],
+    "rejected": [
+      {
+        "id": "L-001",
+        "reason": "跨入口判定一致性经验；本任务为单点持久化存储层，复用 lock.ts/atomic.ts 即可。"
+      },
+      {
+        "id": "OP-012",
+        "reason": "预算 reserve/begin/settle 接线经验；归属 Wave 1C 执行层，本存储任务不调预算闸。"
+      }
+    ]
+  },
+  "doc_impact": {
+    "note": "设计合同 docs/engineering/plans/next-phase-20261224/SCHED-CONTRACT.md 已随 setup 提交 S 冻结；本任务仅交付存储模块、单测、证据与交付回执，不修改 README.md 或其他文档。"
+  },
+  "decision": {
+    "needs": "lead",
+    "blocking": true,
+    "question": "是否审签 PF-SCHED-STORE-01 并与 SCHED-CONTRACT.md 及同批另 4 份任务冻结入 setup 提交 S 后与 Wave 1A/1C 三路并行派工？",
+    "options": [
+      "A（审签迁入冻结 S 并三路并行派发 Wave 1A/1B/1C）",
+      "B（调整 SCHED-CONTRACT.md §4 锁/存储接口后再签收）"
+    ],
+    "recommendation": "A：Wave 1B 与 1A/1C 写集零重叠、零交叉导入，可并行完成并通过真实多进程并发测试。",
+    "consequence": "签收仅授权离线实现与交付 READY_FOR_REVIEW，不替代 Wave 2 集成、Wave 3 独立审计、gate 或 push。"
+  },
+  "authoring": {
+    "seat": "agy neon xhigh",
+    "output_ref": "agy-neon-xhigh/PF-SCHED-STORE-01/v1",
+    "content_sha256": "70142351c93fe9848baae290af244af923ce788ebc1cd3150714af6855518d32",
+    "waiver": {
+      "approval_ref": "owner-session-2026-12-23-planner-agy-neon-xhigh (负责人2026-12-23会话指示改用 agy neon xhigh 做 planner)",
+      "reason": "负责人 2026-12-23 在会话中明确指示：『之后planner 没有astra了，用agy的neon xhigh做planner吧』。本任务包与任务书由 agy neon xhigh 实际起草，不冒充 Astra，亦不替代 lead 审签、独立审计或 gate。",
+      "substitute": "agy neon xhigh"
+    }
+  }
+}

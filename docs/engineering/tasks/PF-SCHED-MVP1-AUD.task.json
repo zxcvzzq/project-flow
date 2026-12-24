@@ -1,0 +1,254 @@
+{
+  "id": "PF-SCHED-MVP1-AUD",
+  "title": "独立只读整批审计 · 离线调度器 flow sched 四包合并交付统一验收",
+  "plan_version": 1,
+  "preparation_status": "prepared",
+  "depends_on_steps": [
+    "PF-SCHED-CORE-01",
+    "PF-SCHED-STORE-01",
+    "PF-SCHED-BRIDGE-01",
+    "PF-SCHED-CLI-01"
+  ],
+  "role": "auditor",
+  "owner": "auditor-sched-mvp1",
+  "reviewer": "lead",
+  "risk": "L3",
+  "review_level": "L3",
+  "read_only": true,
+  "repo": {
+    "path": "/Applications/My_everything/dsh/project-flow",
+    "branch": "main",
+    "head": "a5f12d422b028b76a0eae96b81f78a85c0332093",
+    "tree": "fcb4a511a273a3b8cccd6a75fb3adfcb55b3b273"
+  },
+  "objective": "对离线调度器 MVP-1 整批四个实现任务（Wave 1 并行三包 PF-SCHED-CORE-01、PF-SCHED-STORE-01、PF-SCHED-BRIDGE-01 与 Wave 2 唯一接线包 PF-SCHED-CLI-01）合并后的最终交付提交 D_SCHED 执行唯一整批独立只读审计。本审计与四份实现任务同批起草、同批审签；派审前必须由 lead 显式绑定全部 7 个运行时变量（PF_SCHED_D_OID、PF_SCHED_D_TREE、PF_SCHED_S_OID、PF_SCHED_S_W2_OID、PF_SCHED_WAVE1_OIDS、PF_SCHED_WORKTREE、PF_SCHED_AUD_SETUP_OID），严禁编造任何 SHA。核心核验：拓扑与写集纯净、SCHED-CONTRACT.md 全部接口与已定决策逐项落地、状态机/入队硬闸/写集互斥、全部 12 类反馈路由正反例（重点复验 auth_failed 绝不切模型、audit_accepted 绝不自动 merge/gate/push、CHANGES_REQUESTED 必生成 EscalationPacket(target:'planner')、机械失败原地重试 <=2、writable auditor 无 estimate 亦必硬拒）、sched-events.jsonl CAS 并发/幂等/损坏尾行、死租约 recover + 迟到产出隔离、OP-008 full-check.lock 互斥、三层桥接零伪造 agent-runs.jsonl 与零 8787/8812 探测、activePolls=0、status 与 --dry-run 零写入快照、四包红→绿原件落仓、既有 CLI 守卫回归以及干净 D_SCHED 树 OP-008 独占完整 npm run check 真实 exit 0。全程严格只读，allowed_paths 仅含本审计回执与审计证据目录，出具严格三选一结论（ACCEPTED_WITH_LIMITATION / CHANGES_REQUESTED / BLOCKED）。",
+  "dependencies": [
+    "同批起草与整批统一验收：本 AUD 与 SCHED-CONTRACT.md 及 4 个实现任务同批交 lead 审签冻结入 S，待 Wave 1 三包合入 S_W2 且 Wave 2 交付 D_SCHED 后派审。",
+    "派审前必须由 lead 显式绑定全部 7 项：PF_SCHED_D_OID（D_SCHED 完整 40 位 OID）、PF_SCHED_D_TREE（D_SCHED^{tree}）、PF_SCHED_S_OID（初始冻结 setup S 完整 40 位 OID）、PF_SCHED_S_W2_OID（Wave 1 合入集成基线 S_W2 完整 40 位 OID）、PF_SCHED_WAVE1_OIDS（Wave 1 三交付提交 OID 列表）、PF_SCHED_WORKTREE（干净只读 D_SCHED 工作树绝对路径）与 PF_SCHED_AUD_SETUP_OID（本审计自身机械自检基线 OID）。缺任一绑定、血缘断裂或工作树非 clean 立即报 BLOCKED。",
+    "独立性与只读边界：auditor 须独立于全部 4 个 builder、planner（agy neon xhigh）与 lead；严禁改写源码/测试/合同/旧证据，不跑 gate、不 commit/merge/push。"
+  ],
+  "required_reading": [
+    {
+      "path": "AGENTS.md",
+      "section": "角色权限、独立只读审计边界、经验闭环与硬规则"
+    },
+    {
+      "path": "skills/project-flow-auditor/SKILL.md",
+      "section": "独立只读审计取证、三选一结论与回执格式"
+    },
+    {
+      "path": "docs/engineering/plans/next-phase-20261224/SCHED-CONTRACT.md",
+      "section": "全文：已锁定决策、既有复用、Wave 1/2 全部导出接口、12 类路由、存储/锁/桥接/CLI 契约与安全边界"
+    },
+    {
+      "path": "docs/engineering/tasks/PF-SCHED-CORE-01.task.json",
+      "section": "Wave 1A 合同与 allowed_paths（只读）"
+    },
+    {
+      "path": "docs/engineering/tasks/PF-SCHED-STORE-01.task.json",
+      "section": "Wave 1B 合同与 allowed_paths（只读）"
+    },
+    {
+      "path": "docs/engineering/tasks/PF-SCHED-BRIDGE-01.task.json",
+      "section": "Wave 1C 合同与 allowed_paths（只读）"
+    },
+    {
+      "path": "docs/engineering/tasks/PF-SCHED-CLI-01.task.json",
+      "section": "Wave 2 合同与 allowed_paths（只读）"
+    }
+  ],
+  "allowed_paths": [
+    "docs/engineering/tasks/交付-PF-SCHED-MVP1-AUD.md",
+    "docs/engineering/evidence/PF-SCHED-MVP1-AUD/**"
+  ],
+  "forbidden_paths": [
+    ".git/**",
+    ".worktrees/**",
+    "src/**",
+    "tests/**",
+    "dsh-pf-route-config/**",
+    "plugin/**",
+    "skills/**",
+    "scripts/**",
+    "package.json",
+    "package-lock.json",
+    "tsconfig.json",
+    "tsconfig.build.json",
+    ".flow.json",
+    "gate.json",
+    "models.json",
+    "models.example.json",
+    "README.md",
+    "docs/DESIGN.md",
+    "docs/kit/**",
+    "docs/engineering/plans/**",
+    "docs/engineering/review/**",
+    "docs/engineering/ledger/**",
+    "docs/engineering/experience/**",
+    "docs/engineering/audit/**",
+    "docs/engineering/tasks/PF-SCHED-CORE-01.task.json",
+    "docs/engineering/tasks/任务书-PF-SCHED-CORE-01.md",
+    "docs/engineering/tasks/交付-PF-SCHED-CORE-01.md",
+    "docs/engineering/evidence/PF-SCHED-CORE-01/**",
+    "docs/engineering/tasks/PF-SCHED-STORE-01.task.json",
+    "docs/engineering/tasks/任务书-PF-SCHED-STORE-01.md",
+    "docs/engineering/tasks/交付-PF-SCHED-STORE-01.md",
+    "docs/engineering/evidence/PF-SCHED-STORE-01/**",
+    "docs/engineering/tasks/PF-SCHED-BRIDGE-01.task.json",
+    "docs/engineering/tasks/任务书-PF-SCHED-BRIDGE-01.md",
+    "docs/engineering/tasks/交付-PF-SCHED-BRIDGE-01.md",
+    "docs/engineering/evidence/PF-SCHED-BRIDGE-01/**",
+    "docs/engineering/tasks/PF-SCHED-CLI-01.task.json",
+    "docs/engineering/tasks/任务书-PF-SCHED-CLI-01.md",
+    "docs/engineering/tasks/交付-PF-SCHED-CLI-01.md",
+    "docs/engineering/evidence/PF-SCHED-CLI-01/**",
+    "docs/engineering/tasks/PF-SCHED-MVP1-AUD.task.json",
+    "docs/engineering/tasks/任务书-PF-SCHED-MVP1-AUD.md"
+  ],
+  "criteria": [
+    {
+      "id": "C1",
+      "statement": "七项派审绑定、整批血缘拓扑与 CLI 帮助边界审查。独立实跑只读 git 命令核验 lead 绑定的 `${PF_SCHED_D_OID:?}`（`D_SCHED`）、`${PF_SCHED_D_TREE:?}`、`${PF_SCHED_S_OID:?}`（`S`）、`${PF_SCHED_S_W2_OID:?}`（`S_W2`）、`${PF_SCHED_WAVE1_OIDS:?}` 与 `${PF_SCHED_WORKTREE:?}`：确认 HEAD/tree 匹配、`S` → Wave 1 三提交 → `S_W2` → `D_SCHED` 祖先链完整、工作树 clean 且 `D_SCHED` 未提前合入 `main`。实跑 `node src/cli.ts help` 与 `node src/cli.ts help sched` 核验所有帮助表述诚实（无未实现功能宣称、无常驻定时器宣称、无 OS 沙箱夸大），并核验 `git diff S D_SCHED -- src/cli.ts` 仅最小接线、零改既有其他命令。缺任一绑定或血缘异常立即报 `BLOCKED`。",
+      "evidence": "docs/engineering/evidence/PF-SCHED-MVP1-AUD/C1-binding-and-cli-boundary.md"
+    },
+    {
+      "id": "C2",
+      "statement": "纯状态机、入队 6 项硬闸与写集静态互斥独立复跑。在系统临时目录编写并运行独立只读验证脚本针对干净 `D_SCHED` 树实测：① `src/core/scheduler.ts` 与 `src/core/scheduler-router.ts` 零 `node:fs`/`node:child_process`/壁钟/定时器；② `flow sched enqueue` 严格拒绝缺失 `approvalRef`、计划字节 SHA-256 失配、canonical 摘要不符、缺少配对只读审计任务、环依赖与不支持中置通配符；③ 2 个无写集重叠并行 builder 同时可 claim（遵循默认 `maxParallelBuilders=2`、上限 4 拒绝 5），第 3 个共享文件 builder 被 `detectWriteSetConflicts` 准确互斥阻塞，同一事件序列重复 replay 字节一致。",
+      "evidence": "docs/engineering/evidence/PF-SCHED-MVP1-AUD/C2-core-enqueue-and-writeset.md"
+    },
+    {
+      "id": "C3",
+      "statement": "全部 12 类反馈路由正反例与五条硬闸独立复跑。针对干净 `D_SCHED` 树独立实跑全部 12 类 `FeedbackKind` 正反例，逐项核实：① `auth_failed` 立即停止转 `escalated_user` 且 `switchModelTo === null`（绝不切候选模型）；② `quota_exhausted` 切下一候选、池尽升 `user`；③ `mechanical_check_failed` 原地退原 builder 最多 2 次、第 3 次升 `lead`；④ `output_truncated` 复用 `src/core/run-continue.ts` `decide()` 判定续跑或停止；⑤ `audit_accepted` 仅转 `awaiting_lead_adoption` 且主仓 `main` 零改动、零自动 `gate`/`push`；⑥ `audit_changes_requested_in_scope` 一律生成 `EscalationPacket(target:'planner')` 且达 `maxReworkRounds=2` 强制转 `lead`，绝不自行放宽合同；⑦ `scope_ambiguous` / `audit_blocked` / `write_boundary_or_redline_violation` 均 fail-closed 隔离升级；⑧ `budget_denied_or_exhausted` 将批次置为 `paused_budget` 并按 OP-012 最坏结算；⑨ 无 `estimate` 的可写 auditor 候选池必被 `AUDITOR_NOT_READONLY` 硬拒。",
+      "evidence": "docs/engineering/evidence/PF-SCHED-MVP1-AUD/C3-twelve-feedback-routes.md"
+    },
+    {
+      "id": "C4",
+      "statement": "持久化账本、崩溃恢复、OP-008 独占锁与三层桥接独立复跑。针对干净 `D_SCHED` 树在系统临时目录独立实跑：① 多子进程并发 `appendEvent` CAS 争用、同 `eventId` 幂等、异 payload `EVENT_CONFLICT` 与截断尾行 `CORRUPT_JOURNAL` 行号定位；② 模拟死 PID 残留租约运行 `flow sched recover` 验证 `claim_revoked → process_reaped → worktree_frozen` 与迟到产出隔离；③ OP-008 `full-check.lock` `0o600` 双进程互斥、损坏锁不删、仅同 UID 死 PID >=300s 回收与错 token 不误删；④ `bridge-command` sync/async/未命名 `bridge_blocked`/8787 禁连端口拒绝；⑤ `manual-bridge` outbox + `flow sched feedback` 幂等回填，核验零伪造 `agent-runs.jsonl`、零常驻定时器（`activePolls: 0`）。",
+      "evidence": "docs/engineering/evidence/PF-SCHED-MVP1-AUD/C4-store-recovery-lock-and-bridge.md"
+    },
+    {
+      "id": "C5",
+      "statement": "只读零写入快照、JSON 通道纯净与全套既有守卫回归。独立在临时目录校验 `flow sched status`、`enqueue --dry-run`、`tick --dry-run`、`recover --dry-run` 前后全目录 SHA-256 零变化；核验全部 8 个子命令 `--json` 单行 stdout、空 stderr 与错参 exit 2 无堆栈；独立运行全套 15 份相关/守卫测试（`scheduler-core`/`scheduler-store`/`scheduler-bridge`/`scheduler-e2e`/`cli`/`json-contract`/`cli-automation-wiring`/`dual-seat`/`cli-loop`/`planner-intake`/`managed-job-cli`/`managed-job-budget`/`e1-four-entry`/`fixed-layout-custody`/`progress`）全部 exit 0。",
+      "evidence": "docs/engineering/evidence/PF-SCHED-MVP1-AUD/C5-cli-guards-and-readonly.md"
+    },
+    {
+      "id": "C6",
+      "statement": "四包红→绿落仓原件核查与干净 `D_SCHED` 树 OP-008 独占全量门禁真实 exit 0。核查 `D_SCHED` 提交树内 4 个 builder 证据目录均持久留存先红（exit 1）→ 后绿（exit 0）原始日志与测试数量达标（core>=28、store>=20、bridge>=20、e2e>=18，无空壳断言）；独立实跑 `npm run typecheck`、`npm run docs:check`，并按 OP-008 执行 pre/mid/post `ps` 采样确认零外部并发后，在干净 `D_SCHED` 树独占运行完整 `/usr/bin/time -p npm run check`，必须取得真实 **exit 0**（0 fail/cancelled/skipped/todo），跑后复核 `D_SCHED` 仍 clean。",
+      "evidence": "docs/engineering/evidence/PF-SCHED-MVP1-AUD/C6-red-green-and-exclusive-check.md"
+    },
+    {
+      "id": "C7",
+      "statement": "整批写集纯净、四包+本审计机械自检与严格三选一结论。独立运行 `git -c core.quotePath=false diff --name-status --no-renames S D_SCHED` 与 `git diff --check S D_SCHED`（exit 0），确认整批相对 `S` 的变更严格落在 4 个 builder `allowed_paths` 并集（新增 6 源码 + 4 测试 + 仅最小改 `src/cli.ts` + 4 证据目录 + 4 回执），既有核心/命令/旧测试/`package.json`/`README.md`/`SCHED-CONTRACT.md` 零字节改动、无新依赖/二进制/符号链接；独立复跑 4 份 builder 回执机械校验及本审计自身对 `${PF_SCHED_AUD_SETUP_OID:?}` 的 `task validate`、`receipt check`、`check-return --base=${PF_SCHED_AUD_SETUP_OID:?}` 全 exit 0；按严格三选一规则出具结论（`ACCEPTED_WITH_LIMITATION` / `CHANGES_REQUESTED` / `BLOCKED`）并完整声明离线/mock/非 OS 沙箱限制。",
+      "evidence": "docs/engineering/evidence/PF-SCHED-MVP1-AUD/C7-scope-receipts-and-verdict.md"
+    }
+  ],
+  "non_goals": [
+    "不修改任何源码、测试、合同、计划文档或 4 个 builder 的证据/回执。",
+    "不执行真实外部模型 API、真实网络配额或真实 DSH 桌面宿主 `subagent` 联调（必须明示于 limitation）。",
+    "不执行 `git commit`、`merge`、`gate` 或 `push`，不代替 lead 做最终采纳裁决。"
+  ],
+  "estimate": {
+    "minutes": 90,
+    "extensionMinutes": 30,
+    "basis": "统一独立复验 4 包合并树（核心状态机、存储锁恢复、三层桥接、8 子命令 CLI）、12 类路由正反例、15 份守卫回归、4 包写集/回执核查与干净树 OP-008 独占全量 npm run check。",
+    "confidence": "high"
+  },
+  "delivery": {
+    "requireCommit": false,
+    "checkReturn": true,
+    "base": "HEAD"
+  },
+  "output_schema": {
+    "sections": [
+      "Review conclusion",
+      "一句话结果",
+      "逐条判据结论",
+      "变更文件",
+      "验证证据",
+      "Findings",
+      "派单预算",
+      "未验证",
+      "自决记录",
+      "需要人工复核",
+      "经验系统交付检查",
+      "本次发现",
+      "需要决定",
+      "独立性记录"
+    ],
+    "receipt": "docs/engineering/tasks/交付-PF-SCHED-MVP1-AUD.md",
+    "format": "delivery_receipt",
+    "status_values": [
+      "AUDITED",
+      "BLOCKED"
+    ],
+    "max_words": 4000
+  },
+  "experience": {
+    "note": "2026-12-24 在仓库根只读执行三源 `lesson suggest --include-kit`（auditor + docs/engineering/tasks + 证据；builder + src/core + 测试；builder + src/core + 兼容；均 exit 0）：operator.state=ok（entries=12），project 命中 L-001，kit.state=unavailable（/Applications/My_everything/dsh/多Agent动态并行工程启动包/06-通用经验 不存在，未检索，不称无匹配）。选入 OP-008、OP-012、OP-002；拒绝 OP-006、OP-003、OP-009、L-001。",
+    "candidates": [
+      {
+        "id": "OP-008",
+        "rule": "全量测试门禁必须在独占且无重复进程的负载环境下运行；每次只保留一个全量 check 进程，其余会话先等待或分时复跑，失败时先核对并发进程再归因代码",
+        "why": "C6 独立独占全量 npm run check 必须完整留存 pre/mid/post ps 采样与真实 exit 0 原件，同时 C4 独立核验 full-check.lock 互斥实现。",
+        "hit": "operator; tag 测试",
+        "evidence": "operator ledger OP-008；2026-12-24 `lesson suggest --include-kit --role=builder --path=src/core --tag=测试 --limit=6 --json`"
+      },
+      {
+        "id": "OP-012",
+        "rule": "把可回退的 begin 放在 reserve 成功之后、所有队列/启动副作用之前，外层 catch 必须先对未清 pending 做 `completed:false` 的无 usage 最坏结算再 seal/重抛；测试该分支时不要把 ledger 放进被 precheck 要求 clean 的 workspace（会在 reserve 前就失败），可用已存在但只读(0555) 的 evidence root 触发 begin 建目录失败，从而无需内部 hook 地覆盖 begin-after-reserve。",
+        "why": "C3 重点审计预算 reserve-before-spawn 与异常最坏结算分支是否真实成立且无静默漏结算。",
+        "hit": "operator; tag 证据",
+        "evidence": "operator ledger OP-012；2026-12-24 `lesson suggest --include-kit --role=auditor --path=docs/engineering/tasks --tag=证据 --limit=6 --json`"
+      },
+      {
+        "id": "OP-002",
+        "rule": "新增非阻断 warning 前先枚举 stderr 消费者（透传层、“无警告”夹具、空 stderr 断言），给夹具补“显式无”内容再落实现；不要把“不改退出码”当成“无兼容成本”。",
+        "why": "C5 独立实测全部 8 个 flow sched 子命令在 --json 模式下 stdout 严格单行 JSON 且 stderr 严格为空。",
+        "hit": "operator; tag 兼容",
+        "evidence": "operator ledger OP-002；2026-12-24 `lesson suggest --include-kit --role=builder --path=src/core --tag=兼容 --limit=6 --json`"
+      }
+    ],
+    "rejected": [
+      {
+        "id": "OP-006",
+        "reason": "doc_impact 字段设计经验；本整批审计仅复核 doc_impact 声明与 diff，不新增字段。"
+      },
+      {
+        "id": "OP-003",
+        "reason": "git hooks 安装路径经验；本审计严格只读不操作 hooks。"
+      },
+      {
+        "id": "OP-009",
+        "reason": "封存临时锁删除顺序经验；已在 C4 作为被审项覆盖，本只读审计不执行封存写入。"
+      },
+      {
+        "id": "L-001",
+        "reason": "双入口纯函数一致性经验；已在 C2/C3 作为被审项核查，本只读审计名额优先给 OP-008/OP-012/OP-002。"
+      }
+    ]
+  },
+  "doc_impact": {
+    "note": "独立只读整批审计任务，仅输出本审计回执与审计证据目录，不修改源码、测试、SCHED-CONTRACT.md、README.md 或既有文档。"
+  },
+  "decision": {
+    "needs": "lead",
+    "blocking": true,
+    "question": "是否将 PF-SCHED-MVP1-AUD 与 SCHED-CONTRACT.md 及 4 个实现任务同批审签入 S，待 Wave 2 交付 D_SCHED 后绑定 7 项对象派发唯一独立只读审计？",
+    "options": [
+      "A（同批审签入 S；Wave 2 交付 D_SCHED 后绑定全部 7 项变量派发独立只读审计）",
+      "B（调整 C1–C7 审计判据或限制口径后再签收）"
+    ],
+    "recommendation": "A：整批只写一份统一审计包，前置锁定 12 类路由硬闸、只读隔离、OP-008 独占全量门禁与三选一结论标准。",
+    "consequence": "审签仅确立整批审计标准，不代表已派审或通过；最终结论须待独立审计席实跑 D_SCHED 后出具。"
+  },
+  "authoring": {
+    "seat": "agy neon xhigh",
+    "output_ref": "agy-neon-xhigh/PF-SCHED-MVP1-AUD/v1",
+    "content_sha256": "ec0a94581b8323771fc9c90161ab069654c8b3617ab662af5c68c7498233e1a5",
+    "waiver": {
+      "approval_ref": "owner-session-2026-12-23-planner-agy-neon-xhigh (负责人2026-12-23会话指示改用 agy neon xhigh 做 planner)",
+      "reason": "负责人 2026-12-23 在会话中明确指示：『之后planner 没有astra了，用agy的neon xhigh做planner吧』。本任务包与任务书由 agy neon xhigh 实际起草，不冒充 Astra，亦不替代 lead 审签、独立审计或 gate。",
+      "substitute": "agy neon xhigh"
+    }
+  }
+}
