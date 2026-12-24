@@ -1,0 +1,8 @@
+# typecheck
+# date: 2026-12-24T13:57:07Z
+# command: npm run typecheck
+
+> project-flow@0.1.0 typecheck
+> tsc --noEmit
+
+exit code: 0

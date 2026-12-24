@@ -1,0 +1,1083 @@
+# command: /usr/bin/time -p npm run check
+# started_at_utc: 2026-12-24T13:59:24Z
+# candidate_commit: 444d36354e6ab4f40fad714ccfe32f88b39b6ed8
+# authorization: RUN_FULLCHECK PF-SCHED-STORE-01 (lead, 2026-12-24)
+
+> project-flow@0.1.0 check
+> npm run typecheck && npm test
+
+
+> project-flow@0.1.0 typecheck
+> tsc --noEmit
+
+
+> project-flow@0.1.0 test
+> node --test tests/*.test.ts
+
+✔ D2 CLI pins fixed, accepted and deferred findings with exact coverage and history, never authorization (10805.155625ms)
+✔ D2 CLI rejects unsupported, stale and conflicting dispositions without rewriting ledger bytes (7631.490042ms)
+✔ D2 CLI binds the pinned Markdown declaration to the selected candidate before bookkeeping (8761.245958ms)
+✔ D2 margin: aligned flat matching original is verified, without authorizing anything (1615.483125ms)
+✔ D2 margin: aligned flat old candidate refuses append even with a current index (1725.672042ms)
+✔ D2 margin: nested, multiline, duplicate and short controls stay unverified (7121.893542ms)
+✔ runs: a missing ledger exits 0, explains on stderr and returns an empty --json result (1278.323125ms)
+✔ runs: newest first by time, equal timestamps reversed file order; human fields complete (1073.5375ms)
+✔ runs: --task/--role filter exactly, can combine, and a miss exits 0 (2643.240458ms)
+✔ runs: --limit truncates records but total keeps the filtered count; default is 20 (1554.680167ms)
+✔ runs: bad lines count as invalid with a warning; valid records are projected onto AgentRunEntry (945.943375ms)
+✔ runs: invalid --limit and empty filter values exit 2 with usage and no stack trace (2853.758417ms)
+✔ runs: a missing directory and unknown flags exit 2; --dir defaults to the current directory (1402.225083ms)
+✔ PF-EFF-04: non-git projects resolve to the legacy in-worktree paths (31.492125ms)
+✔ PF-EFF-04: readAgentRunRecords merges legacy in-repo rows with external rows (225.509792ms)
+✔ PF-EFF-04: invalid FLOW_HOME on a git project throws instead of silently dropping rows (132.750875ms)
+✔ PF-EFF-04: an unreadable external ledger throws and never hides the failure (174.209416ms)
+✔ PF-EFF-04: runs CLI on a git project lists legacy and external rows together (969.274ms)
+✔ PF-EFF-04-FIX C1: git exiting 128 with a non-not-a-repository message fails closed, no in-worktree ledger (2312.048583ms)
+✔ PF-EFF-04-FIX C1: an unexpected git exit code surfaces the code and stderr (437.69125ms)
+✔ PF-EFF-04-FIX C1: git missing from PATH fails closed (spawn ENOENT is not "non-git") (167.181ms)
+✔ PF-EFF-04-FIX C1: a non-executable git binary (EACCES) fails closed (206.190834ms)
+✔ PF-EFF-04-FIX C1: a git probe that exceeds its timeout fails closed (~5s by design) (10213.323958ms)
+✔ PF-EFF-04-FIX C1: a corrupt repository (bogus .git gitdir, empty .git dir) fails closed instead of claiming non-git (68.285959ms)
+✔ PF-EFF-04-FIX C2: a genuine non-git scratch directory still resolves to the legacy in-worktree paths (21.483875ms)
+✔ PF-EFF-04-FIX C2: a normal git worktree still resolves to the external per-project ledger (189.153042ms)
+✔ PF-EFF-04-FIX2 C1: an emptied ancestor .git (real corruption) fails closed from a subdirectory, both readers (301.51525ms)
+✔ PF-EFF-04-FIX2 C1: an unreadable ancestor .git (chmod 000) fails closed from a subdirectory (322.15325ms)
+✔ PF-EFF-04-FIX2 C1: a fake git shim reproducing the canonical message fails closed while an ancestor .git is visible (534.500375ms)
+✔ PF-EFF-04-FIX2 C1: a nested subdirectory of a genuine non-git scratch tree keeps the legacy in-worktree paths (22.615584ms)
+✔ PF-EFF-04-FIX2 C1: a subdirectory of a healthy repository still resolves to the external ledger (219.87175ms)
+✔ PF-EFF-04-FIX3 C1: a symlink alias into a corrupt clone root fails closed on both readers (281.942625ms)
+✔ PF-EFF-04-FIX3 C1: a corrupt .git visible only on the logical side of an alias still fails closed (239.931541ms)
+✔ PF-EFF-04-FIX3 C2: a healthy repository subdirectory reached through a symlink keeps the external partition (245.13775ms)
+✔ PF-EFF-04-FIX3 C2: a genuine non-git directory reached through a symlink keeps the legacy in-worktree paths (24.823042ms)
+✔ PF-RUN-FACTS-01 C1: temp clone with two worktrees, two runs (one two-candidate); key-by-key readback and legacy v1 compatibility (2312.486042ms)
+✔ PF-RUN-FACTS-01 C2: an interrupted process leaves only the started row; read models report partial, never completed (2810.625667ms)
+✔ PF-RUN-FACTS-01 C2: an unwritable agent-run ledger produces explicit write diagnostics and no fabricated row (877.856792ms)
+✔ PF-RUN-FACTS-01 repair: CLI collapses exact attempts within one ledger without rewriting it (552.448375ms)
+✔ PF-RUN-FACTS-01 repair-0805: public JSON exposes conflicting physical source lines in either input order (4557.464334ms)
+✔ PF-TOKEN-01: synthetic local Codex observation is carried by run and runs without changing the public envelope (2055.92275ms)
+✔ C1: local new writes reproducible exact-HEAD draft, visibly unsigned in both output forms (1342.785ms)
+✔ C1: status is read-only, current then stale on new HEAD, reports new exact review target (1769.575875ms)
+✔ C2: rejects missing environment, invalid budget, duplicate scope, and unrecognized signing option without output (2623.983875ms)
+✔ C2: exclusive output leaves existing bytes unchanged and cross-batch status is stale (1486.325209ms)
+✔ C2: altered review fields cannot retain an earlier review digest (0.398ms)
+✔ C1 positive: multi-worktree CLI reports unique commits, merged branches, untracked originals, in-use resources and OIDs (4831.142ms)
+✔ C2 negative: unconfirmed owner, missing external evidence, dirty tree and path escape are manual-review and never deletion advice (3544.228292ms)
+✔ C2 path escape inputs: ledger/artifact outside explicit roots are rejected without reading and stay manual-review (2652.886417ms)
+✔ read-only output guards: write-like CLI flags exit 2 without touching files or git state (2854.724875ms)
+✔ D3 repair: unknown session evidence leaves attributable resources for review (5122.572875ms)
+✔ D3 repair: digest, resource, repository and OID bind evidence; locked checkout protects its branch (22006.366208ms)
+✔ D3 repair: detached-only ancestor coverage retains all source worktrees without duplicating a shared ancestor (3641.050625ms)
+✔ D3 followup: malformed and unresolved session targets hold eligibility; valid conflicting associations protect both trees (9448.5925ms)
+✔ D3 followup: reject malformed or contradictory flat and nested reference fields, retaining coherent dual representations (11540.141042ms)
+✔ D3 0842: active unresolved target holds possible resources without changing the inventory inputs (17184.3755ms)
+✔ D3 0850: exclusively external paths do not taint local history, but any ambiguous association still holds it (12156.178084ms)
+✔ archive restore: verify the real bundle, immutable object addresses, old receipt, and untracked evidence in a separate disposable root (1908.897458ms)
+✔ archive restore: exact synthetic fixture review yields one inert target and no authority or filesystem changes (1567.091417ms)
+✔ archive restore: stale versions, missing evidence, work in use, dirty state and drafts all hold without side effects (1494.057584ms)
+✔ archive cleanup: authorization requires an exact current review and rechecks session locks before granting authority (8994.135292ms)
+✔ archive cleanup: removes exactly one authorized fixture ref, writes bound audit and consumes the token once (4821.237166ms)
+✔ archive cleanup: forged, copied and caller-edited authorizations are denied without consuming the real token (4162.334083ms)
+✔ archive cleanup: an unknown fixture cannot use a valid token and foreign fixture attempts do not spend it (5909.742792ms)
+✔ archive cleanup: every post-authorization state drift consumes the token without deleting anything (18639.631209ms)
+✔ archive cleanup: a review that expires after authorization denies execution, consumes the token and preserves the fixture (3478.887041ms)
+✔ archive cleanup: physical Git metadata substitution is denied before and after authorization without touching refs (41309.968125ms)
+✔ archive cleanup: an unavailable fixture root cannot persist an intent and deletes nothing (2944.213709ms)
+✔ archive cleanup: a prepared intent survives final-audit failure and recovery reports observed target state without replaying (9756.479666ms)
+✔ archive cleanup: a failed post-deletion check requires reconciliation in the result, persisted audit and read-only recovery (5128.808125ms)
+✔ archive restore: canonical and symlink-aliased temporary parents both produce verified physical fixtures (3032.641209ms)
+✔ atomic write: new file gets the full content, only the target file remains (5.813833ms)
+✔ atomic write: refuses to overwrite an existing file (EEXIST), original intact, no temp leftovers (0.89025ms)
+✔ atomic write: force overwrites the old file completely with no temp leftovers (0.954125ms)
+✔ atomic write: rename failure cleans up temp files and leaves the target alone (0.609791ms)
+✔ observations replay across reopen: queue/start/useful progress/checkpoint and idle boundaries (635.884417ms)
+✔ only observed outcomes finish attempts; auth, quota, timeout and crash remain distinct (174.672041ms)
+✔ policy evidence pauses recovery before process, assignment or notification operations (44.702375ms)
+✔ C1 repair: durable policy observation is visible in public status without mutation (555.042042ms)
+✔ C1 repair: uncommitted WAL start cannot leave a phantom idle marker after rollback (75.346292ms)
+✔ C1 follow-up: recovery report preserves an already committed cancellation after a policy stop (33.434166ms)
+✔ AUD-01 init: creates a 187-item/16-dimension plan and an evidence skeleton (499.644458ms)
+✔ AUD-02 brief: the G-dimension brief includes its items and the 187 denominator (1186.67125ms)
+✔ AUD-03 check: the evidence skeleton passes format validation; --strict exits 1 for missing items (1392.746792ms)
+✔ AUD-04 check: rejects unknown IDs, invalid scores and scores without evidence (898.714667ms)
+✔ AUD-05 score: reuses score; the evidence skeleton yields 0 points and 0 coverage (1089.057917ms)
+✔ P2 audit mark: writes N/A and scores; invalid ids, scores and dual modes are rejected (3619.580708ms)
+✔ P2 audit brief --missing: lists only missing/unverified items; N/A and scored items do not appear (1924.974416ms)
+✔ P2 audit status: no report → exit 1; a report resolves HEAD/review date; non-git drift=null (1491.859833ms)
+✔ cross-language canonical fixture reference, nested order, integer-string keys, Chinese bytes and only authoring digest filtered (1.064ms)
+✔ ordinary sourced/signed decisions are synthetic eligible only, never release (1.511292ms)
+✔ package JSON invalid, unsafe version, mismatching use of authoring output version or changed canonical field rejects (0.399416ms)
+✔ real input byte change even equivalent JSON is not silently approved (2.677625ms)
+✔ original lookup requires exact object, byte hash, declaration digest and global one record (1.012625ms)
+✔ synthetic issued evidence requires exact independently designated signer and approved raw/draft object (0.753375ms)
+✔ old package requires exact external approved list entry, not inferred from age or an in-band legacy flag (0.171708ms)
+✔ waiver must independently bind exact substitute, reason, approved object and authority (0.71125ms)
+✔ malformed declared authoring is not a legacy opt-out despite a matching approved fixture entry (0.108042ms)
+✔ historical committed pair contracts recompute both exact declarations, without consulting signer or trace (5.932792ms)
+✔ ordinary matching task book passes, changing body or losing its binding stays refused (0.375458ms)
+✔ only the two named JSON self references and one leading-book digest line are excluded (0.384334ms)
+✔ task book unknown framing, ambiguous digest, CRLF and mixed-line endings refuse instead of normalizing (0.233041ms)
+✔ planning-only digest cannot impersonate an authoritative bound pair (0.139625ms)
+✔ unsupported authoritative JSON lexical representations are rejected without rewriting (0.245042ms)
+✔ C3 shape: authoring must be a non-array object (1.173333ms)
+✔ C3 shape: seat and output_ref must be non-empty strings (0.274583ms)
+✔ C3 shape: content_sha256 must be exactly 64 lowercase hexadecimal characters (0.253209ms)
+✔ C3 shape: waiver must be a non-array object with three non-empty strings (0.298375ms)
+✔ C3 seat: a non-Astra seat without waiver is rejected (0.131625ms)
+✔ C3 seat: waiver.substitute must literally equal the seat (0.096542ms)
+✔ C3 output_ref: exactly three segments, safe session segment, no absolute path or NUL (0.271917ms)
+✔ C3 output_ref: the second segment is the package id and the third is v<plan_version> (0.169583ms)
+✔ C3 output_ref: plan_version must be a positive integer, including when it is missing (0.149667ms)
+✔ C3 clean controls: Astra without waiver, non-Astra with a matching waiver and an unused Astra waiver pass (0.705834ms)
+✔ C2 requireDeclaration=true rejects a missing declaration; 01A callers pass false (0.092584ms)
+✔ C3 priority: a bad authoring declaration wins over bad experience and bad path declarations (0.075666ms)
+✔ C1 legacy packages: no authoring means no new field, no new warning and the same parse twice (0.109291ms)
+✔ C1/C3 validateAuthoring: raw shape and semantics through the one shared function (0.086458ms)
+✔ AUTO-01 status: finds the task, brief is todo, next is brief (466.81725ms)
+✔ AUTO-02 next: after the task book is generated, next becomes waiting for the receipt (1026.824708ms)
+✔ AUTO-03 next: stops when the receipt is missing and never invents a delivery record (872.721375ms)
+✔ AUTO-04 invalid task package: JSON error envelope, empty stderr, exit 2 (513.1ms)
+✔ AUTO-05 run: generates task books in a row and stops at the missing receipt (607.068625ms)
+✔ B0 parse: a valid task package yields required and optional fields (2.176792ms)
+✔ B0 render: front matter and the 11 fixed sections appear in order (1.406584ms)
+✔ B0 render: identical input renders identically, with no timestamp (0.474875ms)
+✔ B0 experience: a fourth candidate is an input error, not a truncation (PF-EXP-01 C1) (0.608625ms)
+✔ B0 experience: an omitted field keeps the legacy "No hits" bytes; an explicit object does not (0.701583ms)
+✔ B0 experience: list rejected and added entries when present (0.336042ms)
+✔ B0 experience: note becomes the search record, rendered before candidates (0.345125ms)
+✔ B0 experience: only the literal marker "三源均无命中" renders "检索无命中"; every other empty-candidate state renders "未注入候选" (0.965958ms)
+✔ B0 experience: a blank note renders "未记录经验检索" and the full three-source command for the actual role (0.43425ms)
+✔ B0 experience: explicit experience renders deterministically (0.250167ms)
+✔ B0 experience: a wrongly typed note names the field (0.231ms)
+✔ B0 role card: quoted verbatim, heading carries the path (0.504167ms)
+✔ B0 role card: no section when not provided (0.191041ms)
+✔ B0 criteria table: escape pipes and expand each work item (0.171292ms)
+✔ B0 fallbacks: missing fields render TODO/TBD and verified_against only reads repo.head (0.186958ms)
+✔ B0 parse: bad JSON, missing required fields and empty criteria all name the field (0.765209ms)
+✔ B0 parse: invalid role and wrongly typed optional fields name the field (0.39025ms)
+✔ B0 document impact: list each update, show the note, render deterministically (0.715583ms)
+✔ B0 document impact: note-only shows just the note; undeclared renders "not declared" (0.423959ms)
+✔ B0 document impact: the shared parser names bad doc_impact fields (source of brief exit 2) (0.353334ms)
+✔ B1 valid task package: exit 0, stdout is the full task book, warnings go to stderr only (390.771458ms)
+✔ B2 same input, same output: two runs produce identical stdout/stderr (886.872959ms)
+✔ B3 experience: a fourth candidate exits 2 naming the field, with no truncation and no stack trace (PF-EXP-01 C1) (426.403958ms)
+✔ B4 no experience: an explicit empty object records "未记录经验检索" and the role-based command (556.89975ms)
+✔ B4a omitted experience: the task book keeps the legacy "## Experience\n\nNo hits" bytes (PF-EXP-01 C1) (1051.819458ms)
+✔ B4b experience.note: the literal zero-hit marker renders "检索无命中" after the note, not "No hits" (937.2095ms)
+✔ B4b2 experience.note: an ambiguous empty-candidate note renders "未注入候选", never "检索无命中" (F-01) (517.460208ms)
+✔ B4c experience.note with candidates: the search record comes first, then the candidates (455.506458ms)
+✔ B4d omitted / empty arrays / blank note: exit 0, two warnings, task book still rendered (1467.239667ms)
+✔ B4e any non-empty candidates/note/rejected/added suppresses the warning (1929.053167ms)
+✔ B4f same task package: brief and check-return warn identically about a missing experience record (833.717833ms)
+✔ PF-EXP-01 C2: brief and dispatch embed a byte-identical Experience section; repeat runs agree (2024.614417ms)
+✔ PF-EXP-01-FIX C1: empty-candidate cases 03/07/08 render the same Experience bytes in brief and dispatch, repeatably (4546.849958ms)
+✔ PF-EXP-01 C1: malformed experience exits 2 in brief and dispatch; a failed dispatch writes no --out (5971.56525ms)
+✔ B5 explicit role card: the whole body appears and the heading carries the path (498.250125ms)
+✔ B6 explicit role card missing: exit 2, names the path and the fix, no stack trace (562.952583ms)
+✔ B7 default role card: auto-reference the kit role-card directory when present (353.7355ms)
+✔ B7b default role card missing: exit 0, only a "no role card" warning, no role card section (592.033625ms)
+✔ B7c no .flow.json / broken config: still exit 0, only a "no role card" warning (977.967625ms)
+✔ B8 --out writes a new file: exit 0, file content equals stdout, stdout prints a summary (1082.3395ms)
+✔ B9 --out exists without --force: exit 2, file unchanged; --force overwrites (1405.940917ms)
+✔ B10 invalid task packages: bad JSON, missing criteria, missing id all exit 2 with no stack trace (1499.038125ms)
+✔ B10b --task missing or not a file: exit 2 with the path and the fix (875.455208ms)
+✔ B11 usage errors: unknown flag, positional argument, missing --task, empty value, missing parent (4094.821125ms)
+✔ B11b --role-card points at a directory: exit 2, no stack trace (564.908792ms)
+✔ B12 help text lists brief, --role-card and --out (431.290083ms)
+✔ B13 output has no current time: two --out --force runs agree (858.033417ms)
+✔ B5 doc_impact: Document impact lists each update and the note, with no doc warning on stderr (496.685667ms)
+✔ B5 undeclared doc_impact: task book says "not declared", one non-blocking warning on stderr, exit 0 (747.566542ms)
+✔ B5 bad doc_impact: empty object, absolute path or .. segment exits 2, names the field, no stack trace (2363.957667ms)
+✔ PF-AUTHOR-01A C2: brief accepts a valid authoring declaration and never renders it (638.240375ms)
+✔ PF-AUTHOR-01A C2/C3: a bad authoring declaration exits 2 before rendering and leaves --out untouched (1813.218791ms)
+✔ PF-AUTHOR-01A C2: a legacy package without authoring keeps exit 0 and adds no warning (398.138625ms)
+✔ init rejects a missing approval reference without creating a ledger (115.186917ms)
+✔ init rejects missing unit, missing caps and missing ledger path (527.548917ms)
+✔ init rejects zero, negative, fractional, exponent, padded and unsafe caps (2684.181041ms)
+✔ init rejects empty or whitespace approval-ref and unit (623.403792ms)
+✔ init writes one explicit local-only header event and reports the approved state (156.143041ms)
+✔ init refuses to re-initialize an existing ledger without changing its bytes (267.346584ms)
+✔ status is read-only and matches pure replay of the ledger (391.055792ms)
+✔ reserve reserves exactly the per-request cap and blocks a second active request (734.175166ms)
+✔ reserve accepts the exact total boundary and reports zero remaining (629.837459ms)
+✔ reserve rejects when remaining is one below the per-request cap (633.365416ms)
+✔ reserve rejects duplicate request ids while active and after settlement (677.342959ms)
+✔ settle with complete and zero usage releases the whole reservation (435.789875ms)
+✔ settle with complete partial usage accumulates spend and releases the difference (1151.107208ms)
+✔ settle with complete usage equal to the cap is not exceeded (428.288ms)
+✔ settle without usage charges the full worst-case reservation and records the reason (503.200834ms)
+✔ settle without completion charges the full reservation even when valid usage is supplied (464.722459ms)
+✔ settle with explicit incomplete charges the full reservation (399.963166ms)
+✔ settle with neither completion nor usage charges the full reservation (407.479084ms)
+✔ settle with usage above the cap records actual spend, marks exceeded and blocks later reserves (525.931375ms)
+✔ settle rejects invalid usage values without changing the ledger (1353.11225ms)
+✔ settle rejects when there is no active request or the request is not active (653.84575ms)
+✔ repeating the same settle is idempotent and never charges twice (803.69825ms)
+✔ a conflicting repeat of settle is rejected without changing state (1032.450333ms)
+✔ settle rejects conflicting flags and missing ledgers without creating state (883.436541ms)
+✔ restart replay reconstructs the same state without re-reserving or double charging (1083.340625ms)
+✔ zero-byte ledger fails closed without repair or new events (363.162875ms)
+✔ truncated ledger fails closed without truncation, repair or append (720.698666ms)
+✔ malformed JSON line fails closed with its line number (376.1725ms)
+✔ missing header fails closed (260.457125ms)
+✔ unknown event type, unknown version and unexpected fields fail closed (535.99675ms)
+✔ conflicting duplicate events fail closed and are never skipped (2285.51675ms)
+✔ fsync failure is reported and leaves the ledger unchanged (init, reserve, settle) (1492.447167ms)
+✔ two concurrent reserve processes allow exactly one active request (520.506708ms)
+✔ budget gate sources expose no forwarding entrypoint, env fallback or default cap (0.699125ms)
+✔ fake executor hook is never invoked for rejected reservations (1739.55ms)
+✔ unknown commands, reset/recharge, missing flags and stray arguments exit 2 without stack traces (1513.494875ms)
+✔ human-readable success and error modes stay stackless and non-zero on rejection (504.186375ms)
+✔ cold imports have no live state and digest vector is independently fixed (13.607708ms)
+✔ native request body admits only exact literal prefix, top-level model and stream true (1.044292ms)
+✔ same-attempt facts admit a valid candidate and construct the exact record (3.550667ms)
+✔ empty, non-string, late and mismatched identities are rejected by the same matcher (1.687458ms)
+✔ SID injects only an observer copy and the shared matcher rejects it (0.191417ms)
+✔ attempt, window, pid, URL and method mismatches reject cross-attempt facts (1.373541ms)
+✔ missing, duplicate and mismatched finish plus unconsumed or abnormal iterator are rejected (3.792084ms)
+✔ SSE classifier distinguishes refusal, malformed, early EOF and legal max_tokens (0.583292ms)
+✔ rejected candidate reaches no sink and the original sink failure leaves residue without success (27.744125ms)
+✔ unwired harness leaves a qualified candidate unpersisted; the wired seam admits it once (14.460166ms)
+✔ transparent iterator keeps values, order, errors, return and cleanup under observer failures (10.7975ms)
+✔ WATCH controlled observer_error waits for actual native done and gate rejects with zero sink writes (12.837292ms)
+✔ WATCH observer_error followed by native next rejection seals the real throw without losing earlier facts (4.66625ms)
+✔ WATCH observer_error followed by native throw-forward and return seals their actual terminals (8.364292ms)
+✔ native async rejection before finish or done still seals throw with no fabricated completion facts (6.392583ms)
+✔ activated loader admits a normal SINK candidate until its parked sink fails before writing; SID copy still rejects (10.687875ms)
+✔ observer_error with no later terminal remains pending and seals the honest exit state at process exit (157.688166ms)
+✔ WATCH observer_error then native return rejection and aborted async failure seal real throws (18.0355ms)
+(node:97684) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 exit listeners added to [process]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ loader anchor transform is deterministic and pipe writer reports closed-pipe failure without throwing (444.538625ms)
+✔ clean USTAR evidence archive fixes physical headers and rejects unsafe members or wrappers (9.83675ms)
+✔ activated loader counts real hook hits independently and rejects fetch and translate boundaries (21.687917ms)
+✔ W5 offline-only final sink readback is byte-exact and rejects drift, wrong bytes and bad types (5.519459ms)
+✔ W5 offline-only shared sink verifier chain covers all ten cases and rejects one broken link (4.865583ms)
+✔ W5 offline-only raw archive member allowlist rejects an extra or missing regular member (7.242541ms)
+✔ W9 F01/F04 exact gzip/tar parser accepts self-built clean archives including partial-block padding and rejects extra bytes (9.484959ms)
+✔ W9 F05 tar header validation compares raw fixed-field bytes and rejects non-ASCII with recomputed checksum (15.916041ms)
+✔ W9 F03 post-listen hook failure awaits real server close before rejecting; cleanup errors are not swallowed (5.34175ms)
+✔ W7 F01 shared metadata plan covers every direct entry, is metadata-only, and rejects omissions/unlisted entries/missing roots (19.050333ms)
+✔ W19 F02 raw observation trajectory, watcher disposition and finish sampling are not forgeable even with chained raw hashes and summaries (1218.493375ms)
+✔ W19 F03 independent verifier rejects forged environment values/keysets, sink provenance, cleanup window identity, elapsed and observed counts (1566.457583ms)
+✔ W19 F05 loader rejects malformed, loose-mode, symlinked and shape-invalid configs before activation with zero original fetch (11.981958ms)
+✔ W7 F02 revocation uses the exact window-7 path, ignores a generic filename, and stops on presence (5.982208ms)
+✔ W7 F03 listener close reports only confirmed completion and propagates failure without fake closed state (4.8995ms)
+✔ W7 F03 OS readback interpretation detects listener ownership, child residue, and port occupancy (11.426292ms)
+✔ W7 F03 real child watchdog kills registered groups at a synchronous-parent deadline and leaves a final log (1207.598542ms)
+✔ W7 F03 signal-aware parent marks admission closed before watchdog abort and exits through cleanup (376.7275ms)
+✔ W7 F01 archived shared metadata validator accepts closed direct coverage and rejects omission or drift (5.459875ms)
+✔ W7 F03 normal watchdog exits after finishNormal; written final/log pass grading and tampering fails (332.051125ms)
+✔ W8 post-finalize success consumes the updated shared state and returns its actual cleanup object (5.108375ms)
+✔ W8 BLOCKED projection after a finalized-then-failed path reads updated window state, not stale null/false (4.620916ms)
+✔ W9 OFFLINE-ONLY synthetic fixture passes actual sealEvidence and independent verifier (259.533959ms)
+✔ W9 archived header identity, case timing, ranges and exact archive allowlist reject forged inputs (598.16475ms)
+✔ W9 P2-1 sealed documentation attributes offline logs to plan.offlineLogs, never plan.inputs (192.296166ms)
+✔ W9 P2-2 archived raw headers accept mixed-case names normalized to derived pairs and reject duplicates or wrong values (287.484ms)
+✔ W9 P2-3 runLive cleanup captures active ownership before stub.close and escalates emergency signals on injected failures (7.481125ms)
+✔ W10 shared stable identity excludes mtimeMs/bytes but rejects every structural mutation (396.841167ms)
+✔ W10 snapshotWorld retains full shared observations and strictly compares every non-shared field (748.150834ms)
+✔ W10 synthetic sealed evidence accepts shared mtimeMs/bytes-only observation drift (270.504667ms)
+✔ W10 verifier rejects archived shared structural drift, missing fields, and malformed stat shapes (628.386583ms)
+✔ W10-R1 branch family accepts only layout/pf-c2-native-01-rework followed by ASCII digits (5.529459ms)
+✔ W13 F01 activated loader preserves first finish sample and rejects late identity drift or restoration before done (15.217416ms)
+✔ W13 F02 default verifier needs no private original inputs; explicit CLI cross-check reads and hashes every original (1068.931916ms)
+✔ W13 F03 archived raw, loader, request and terminal contradictions are rejected by the actual verifier (1609.507041ms)
+✔ W13 F04 sandbox argv, overlay port, timing, budget and SSE callback contradictions are rejected (1164.053292ms)
+✔ W13 F06 verified pre-cleanup checkpoint archives original work, preserves work on failure and refuses overwrite (160.886875ms)
+✔ W13-R1 activated loader terminal reasons match archived derivation for done, throw and return (34.433709ms)
+✔ W13-R1 clean USTAR prefix extension round-trips long DSH-shaped paths and keeps old short headers stable (113.1475ms)
+✔ W13-R1 stub response log finalization binds raw SSE bytes and settlement; archived contradictions fail closed (1271.8145ms)
+✔ W13-R1 F raw final sessionId and summary identity claims must exactly equal the derived opening session (697.652666ms)
+✔ W19 F01 restricted checkpoint is opt-in only and closed to work/evidence-src members (342.907958ms)
+✔ W13-R1 finalizer helpers preserve work on checkpoint failure and checkpoint bytes on seal failure, then seal normally (477.174209ms)
+✔ W16 offline producer to judge seam: finalized stub response log is the summary source for OFF, positives and negatives (185.283875ms)
+✔ W17 archived gate lifetimes are unique per case and all six archived count claims are recomputed (4911.049166ms)
+✔ W18 archived finish sampling: normal streams sampled; throw streams never sampled finish (3732.287916ms)
+✔ W18 SINK failure error projection: exact fields accepted independent of JSON key order; malformed values rejected (644.062708ms)
+✔ W19 F08 archived SINK error validator accepts all six plain-data key orders, never runs getters/Proxy traps and rejects inherited values (5.127792ms)
+✔ W19 F09 actual wrapped async iterator isolates rejecting hooks and an async rejecting error reporter without unhandledRejection (2.115041ms)
+✔ W19 F06 cumulative stream budgets latch exactly at the hard boundary and reject the whole overflowing chunk (5.116333ms)
+✔ W19 F06 signal eligibility requires active window-bound group, re-probed leader identity and never signals recycled or removed PGIDs (4.488666ms)
+✔ W19 F04 pure/native/SSE precondition failures reach neither admission gate nor any sink write (170.803542ms)
+✔ W20 F01 work sentinels, session stores and native binary caches enter neither delivery raw.tar.gz nor restricted checkpoint; ordinary --verify passes without restricted dir and discloses boundary (980.130791ms)
+✔ W20 F02 throw-path and normal-path raw contradictions are rejected even when all derived hashes, summaries and ranges are synchronized (3026.277ms)
+✔ W20 F03 independent verifier rejects every W18 Audit F03 counterexample individually with all copies synchronized (2839.323125ms)
+✔ W20 F04 pre-gate order and full window-level sequential runner guarantee zero gate calls, zero writes and zero subsequent cases on any early failure (281.743417ms)
+✔ W20 F05 managed loader blocks bad config before CLI, blocks uninstrumented/mismatched fetch and never falls back to originalFetch on throwing guard inputs (841.1345ms)
+✔ W20 F06 real watchdog kills live SIGTERM-ignoring child group even when watchdog log write fails (452.010041ms)
+✔ W20 F06 cumulative capture budget stops real managed streams immediately across multiple small cases, exact boundary and single-chunk overflow without starting next case (327.560667ms)
+✔ W20 F06 managed launch gate enforces ACK timeout/rejection/unregister and real/injectable watchdog handles log-throw, late-registration race and reused PGID (902.148792ms)
+✔ W20 F08 SINK error helper accepts all six plain-data key orders and rejects class instances, Error instances, custom prototypes, Proxy and getters with zero side effects (6.087917ms)
+✔ W20 F09 actual wrapNativeIterator isolates immediately rejected and delayed rejected Promises across async and sync iterators with zero unhandledRejection (63.999666ms)
+✔ W20 F10/F11 new-round READOUT and isolation templates fix header scope, session literal locations, offline command/exit readback, post_cleanup ps wording and NOT_RUN tags (268.97975ms)
+✔ W20-R1 P1 checkpoint creator and deletion wrapper enforce frozen plan and closed allowlist before writing verified or deleting work (378.386ms)
+✔ W20-R1 P2 watchdog isolates per-group probe throws and continues TERM/KILL, parent termination and final record without mis-signaling removed or unregistered groups (55.973958ms)
+✔ W20-R2 P2-1 pre-cleanup checkpoint allowlist rejects post-cleanup root members while preserving final raw archive allowlist (789.354042ms)
+✔ W20-R2 P2-2 wrapper independently binds archive plan, plan-sha256 and pre-only allowlist to caller frozen plan and sha before deleting work (578.992958ms)
+✔ W21-R3 official sibling dsh-llm-deepseek-api-key loads in same install layout and delegates through instrumented core runtime while blocking uninstrumented sibling fetch (338.366417ms)
+✔ W21-R3 forged sibling/core URLs, query/fragment/encoding/case/prefix/suffix variants and wrong core paths are rejected with PF_C2_RUNTIME_URL_MISMATCH and zero original fetch (1458.487875ms)
+✔ C2-A: doc example A is one whole-panel spec matching the real synthetic projection (23.440208ms)
+✔ C2-B: doc example B matches the second synthetic projection (two tasks + truncation diagnostic) (2.78625ms)
+✔ C3-determinism: identical input is deep-equal; A′ only moves asOf/observedAt and keeps the snapshotId; B changes it (2.58175ms)
+✔ C3-counterexamples: six single-condition mutations each hit the expected field (1.614333ms)
+✔ C3-mixing: A snapshotId or A planned count placed into B is caught at that field (2.348292ms)
+✔ C1-docs: SKILL.md and card-format.md cross-link the examples/refresh/detail steps and state the host-mediated model-turn semantics (1.145834ms)
+✔ C1-docs: §5.4 keeps project_id and batch conditional on the card row and never fabricates a missing batch (0.435333ms)
+✔ C1: real-stdio list→detail for two same-path projects; list has no body; CLI and adapter agree; read-only (11769.470833ms)
+✔ C2: A→B; old A triple returns snapshotStale history from git, explicit B list returns current B (10795.93225ms)
+✔ C3: layered refusals (current/history evidence+sensitive, unknown, mismatch, bad params, no root) and inert content (20759.097417ms)
+✔ C1 shared parser accepts valid check_contract and exposes checkContract on TaskPackageCommon (13.29225ms)
+✔ C1 cross-entry consistency: bad check_contract (evidenceMode: auto) exits 2 with zero side effects across all entries (2220.945041ms)
+✔ C1 formal brief preserves contract order, expected, counterexample, evidenceMode and seats deterministically (881.932708ms)
+✔ B01: criterion C2 with no check referencing it exits 2 and names C2 (0.455667ms)
+✔ B02: duplicate checkId and duplicate formal criterion id each exit 2 naming the duplicate key (0.423625ms)
+✔ B03: dangling criterionId C9 and unknown probeId in sealed fixture each exit 2 naming the dangling ID (0.788584ms)
+✔ B16: criticality typo, evidenceMode auto, and manual check missing rejectIf each exit 2 naming the field (0.910042ms)
+✔ B04: body covers all criteria C1..C2 but ## 检查结果 misses DOC-CHECK -> exit 1 / CR-14 naming DOC-CHECK (1702.365375ms)
+✔ B05: duplicate result, unknown checkId, and wrong criterionId each fail with exit 1 / CR-14 (5734.13425ms)
+✔ B06: outer suite exit 0 with missing critical observation, and skipped critical check each exit 1 / CR-15 (unverified) (3774.537834ms)
+✔ B07: critical check with CONTROL only, or wrong counterexample caseId each exit 1 / CR-15 (3332.917416ms)
+✔ B08: evidence path lacking per-check observation fails CR-15; wrong declared blob fails FACT-05 and stays unverified (3458.217042ms)
+✔ B14: replaying another objectVersion, old planVersion, or old sealSha256 each fail CR-14 (4324.918833ms)
+✔ B15: deleting check_contract + ## 检查结果 in worktree exits 2 (setup mismatch); deleting ## 交付事实 in worktree receipt fires FACT-02 (2306.953625ms)
+✔ G01: legacy packages (no contract, and dispatch_contract-only) keep exact legacy JSON shape without checkCoverage (922.862792ms)
+✔ G02: one criterion with two automated checks sharing one evidence file, inner counterexample exit 1 and CONTROL exit 0 -> exit 0 (1563.111083ms)
+✔ C5 RECEIPT-CHAIN: pending stage receipt exits 1, complete independent sources with a receipt-only commit exit 0, and a non-receipt commit after D is blocked (3639.9595ms)
+✖ tests/check-provenance.test.ts (76321.833125ms)
+✔ passing receipt: 10 rules produce zero findings (CR-12 is skipped without actualChangedPaths) (4.105333ms)
+✔ front matter: CRLF parses, field values and body start line are correct (0.865959ms)
+✔ front matter: missing or unterminated front matter throws FrontMatterError (command layer maps it to exit 2) (0.338625ms)
+✔ matcher boundaries: exact, dir + double-star, dir + single-star and suffix star only; middle wildcards are unsupported (0.462542ms)
+✔ CR-04: an unsupported declaration in allowed_paths or forbidden_paths errors and names it (0.6755ms)
+✔ CR-04: a middle-wildcard path in the receipt 变更文件 is rejected, never treated as exact or suffix (0.3425ms)
+✔ CR-12: a supported glob declaration is credited against the actual change (no false warning) (0.230583ms)
+✔ CR-12: an unsupported receipt declaration errors and names it instead of matching nothing (0.208125ms)
+✔ task package validation: bad JSON, missing id, empty criteria, criterion without id and wrong types all throw (0.192833ms)
+✔ CR-01: a missing required front matter field is an error (0.177416ms)
+✔ CR-02: criterion IDs match on word boundaries, so K1 cannot be satisfied by K10 (0.180542ms)
+✔ CR-04: out-of-scope and forbidden paths error, ./ prefix normalizes, missing or empty section errors (0.355625ms)
+✔ CR-05: file:line must exist and the line number must be within the file (0.261584ms)
+✔ CR-05: failed output inside code fences is not a reference and bad line numbers are not misreported (0.763833ms)
+✔ CR-06: needs a red-before-green record, or exit 1 then exit 0; only half also errors (0.216709ms)
+✔ CR-06: green before red is not red-before-green (same for exit codes) (0.131042ms)
+✔ CR-06: red before green passes (0.077958ms)
+✔ CR-07: missing unverified section errors; real content with status=DONE errors; empty or a bare Chinese no-op is not content (0.343208ms)
+✔ CR-07: status takes its first token, so DONE（…）still counts as DONE (0.162709ms)
+✔ CR-08: reviewer equal to implementer errors; a task package without reviewer errors too (0.230542ms)
+✔ CR-09: a missing or empty experience-handoff section errors; a suffixed Chinese no-op counts as non-empty (0.206ms)
+✔ CR-11: missing or empty section errors; bare/suffixed Chinese no-ops and real findings pass (2.953041ms)
+✔ EXPERIENCE command layer: a missing search record only adds warnings; findings/summary are unchanged (113.037375ms)
+✔ EXPERIENCE command layer: any of the four equivalent fields suppresses the warning; empty arrays or a blank note still warn (794.414833ms)
+✔ PF-EXP-01 C1: a non-object experience exits 2 in the command layer, not a warning (4.110458ms)
+✔ DOC-01: a doc declared for update but absent from the changed-files section errors and names the path (0.252166ms)
+✔ DOC-01: reports each missing path; passes once posix normalization finds them all (0.406959ms)
+✔ DOC-01: note-only and legacy task packages without doc_impact produce no finding (0.620666ms)
+✔ DOC-01: a glob declaration cannot stand in for a concrete doc (exact match) (0.099834ms)
+✔ DOC-01: a path declared twice is reported once (0.087875ms)
+✔ facts C1: no facts section at all is a legacy receipt, nothing is asserted (0.236083ms)
+✔ facts C1: a well-formed block extracts commit, count, command/exit-code and blob facts (0.781375ms)
+✔ facts C1: the English section alias is recognized by the parser (0.167416ms)
+✔ facts C1: the same command with different exit codes is a chronology, not a contradiction (0.11625ms)
+✔ facts C1: a missing required field is an explicit issue and the value stays undefined, never guessed (0.1135ms)
+✔ facts C1: a non-hex commit value is a type issue; the value is dropped, not kept (0.104416ms)
+✔ facts C1: wrong field types (string count, array commands, non-object command) report per field (0.1465ms)
+✔ facts C1: out-of-range exit codes and impossible test counts are explicit issues (1.399167ms)
+✔ facts C1: invalid JSON and a non-object root are explicit parse issues (0.159375ms)
+✔ facts C1: a facts section without a fenced JSON block, or with two, is reported as a block issue (0.227292ms)
+✔ facts C1: unsafe evidence paths and contradictory duplicate blobs are explicit; clean entries survive (0.246958ms)
+✔ facts C1: identical duplicate evidence entries collapse to the first occurrence, order and unique entries untouched (0.195458ms)
+✔ facts C1: dedup is deterministic for mixed blob/no-blob repeats and a lone entry is byte-identical (0.176334ms)
+✔ facts C1: unknown top-level fields are reported, not silently trusted or ignored (0.084833ms)
+✔ Q1 actual changes match the declaration: exit 0, no CR-12; the committed diff passes too (1418.760166ms)
+✔ Q2 one extra undeclared file actually changed: exit 1, CR-12 only, names the path (1533.567542ms)
+✔ Q3 declared but not actually changed: exit 0 plus a warning only, not blocking (1433.595792ms)
+✔ Q5 invalid --base / non-git repo / empty --base: exit 2, no stack trace (1452.212167ms)
+✔ Q4 without --base: original exit 0 behaviour, stderr carries the limited-scope warning; same outside git (1055.535166ms)
+✔ a receipt inside the repo is excluded, never counted as an undeclared change (810.079334ms)
+✔ F1 sealed receipt: exit 0, no FACT findings (counts match the committed blob and the base diff) (1984.2835ms)
+✔ F2 legacy receipt without a facts block: FACT layer stays silent, exit 0 unchanged (779.394542ms)
+✔ F3 count mismatch: declared changedCount against the real diff fails FACT-04, exit 1 (1068.646ms)
+✔ F4 uncommitted receipt: the working-tree facts are not sealed, FACT-02 fails with the HEAD sha (928.106125ms)
+✔ F5 stale working tree: committed blob differs, FACT-02 names both hashes and verification uses the committed blob (1243.48525ms)
+✔ F6 stale verified_against: front matter naming another commit fails FACT-03, exit 1 (1170.204334ms)
+✔ F7 post-seal code commit: FACT-03 reports the sealed head as stale and names the path (1182.645708ms)
+✔ F8 facts base differing from the compared --base: FACT-03 names both commits (1280.657917ms)
+✔ F9 evidence facts: missing path and wrong blob fail FACT-05; (b) documents the FACT-02 short-circuit (F15 asserts the uncommitted-branch message) (2918.5655ms)
+✔ F10 criteria evidence path not declared in the facts block: FACT-05 fires (task-to-receipt tie) (1076.291375ms)
+✔ F11 malformed facts JSON via the CLI: FACT-01 findings, exit 1, no stack trace, --json contract holds (1750.047042ms)
+✔ F12 sealed facts without --base: sealing and evidence checks still run, count check warns only (983.096ms)
+✔ F13 uncommitted receipt detected even without --base (sealing does not depend on the diff) (881.20875ms)
+✔ F14 varF regression: removing ## 交付事实 in the working tree fails FACT-02 with both blobs; the committed copy stays authoritative in both directions (3610.417917ms)
+✔ F15 FACT-05 branch: committed receipt declaring a working-tree-only evidence path asserts the uncommitted message, no FACT-02 short-circuit (1269.843792ms)
+✔ F16 duplicated identical evidence entries collapse before FACT-05: one drift error, no FACT-01 noise (1213.283334ms)
+✔ B1 good fixture: exit 0, errors=0, no [error] line (545.99425ms)
+✔ a present empty delivery contract requires a decision template; an absent legacy contract does not (1379.652834ms)
+✔ B2-B11 bad-01: exit 1 and only CR-01 fires (459.652333ms)
+✔ B2-B11 bad-02: exit 1 and only CR-02 fires (475.919458ms)
+✔ B2-B11 bad-03: exit 1 and only CR-04 fires (600.842958ms)
+✔ B2-B11 bad-04: exit 1 and only CR-05 fires (435.4805ms)
+✔ B2-B11 bad-05: exit 1 and only CR-06 fires (521.9625ms)
+✔ B2-B11 bad-06: exit 1 and only CR-07 fires (558.129625ms)
+✔ B2-B11 bad-07: exit 1 and only CR-08 fires (465.544917ms)
+✔ B2-B11 bad-08: exit 1 and only CR-09 fires (383.953417ms)
+✔ B2-B11 bad-09: exit 1 and only CR-11 fires (520.818ms)
+✔ B2-B11 bad-10: exit 1 and only CR-11 fires (600.327125ms)
+✔ B10 --json good fixture: stdout is one parseable JSON object with every field (404.125875ms)
+✔ B10 --json bad fixture: ok=false, findings carry rule/severity/message/hint (458.99075ms)
+✔ B11 missing --task: exit 2, stderr names --task, no stack trace (440.258792ms)
+✔ B11 missing --receipt: exit 2, stderr names --receipt (301.545917ms)
+✔ B11 damaged task package JSON: exit 2, stderr carries path, reason and fix, no stack trace (412.316375ms)
+✔ B11 receipt missing: exit 2, stderr carries the path and a fix, no stack trace (411.48525ms)
+✔ B11 receipt without front matter: exit 2 (parse failure), not exit 1 (486.809083ms)
+✔ B11 unknown flag / empty value: exit 2, no stack trace (690.459584ms)
+✔ B11 --repo missing: exit 2, stderr carries the path and a fix (402.722709ms)
+✔ B11 invalid task package field: exit 2, stderr names the field (378.117084ms)
+✔ B12 CR-05 file:line resolves against --repo: in-range passes, past-the-end fires CR-05 (930.526334ms)
+✔ F2 symlink escape: an in-repo link pointing outside fires CR-05 and the outside file is not read (353.387833ms)
+✔ F2 symlink allowed: an in-repo link to an in-repo file passes (423.582583ms)
+✔ help text lists check-return with DOC-01 and CR-11/CR-12, leaving CR-03/CR-10 to human sampling (532.311334ms)
+✔ E3 task package without an experience record: stderr gains a warning; exit code and findings/summary are unchanged (988.620583ms)
+✔ E3 any record (candidates/rejected/added/note) suppresses the warning; empty arrays or a blank note count as missing (4095.989417ms)
+✔ E4 findings section is a numbered list: stderr gains a six-field warning; exit code and findings/summary are unchanged (963.136959ms)
+✔ E5 findings section: missing fields or empty values warn; a complete six-field block or a suffixed Chinese no-op does not (2965.656333ms)
+✔ PF-EXP-01 C3: a complete no-new declaration or a same-line disposition closes 本次发现 (no EXP-01 warning) (4681.373875ms)
+✔ PF-EXP-01 C3: missing closure gives a named EXP-01 warning but keeps exit 0 and unchanged findings (3164.082167ms)
+✔ PF-EXP-01 C3: --json keeps stdout pure while the EXP-01 warning stays on stderr (530.762583ms)
+✔ PF-EXP-01 C3: an ID mentioned in another section cannot close 本次发现 (545.36ms)
+✔ PF-EXP-01-FIX C2: EXP-01/CR-11 read only the exact "## 本次发现" title (F-03) (3503.704833ms)
+✔ PF-EXP-01 C3: disposition-only sections get no false six-field warning; a started but incomplete record still does (1060.923333ms)
+✔ PF-EXP-01 C3: CR-09 / CR-11 and input errors keep their exit codes (1067.612959ms)
+✔ PF-EXP-01 C1: a malformed experience exits 2 in check-return, naming the field and printing no stack (3668.255417ms)
+✔ E6 receipt missing or emptying both sections: stderr warnings; exit code and findings/summary are unchanged (2648.205208ms)
+✔ E7 Chinese no-op forms (bare/suffixed) or free text passes in both sections; no table required (1113.385875ms)
+✔ E8 section warnings stay on stderr: --json findings/summary and top-level fields are unchanged (986.94025ms)
+✔ DOC-01: a declared update missing from the receipt exits 1, names the path, and leaves other CRs alone (435.88925ms)
+✔ DOC-01: all updates present after posix normalization exits 0; note-only exits 0 with no finding (1082.811209ms)
+✔ DOC-01: a task package without doc_impact warns on stderr only; findings/summary/exit code are unchanged (947.960458ms)
+✔ DOC-01: a declared update suppresses the "not declared" warning; the JSON report keeps its shape (876.777542ms)
+✔ DOC-01: bad doc_impact also exits 2 in check-return, names the field, and shows no stack trace (3903.173625ms)
+✔ PF-EFF-06 C1: check-return exits 2 naming the middle wildcard before any git command (650.68575ms)
+✔ PF-EFF-06 C3: a working-tree edit deleting ## 交付事实 fails FACT-02 naming BOTH blobs (receipt.ts sealing helpers) (1466.970292ms)
+✔ PF-EFF-06 C3: a stale committed receipt fails FACT-02 with the EXACT expected/actual hashes (no model rerun) (1359.132792ms)
+✔ CL1 parses the standard checklist: 16 dimensions in order, per-dimension ID lists/counts and the total (10.968667ms)
+✔ CL2 recognizes only the 16 A—P sections: bold lines in other sections or the appendix are ignored, CRLF compatible (0.205958ms)
+✔ CL3 bad checklist: missing dimension → ChecklistParseError naming the dimension and 16 dimensions (0.818542ms)
+✔ CL3 bad checklist: duplicate ID / prefix that does not match its section / empty dimension / unparsable item line (1.9405ms)
+✔ CL3 bad checklist: no A—P sections at all → ChecklistParseError (0.12925ms)
+✔ CL4 pure function: parsing the same input twice gives deeply equal results (1.201166ms)
+✔ CL4 per-dimension counts are independent: the sparse fixture has exactly one extra item per dimension (0.644416ms)
+✖ tests/cli-automation-wiring.test.ts (46395.319083ms)
+✖ tests/cli-loop.test.ts (39537.130791ms)
+✔ C1 index --check without --out: exits 2, stderr names --out, prints no index table (429.218417ms)
+✔ C2 scaffold --kit (space form) points to a missing path: exits 2, target dir not created (464.079ms)
+✔ C3 index unknown flag: exits 2, stderr contains --nope (555.952042ms)
+✔ C4 index --write and --check are mutually exclusive: exits 2 (412.923291ms)
+✔ C5 version: exits 0 and prints the version (451.047708ms)
+✔ C5b version --json: schemaVersion 1 + name/version (490.012459ms)
+✔ C6 scaffold --kit=<valid kit>: exits 0, directory created (371.193375ms)
+✔ C13 scaffold prints appended managed block, silent when idempotent, no false appended line on fresh create (1403.361833ms)
+✔ C7 index --out --write then --check: both exit 0 (1020.324833ms)
+✔ C8 scaffold without --kit or FLOW_KIT: exits 2, asks for the kit, creates no target dir (517.862792ms)
+✔ C8 scaffold with empty FLOW_KIT: treated as unspecified, exits 2 and creates no dir (416.771375ms)
+✔ C9 FLOW_KIT / --kit: both work, explicit --kit wins over FLOW_KIT (1054.167208ms)
+✔ C10 help documents scaffold --kit / FLOW_KIT and no built-in personal path (514.368833ms)
+✔ C11 help lists the review change-batch review pack and does not claim stage/phase exists (539.1ms)
+✔ C12 help lists guard/push and says the default guard is not a hard guarantee (521.499584ms)
+✔ C1 factory is the only runtime export and returns the synchronous rc.5-assignable sink (19.792042ms)
+✔ C1 cold first import has no filesystem side effects (7.071959ms)
+✔ C1/C6 no default path or environment unlock; only the constructed directory is written (48.118709ms)
+✔ C2 invalid record shapes fail closed without getters, toJSON, Proxy traps, or writes (252.319542ms)
+✔ C2 invalid field literals and non-string values fail closed without writes (514.169375ms)
+✔ C2 accepts frozen plain records in any key order with lowercase hex digests (24.401208ms)
+✔ C3 factory rejects missing, relative, aliased, symlinked, or non-0700 directories without side effects (3.920125ms)
+✔ C3 lazy exclusive creation writes only the fixed 0600 log and rejects unexpected appearance (22.011125ms)
+✔ C3 existing target attributes and identity are enforced at factory creation (13.586333ms)
+✔ C3 target replacement, disappearance, symlink, hard link, and mode or length drift are rejected without side effects (94.265167ms)
+✔ C3 empty files are accepted and only the last complete line is validated (21.676ms)
+✔ C3 bad tail bytes of every kind stop appends and remain untouched (25.616584ms)
+✔ C4 writes one compact line with fixed key order and a single LF, synchronously visible (15.930792ms)
+✔ C4 keeps duplicate observations and appends after reopening without truncation (27.067625ms)
+✔ C4 a record is one Buffer writeSync, then one fsyncSync, then one closeSync before return (17.28825ms)
+✔ C5 write, fsync, and close failures poison the instance without retry or rollback (28.261792ms)
+✔ C5 short writes, zero writes, and creation-phase partial writes leave exact residuals and no retry (22.666708ms)
+✔ C5 post-open identity, tail, and read failures close once without writing; open and creation failures leave declared residue (34.829042ms)
+✔ C5 errors are constant, leak no paths or causes, and storage failure poisons only the affected instance (42.652708ms)
+✔ C6 implementation and test depend only on Node built-ins and the module under test (1.3665ms)
+✔ valid config: returns project, kit and optional fields, ignores unknown fields (10.423542ms)
+✔ valid config: missing optional fields are not defaulted (2.391875ms)
+✔ missing .flow.json: throws ConfigError with an absolute path (0.761375ms)
+✔ corrupt JSON: throws ConfigError naming JSON and the path (1.497208ms)
+✔ top level is not an object (array / null / string): throws ConfigError (1.718375ms)
+✔ missing project: throws ConfigError naming project (0.815333ms)
+✔ missing kit / kit is not an object: throws ConfigError naming kit (2.794209ms)
+✔ missing kit.path / kit.version: throws ConfigError naming the field (1.511125ms)
+✔ required field has the wrong type or is empty: throws ConfigError (2.97425ms)
+✔ optional field present with the wrong type: throws ConfigError (never silent) (1.235208ms)
+✔ a subdirectory works as dir: resolves dir/.flow.json (2.866417ms)
+✖ tests/contract-seal.test.ts (26807.799834ms)
+✔ C1 modules use Node 24 built-ins only with zero coupling to forbidden subsystems (5.040958ms)
+✔ C1 default, --dry-run, --status, and bad args never read key, touch network, or write disk (526.021083ms)
+✔ C2 OS fixed root ignores cwd/HOME/env and ledger rejects tampering, gaps, duplicates, and policy overrides (98.433291ms)
+✔ C3 exact equality C=499387200 + reserve=612800 <= 500000000 must authorize with 0 remaining (0.304ms)
+✔ C3 pure BigInt arithmetic rejects non-lexical inputs, handles multiple held items and >MAX_SAFE_INTEGER (0.2ms)
+✔ C4 blocks any revoked bound, price change, expiry, hidden retry, unknown fee, or old-fixture proof before transport (85.346916ms)
+✔ C5 rejects untrusted permissions, symlinks, hardlinks, stale locks, and identity drift (13.355292ms)
+✔ C5 same-process concurrency and real multi-process OS barrier race authorize at most 1 send (512.722916ms)
+✔ C5 fault injection across short-write, fsync, rename, readback, half-write, and truncated tail preserves safety (146.157458ms)
+✔ C6 persists HELD before transport and blocks all requestId/attemptId/fresh replays across states (POST <= 1) (159.051875ms)
+✔ C7 captures exact request bytes/URL and freezes HELD on 3xx, upgrade, 4xx/429, 5xx, truncation, empty, slow/timeout, cancel, oversized, late events (709.503958ms)
+✔ C8 validates explicit zero, reasoning subset bounds, rejects mutated/duplicate/nested/Wc/model/tier-ambiguous to UNKNOWN_HELD (70.720833ms)
+✔ C9 settles A<reserve, A==reserve, records OVER_RESERVED (<=limit and >limit), and prevents double-deduct/refund (351.158833ms)
+✔ C10 verifies request/response SHA-256 linkage, --status corrupt safety, and zero sentinel leakage (186.969375ms)
+✔ C8 R1-01 strict terminal response schema rejects missing, null, typed, out-of-range, wrong-choice, forged-fee fields to UNKNOWN_HELD (218.158ms)
+✔ C1 C2 C4 C9 R1-02 shipped CLI settles via operator-preset tier-evidence.json, fails closed pre-send on missing/bad evidence, and freezes snapshot (324.391917ms)
+✔ C7 P2-02 executeTransportWithGuards wraps fulfillment/getter throws without unhandledRejection, timeout wait, or exception leak (75.632333ms)
+✔ C10 P2-03 transport reasonCode is strictly closed-set mapped to TRANSPORT_FAILED with zero sentinel leakage (129.014875ms)
+✔ R2 P1-04 fixed request literal is pinned byte-for-byte (independent of exports) (0.510958ms)
+✔ R2 P1-01 tier declaration must cover observed attempt before reservation (110.437292ms)
+✔ R2 P1-02 terminal confirmation is independent and reconciled on read (196.031041ms)
+✔ R2 P1-03 input/output bounds are checked independently of total amount (143.294417ms)
+✔ R2 P1-05 boundary/tier revalidated immediately before transport; hold frozen (56.750709ms)
+✔ R2 P1-06 synthetic assembly can never select the production transport (68.215542ms)
+✔ R2 P1-07 contradictory response encoding is frozen at the transport boundary (146.875541ms)
+✔ C7 R3 low-level HTTPS callback boundary accepts transparent representations, refuses unsupported before parsing (927.900667ms)
+✔ R2 P1-08 response creation timestamp must be attributable to the observed attempt (183.277667ms)
+✔ R2 P2-01 status reports explicit contention instead of unstable canSend:true (3.959292ms)
+✔ R2 P2-02 truncated prefix carries bounded provenance, never a complete digest (73.976292ms)
+✔ R2 P2-03 raw policy bytes are bound to genesis (11.77525ms)
+✔ R2 P2-05 trusted file read is bounded to limit+1 before allocation (0.82475ms)
+✖ tests/delivery-check.test.ts (17798.04325ms)
+✔ delivery commit requires a new descendant and accepts only the exact committed receipt bytes (791.85075ms)
+✔ delivery commit rejects an unrelated HEAD as invalid_commit (342.576125ms)
+✔ delivery commit rejects changed paths outside allowed_paths (253.577709ms)
+✔ delivery commit accepts non-ASCII receipt paths without git octal quoting (338.785041ms)
+✔ delivery commit rejects changed paths that are explicitly forbidden (225.036709ms)
+✔ R5A regression: tool*.ts is rejected before commit matching and names the declaration (275.120916ms)
+✔ R3 regression: sql/*_validation_trials.sql is rejected, not silently exact-matched (196.521542ms)
+✔ delivery commit accepts the supported forms exact, dir/** and suffix * (2246.647791ms)
+✔ C3 cross-entry consistency: one declaration yields the same verdict in rules and delivery (2902.658375ms)
+✖ tests/dispatch.test.ts (5383.129916ms)
+✖ tests/doc-system.test.ts (2708.426625ms)
+✖ tests/doctor-gate.test.ts
+✖ tests/doctor.test.ts
+✖ tests/dual-seat.test.ts
+✖ tests/e1-four-entry.test.ts
+✖ tests/e1-originals.test.ts
+✖ tests/e1-owner-reason-02.test.ts
+✖ tests/e1-owner-record.test.ts
+✖ tests/e1-owner-seal.test.ts
+✖ tests/e1-preflight.test.ts
+✖ tests/e1-projection.test.ts
+✖ tests/e2e-flow.test.ts
+✖ tests/environment-isolation.test.ts
+✖ tests/eval-harness.test.ts
+✖ tests/eval-matrix.test.ts
+✖ tests/eval-meter-proxy.test.ts
+✖ tests/evidence-manifest.test.ts
+✖ tests/evidence-verify.test.ts
+✖ tests/evidence.test.ts
+✖ tests/exec-contract-cli.test.ts
+✖ tests/exec-contract.test.ts
+✖ tests/experience-reuse.test.ts
+✖ tests/experience.test.ts
+✖ tests/fixed-layout-custody.test.ts
+✖ tests/fixed-layout-init.test.ts
+✖ tests/fixed-layout.test.ts
+✖ tests/gate-environment.test.ts
+✖ tests/gate-formal.test.ts
+✖ tests/gate.test.ts
+✖ tests/glob.test.ts
+✖ tests/guard.test.ts
+✖ tests/handoff.test.ts
+✖ tests/home.test.ts
+✖ tests/index.test.ts
+✖ tests/job-journal.test.ts
+✖ tests/job-supervisor.test.ts
+✖ tests/json-contract.test.ts
+✖ tests/kit.test.ts
+✖ tests/lesson-core.test.ts
+✖ tests/lesson-suggest-core.test.ts
+✖ tests/lesson-suggest.test.ts
+✖ tests/lesson.test.ts
+✖ tests/lock.test.ts
+✖ tests/managed-job-budget.test.ts
+✖ tests/managed-job-cli.test.ts
+✖ tests/mcp-server.test.ts
+✖ tests/model-routing.test.ts
+✖ tests/models.test.ts
+✖ tests/observatory-detail.test.ts
+✖ tests/perf.test.ts
+✖ tests/planner-intake.test.ts
+✖ tests/progress.test.ts
+✖ tests/project-flow-author-skill.test.ts
+✖ tests/project-status-core.test.ts
+✖ tests/project-status.test.ts
+✖ tests/push.test.ts
+✖ tests/ready.test.ts
+✖ tests/receipt-cli.test.ts
+✖ tests/receipt-helper.test.ts
+✖ tests/receipt.test.ts
+✖ tests/review.test.ts
+✖ tests/role-revision-evidence.test.ts
+✖ tests/role-session-ledger.test.ts
+✖ tests/role-session-resume-port.test.ts
+✖ tests/role-session.test.ts
+✖ tests/role-view-wiring.test.ts
+✖ tests/role-view.test.ts
+✖ tests/route-health.test.ts
+✖ tests/routing-attribution-fix.test.ts
+✖ tests/routing-policy-v1.test.ts
+✖ tests/routing-shadow.test.ts
+✖ tests/run-budget-evidence-runner.test.ts
+✖ tests/run-budget.test.ts
+✖ tests/run-continue-runner.test.ts
+✖ tests/run-continue.test.ts
+✖ tests/run-evidence-runner.test.ts
+✖ tests/run-evidence.test.ts
+✖ tests/run-log.test.ts
+✖ tests/run-resume.test.ts
+✖ tests/run-usage.test.ts
+✖ tests/run.test.ts
+✖ tests/sanitize.test.ts
+✖ tests/scaffold.test.ts
+✖ tests/scheduler-store.test.ts
+✖ tests/score-core.test.ts
+✖ tests/score.test.ts
+✖ tests/scorecard-entries.test.ts
+✖ tests/scorecard-lead.test.ts
+✖ tests/scorecard-model.test.ts
+✖ tests/scorecard.test.ts
+✖ tests/sections.test.ts
+✖ tests/security.test.ts
+✖ tests/slice-template.test.ts
+✖ tests/standard.test.ts
+✖ tests/task-package-core.test.ts
+✖ tests/task-package.test.ts
+✖ tests/task-preflight.test.ts
+✖ tests/task-tools.test.ts
+ℹ tests 639
+ℹ suites 0
+ℹ pass 535
+ℹ fail 0
+ℹ cancelled 104
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 118781.820375
+
+✖ failing tests:
+
+test at tests/check-provenance.test.ts:1:1
+✖ tests/check-provenance.test.ts (76321.833125ms)
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/cli-automation-wiring.test.ts:1:1
+✖ tests/cli-automation-wiring.test.ts (46395.319083ms)
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/cli-loop.test.ts:1:1
+✖ tests/cli-loop.test.ts (39537.130791ms)
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/contract-seal.test.ts:1:1
+✖ tests/contract-seal.test.ts (26807.799834ms)
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/delivery-check.test.ts:1:1
+✖ tests/delivery-check.test.ts (17798.04325ms)
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/dispatch.test.ts:1:1
+✖ tests/dispatch.test.ts (5383.129916ms)
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/doc-system.test.ts:1:1
+✖ tests/doc-system.test.ts (2708.426625ms)
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/doctor-gate.test.ts:1:1
+✖ tests/doctor-gate.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/doctor.test.ts:1:1
+✖ tests/doctor.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/dual-seat.test.ts:1:1
+✖ tests/dual-seat.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/e1-four-entry.test.ts:1:1
+✖ tests/e1-four-entry.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/e1-originals.test.ts:1:1
+✖ tests/e1-originals.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/e1-owner-reason-02.test.ts:1:1
+✖ tests/e1-owner-reason-02.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/e1-owner-record.test.ts:1:1
+✖ tests/e1-owner-record.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/e1-owner-seal.test.ts:1:1
+✖ tests/e1-owner-seal.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/e1-preflight.test.ts:1:1
+✖ tests/e1-preflight.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/e1-projection.test.ts:1:1
+✖ tests/e1-projection.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/e2e-flow.test.ts:1:1
+✖ tests/e2e-flow.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/environment-isolation.test.ts:1:1
+✖ tests/environment-isolation.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/eval-harness.test.ts:1:1
+✖ tests/eval-harness.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/eval-matrix.test.ts:1:1
+✖ tests/eval-matrix.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/eval-meter-proxy.test.ts:1:1
+✖ tests/eval-meter-proxy.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/evidence-manifest.test.ts:1:1
+✖ tests/evidence-manifest.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/evidence-verify.test.ts:1:1
+✖ tests/evidence-verify.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/evidence.test.ts:1:1
+✖ tests/evidence.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/exec-contract-cli.test.ts:1:1
+✖ tests/exec-contract-cli.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/exec-contract.test.ts:1:1
+✖ tests/exec-contract.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/experience-reuse.test.ts:1:1
+✖ tests/experience-reuse.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/experience.test.ts:1:1
+✖ tests/experience.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/fixed-layout-custody.test.ts:1:1
+✖ tests/fixed-layout-custody.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/fixed-layout-init.test.ts:1:1
+✖ tests/fixed-layout-init.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/fixed-layout.test.ts:1:1
+✖ tests/fixed-layout.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/gate-environment.test.ts:1:1
+✖ tests/gate-environment.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/gate-formal.test.ts:1:1
+✖ tests/gate-formal.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/gate.test.ts:1:1
+✖ tests/gate.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/glob.test.ts:1:1
+✖ tests/glob.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/guard.test.ts:1:1
+✖ tests/guard.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/handoff.test.ts:1:1
+✖ tests/handoff.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/home.test.ts:1:1
+✖ tests/home.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/index.test.ts:1:1
+✖ tests/index.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/job-journal.test.ts:1:1
+✖ tests/job-journal.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/job-supervisor.test.ts:1:1
+✖ tests/job-supervisor.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/json-contract.test.ts:1:1
+✖ tests/json-contract.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/kit.test.ts:1:1
+✖ tests/kit.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/lesson-core.test.ts:1:1
+✖ tests/lesson-core.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/lesson-suggest-core.test.ts:1:1
+✖ tests/lesson-suggest-core.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/lesson-suggest.test.ts:1:1
+✖ tests/lesson-suggest.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/lesson.test.ts:1:1
+✖ tests/lesson.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/lock.test.ts:1:1
+✖ tests/lock.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/managed-job-budget.test.ts:1:1
+✖ tests/managed-job-budget.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/managed-job-cli.test.ts:1:1
+✖ tests/managed-job-cli.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/mcp-server.test.ts:1:1
+✖ tests/mcp-server.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/model-routing.test.ts:1:1
+✖ tests/model-routing.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/models.test.ts:1:1
+✖ tests/models.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/observatory-detail.test.ts:1:1
+✖ tests/observatory-detail.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/perf.test.ts:1:1
+✖ tests/perf.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/planner-intake.test.ts:1:1
+✖ tests/planner-intake.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/progress.test.ts:1:1
+✖ tests/progress.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/project-flow-author-skill.test.ts:1:1
+✖ tests/project-flow-author-skill.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/project-status-core.test.ts:1:1
+✖ tests/project-status-core.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/project-status.test.ts:1:1
+✖ tests/project-status.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/push.test.ts:1:1
+✖ tests/push.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/ready.test.ts:1:1
+✖ tests/ready.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/receipt-cli.test.ts:1:1
+✖ tests/receipt-cli.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/receipt-helper.test.ts:1:1
+✖ tests/receipt-helper.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/receipt.test.ts:1:1
+✖ tests/receipt.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/review.test.ts:1:1
+✖ tests/review.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/role-revision-evidence.test.ts:1:1
+✖ tests/role-revision-evidence.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/role-session-ledger.test.ts:1:1
+✖ tests/role-session-ledger.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/role-session-resume-port.test.ts:1:1
+✖ tests/role-session-resume-port.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/role-session.test.ts:1:1
+✖ tests/role-session.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/role-view-wiring.test.ts:1:1
+✖ tests/role-view-wiring.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/role-view.test.ts:1:1
+✖ tests/role-view.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/route-health.test.ts:1:1
+✖ tests/route-health.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/routing-attribution-fix.test.ts:1:1
+✖ tests/routing-attribution-fix.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/routing-policy-v1.test.ts:1:1
+✖ tests/routing-policy-v1.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/routing-shadow.test.ts:1:1
+✖ tests/routing-shadow.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/run-budget-evidence-runner.test.ts:1:1
+✖ tests/run-budget-evidence-runner.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/run-budget.test.ts:1:1
+✖ tests/run-budget.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/run-continue-runner.test.ts:1:1
+✖ tests/run-continue-runner.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/run-continue.test.ts:1:1
+✖ tests/run-continue.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/run-evidence-runner.test.ts:1:1
+✖ tests/run-evidence-runner.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/run-evidence.test.ts:1:1
+✖ tests/run-evidence.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/run-log.test.ts:1:1
+✖ tests/run-log.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/run-resume.test.ts:1:1
+✖ tests/run-resume.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/run-usage.test.ts:1:1
+✖ tests/run-usage.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/run.test.ts:1:1
+✖ tests/run.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/sanitize.test.ts:1:1
+✖ tests/sanitize.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/scaffold.test.ts:1:1
+✖ tests/scaffold.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/scheduler-store.test.ts:1:1
+✖ tests/scheduler-store.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/score-core.test.ts:1:1
+✖ tests/score-core.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/score.test.ts:1:1
+✖ tests/score.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/scorecard-entries.test.ts:1:1
+✖ tests/scorecard-entries.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/scorecard-lead.test.ts:1:1
+✖ tests/scorecard-lead.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/scorecard-model.test.ts:1:1
+✖ tests/scorecard-model.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/scorecard.test.ts:1:1
+✖ tests/scorecard.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/sections.test.ts:1:1
+✖ tests/sections.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/security.test.ts:1:1
+✖ tests/security.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/slice-template.test.ts:1:1
+✖ tests/slice-template.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/standard.test.ts:1:1
+✖ tests/standard.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/task-package-core.test.ts:1:1
+✖ tests/task-package-core.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/task-package.test.ts:1:1
+✖ tests/task-package.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/task-preflight.test.ts:1:1
+✖ tests/task-preflight.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/task-tools.test.ts:1:1
+✖ tests/task-tools.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'

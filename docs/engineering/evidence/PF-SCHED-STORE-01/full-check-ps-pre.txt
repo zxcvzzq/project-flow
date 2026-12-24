@@ -1,0 +1,4 @@
+# label: pre
+# sampled_at_utc: 2026-12-24T14:01:41.501Z
+# scope: active npm test/check/node --test processes excluding sampler ancestors (sampler pid 53197)
+# matches: 0
