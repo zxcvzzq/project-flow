@@ -1,0 +1,63 @@
+# Scope verification (base = PF_SETUP_OID 080af007e2417d56d4c28018f2676b426360334a)
+# branch: pf-task-panel-v2-01
+# commit: 4d2724004d642d294952f4a39ce7395ef2fa9c25
+# tree: b84b655bce69061c2bf53afc9e6c8fdc4b2f0714
+
+$ git diff --check 080af007e2417d56d4c28018f2676b426360334a HEAD
+exit=0
+
+$ git -c core.quotePath=false diff --name-status --no-renames 080af007e2417d56d4c28018f2676b426360334a HEAD
+A	docs/engineering/evidence/PF-TASK-PANEL-V2-01/C1-progress-core-and-adoption.md
+A	docs/engineering/evidence/PF-TASK-PANEL-V2-01/C2-active-runs-and-start-signal.md
+A	docs/engineering/evidence/PF-TASK-PANEL-V2-01/C3-host-service-and-redaction.md
+A	docs/engineering/evidence/PF-TASK-PANEL-V2-01/C4-panel-ui-css-and-docs.md
+A	docs/engineering/evidence/PF-TASK-PANEL-V2-01/C5-tests-and-full-check.md
+A	docs/engineering/evidence/PF-TASK-PANEL-V2-01/C6-scope-and-delivery.md
+A	docs/engineering/evidence/PF-TASK-PANEL-V2-01/logs/docs-check.exit
+A	docs/engineering/evidence/PF-TASK-PANEL-V2-01/logs/docs-check.log
+A	docs/engineering/evidence/PF-TASK-PANEL-V2-01/logs/full-check.exit
+A	docs/engineering/evidence/PF-TASK-PANEL-V2-01/logs/full-check.log
+A	docs/engineering/evidence/PF-TASK-PANEL-V2-01/logs/green-plugin.exit
+A	docs/engineering/evidence/PF-TASK-PANEL-V2-01/logs/green-plugin.log
+A	docs/engineering/evidence/PF-TASK-PANEL-V2-01/logs/green-root.exit
+A	docs/engineering/evidence/PF-TASK-PANEL-V2-01/logs/green-root.log
+A	docs/engineering/evidence/PF-TASK-PANEL-V2-01/logs/mechanical.log
+A	docs/engineering/evidence/PF-TASK-PANEL-V2-01/logs/node-check.log
+A	docs/engineering/evidence/PF-TASK-PANEL-V2-01/logs/plugin-five.exit
+A	docs/engineering/evidence/PF-TASK-PANEL-V2-01/logs/plugin-five.log
+A	docs/engineering/evidence/PF-TASK-PANEL-V2-01/logs/ps-mid-full.txt
+A	docs/engineering/evidence/PF-TASK-PANEL-V2-01/logs/ps-mid.txt
+A	docs/engineering/evidence/PF-TASK-PANEL-V2-01/logs/ps-post-full.txt
+A	docs/engineering/evidence/PF-TASK-PANEL-V2-01/logs/ps-post.txt
+A	docs/engineering/evidence/PF-TASK-PANEL-V2-01/logs/ps-pre-full.txt
+A	docs/engineering/evidence/PF-TASK-PANEL-V2-01/logs/ps-pre.txt
+A	docs/engineering/evidence/PF-TASK-PANEL-V2-01/logs/red-plugin.exit
+A	docs/engineering/evidence/PF-TASK-PANEL-V2-01/logs/red-plugin.log
+A	docs/engineering/evidence/PF-TASK-PANEL-V2-01/logs/red-root.exit
+A	docs/engineering/evidence/PF-TASK-PANEL-V2-01/logs/red-root.log
+A	docs/engineering/evidence/PF-TASK-PANEL-V2-01/logs/scope.log
+A	docs/engineering/evidence/PF-TASK-PANEL-V2-01/logs/targeted-root.exit
+A	docs/engineering/evidence/PF-TASK-PANEL-V2-01/logs/targeted-root.log
+A	docs/engineering/evidence/PF-TASK-PANEL-V2-01/logs/typecheck.exit
+A	docs/engineering/evidence/PF-TASK-PANEL-V2-01/logs/typecheck.log
+A	docs/engineering/tasks/交付-PF-TASK-PANEL-V2-01.md
+M	dsh-pf-route-config/README.md
+M	dsh-pf-route-config/client.js
+M	dsh-pf-route-config/docs/DETAIL.md
+M	dsh-pf-route-config/index.js
+M	dsh-pf-route-config/locale/en.json
+M	dsh-pf-route-config/locale/zh.json
+M	dsh-pf-route-config/src/progress-service.js
+M	dsh-pf-route-config/test/bundle.test.mjs
+M	dsh-pf-route-config/test/host-progress-endpoint.test.mjs
+M	dsh-pf-route-config/test/progress-service.test.mjs
+M	src/cli.ts
+A	src/commands/active-runs.ts
+M	src/commands/progress.ts
+A	src/core/active-runs.ts
+M	src/core/progress.ts
+A	tests/active-runs.test.ts
+M	tests/progress.test.ts
+
+# allowed_paths only; scheduler*, dsh-pf-route-config/src/{service,routing}.js, package.json/locks/config/contracts/old evidence untouched.
+# no new dependencies, no binary files, no symlink; no git push; no gate.

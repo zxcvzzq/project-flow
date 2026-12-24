@@ -24,4 +24,9 @@
 
 ## OP-008 独占 `/usr/bin/time -p npm run check`
 
-- 待 lead 授权 `RUN_FULLCHECK` 后执行；pre/mid/post ps 采样与完整日志将写入 `logs/ps-*`、`logs/full-check.log`、`logs/full-check.exit`，并在本文件追加真实结果。
+- 执行对象：clean candidate D `1ca2f170141d5fbfba0aa46e17c2ca12bb621d97`（tree `da15946b84b0331e2734c8352f4a897cdd634b6b`），lead 书面 `RUN_FULLCHECK` 授权后，在 cwd=worktree 执行一次 `/usr/bin/time -p npm run check`。
+- 结果：**exit 0**（`logs/full-check.exit` = `0`）；`tests 2863 / pass 2863 / fail 0 / cancelled 0 / skipped 0 / todo 0`；`duration_ms 441361.072375`；`real 442.45 / user 1766.43 / sys 542.27`（`logs/full-check.log`）。
+- pre 采样（`logs/ps-pre.txt`）：matches=0（全量快照 `logs/ps-pre-full.txt`）→ 无其它 check/test/tsc 进程。
+- mid 采样（`logs/ps-mid.txt` / `logs/ps-mid-full.txt`）：每 ~20s 一次（2026-12-25T00:28:06+0800 起），命中 12 → 10 → 7 → … → 0，全部为本轮 check 进程树（`/usr/bin/time -p npm run check`(92097) → `npm run check`(92098) → `sh -c npm run typecheck && npm test`(92124) → `npm test`(92159) → `node --test tests/active-runs.test.ts …`(92189) 及其 `--test-isolation=process` 子进程），无外部并发。
+- post 采样（`logs/ps-post.txt`）：matches=0（全量快照 `logs/ps-post-full.txt`）→ 无残留 check/test 进程。
+- 说明：日志原件仅裁剪行尾空白/文件末尾空行以通过 `git diff --check`，测试计数、断言文本与退出码保持原样；本次全量后未再改动任何源码/测试文件。
