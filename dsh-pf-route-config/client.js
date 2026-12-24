@@ -15,8 +15,8 @@ window.__ModuleLoader__.load({
     const API_BASE = '/pf-route-config';
 
     const en = {
-      'panel.title': 'PF Routing & Progress',
-      'panel.toggle': 'Toggle PF Routing & Progress panel',
+      'panel.title': 'PF Task Panel',
+      'panel.toggle': 'Toggle PF Task Panel',
       'panel.loading': 'Loading routing config...',
       'panel.disabledBadge': 'Write Disabled',
       'panel.readOnlyBadge': 'Read-only executors enforced',
@@ -56,17 +56,26 @@ window.__ModuleLoader__.load({
       'panel.tablistLabel': 'Panel sections',
       'panel.tabRouting': 'Routing',
       'panel.tabProgress': 'Progress',
-      'panel.progressSummary': ' · Progress {completed}/{planned}',
+      'panel.progressSummary': '{completed}/{planned}',
       'panel.progress.readonlyBadge': 'Read-only · flow progress',
-      'panel.progress.scopeLabel': 'Review scope',
-      'panel.progress.scopeAll': 'All reviews',
-      'panel.progress.scopePlan': 'Plan-scope reviews',
+      'panel.progress.stageBadge': 'Current plan · {date} · read-only',
+      'panel.progress.stageUnknown': 'Current plan unknown · read-only',
+      'panel.progress.runningCount': 'Running {count}',
+      'panel.progress.statusCompleted': 'Completed',
+      'panel.progress.statusPending': 'Pending',
+      'panel.progress.unadoptedCount': 'Latest {shown} of {total}',
+      'panel.progress.reviewsCount': 'Latest {shown} of {total}',
+      'panel.progress.unknownDate': 'Date unknown',
+      'panel.progress.sourceAgentRuns': 'agent_runs',
+      'panel.progress.sourceActiveMarker': 'Manual start',
+      'panel.progress.sourceSchedClaim': 'Scheduler lease',
+      'panel.progress.startedAt': 'Started {at}',
       'panel.progress.refreshBtn': 'Refresh',
       'panel.progress.retryBtn': 'Retry',
       'panel.progress.loading': 'Loading progress...',
       'panel.progress.errorLine': 'Failed to load progress ({code}): {message}',
       'panel.progress.unknown': 'Unknown',
-      'panel.progress.completionTitle': 'Task completion',
+      'panel.progress.completionTitle': 'Stage completion',
       'panel.progress.completionPartial': 'Includes {unknown} unknown item(s)',
       'panel.progress.statusTitle': 'Status distribution',
       'panel.progress.statusInReview': 'In review',
@@ -100,8 +109,8 @@ window.__ModuleLoader__.load({
     };
 
     const zh = {
-      'panel.title': 'PF 模型路由与进度',
-      'panel.toggle': '展开或收起 PF 模型路由与进度面板',
+      'panel.title': 'PF 任务面板',
+      'panel.toggle': '展开或收起 PF 任务面板',
       'panel.loading': '正在读取路由配置...',
       'panel.disabledBadge': '已禁写',
       'panel.readOnlyBadge': '强制只读执行器',
@@ -141,17 +150,26 @@ window.__ModuleLoader__.load({
       'panel.tablistLabel': '面板分区',
       'panel.tabRouting': '路由配置',
       'panel.tabProgress': '进度',
-      'panel.progressSummary': ' · 进度 {completed}/{planned}',
+      'panel.progressSummary': '{completed}/{planned}',
       'panel.progress.readonlyBadge': '只读 · flow progress',
-      'panel.progress.scopeLabel': '审核范围',
-      'panel.progress.scopeAll': '全部审核',
-      'panel.progress.scopePlan': '当前计划审核',
+      'panel.progress.stageBadge': '当前阶段 · {date} · 只读',
+      'panel.progress.stageUnknown': '当前阶段未知 · 只读',
+      'panel.progress.runningCount': '运行中 {count}',
+      'panel.progress.statusCompleted': '已完成',
+      'panel.progress.statusPending': '待前置',
+      'panel.progress.unadoptedCount': '最近 {shown} / 共 {total} 条',
+      'panel.progress.reviewsCount': '最近 {shown} / 共 {total} 份',
+      'panel.progress.unknownDate': '时间未知',
+      'panel.progress.sourceAgentRuns': 'agent_runs',
+      'panel.progress.sourceActiveMarker': '手工开工',
+      'panel.progress.sourceSchedClaim': '调度租约',
+      'panel.progress.startedAt': '开始于 {at}',
       'panel.progress.refreshBtn': '刷新',
       'panel.progress.retryBtn': '重试',
       'panel.progress.loading': '正在读取进度...',
       'panel.progress.errorLine': '进度加载失败（{code}）：{message}',
       'panel.progress.unknown': '未知',
-      'panel.progress.completionTitle': '任务完成度',
+      'panel.progress.completionTitle': '阶段完成度',
       'panel.progress.completionPartial': '含 {unknown} 项未知',
       'panel.progress.statusTitle': '状态分布',
       'panel.progress.statusInReview': '审核中',
@@ -201,7 +219,49 @@ window.__ModuleLoader__.load({
       return { httpStatus: response.status, data };
     }
 
-    function PfProgressTabView({ t, progressData, progressBusy, progressError, reviewScope, onScopeChange, onRefresh }) {
+    function taskStatusLabelKey(status) {
+      if (status === 'completed') return 'panel.progress.statusCompleted';
+      if (status === 'changes_requested') return 'panel.progress.statusChangesRequested';
+      if (status === 'blocked') return 'panel.progress.statusBlocked';
+      if (status === 'in_review') return 'panel.progress.statusInReview';
+      if (status === 'in_progress') return 'panel.progress.statusInProgress';
+      if (status === 'ready') return 'panel.progress.statusReady';
+      if (status === 'pending') return 'panel.progress.statusPending';
+      return 'panel.progress.statusUnknown';
+    }
+
+    function statusTone(status) {
+      if (status === 'completed') return 'success';
+      if (status === 'in_progress' || status === 'in_review') return 'info';
+      if (status === 'changes_requested') return 'warn';
+      if (status === 'blocked') return 'danger';
+      return 'neutral';
+    }
+
+    function verdictTone(verdict) {
+      if (verdict === 'accepted') return 'success';
+      if (verdict === 'accepted_with_limitation') return 'info';
+      if (verdict === 'changes_requested') return 'warn';
+      if (verdict === 'blocked') return 'danger';
+      return 'neutral';
+    }
+
+    function conclusionTone(conclusion) {
+      if (conclusion === 'ACCEPTED') return 'success';
+      if (conclusion === 'ACCEPTED_WITH_LIMITATION') return 'info';
+      if (conclusion === 'CHANGES_REQUESTED') return 'warn';
+      if (conclusion === 'BLOCKED') return 'danger';
+      return 'neutral';
+    }
+
+    function activeSourceLabelKey(source) {
+      if (source === 'agent_runs') return 'panel.progress.sourceAgentRuns';
+      if (source === 'active_marker') return 'panel.progress.sourceActiveMarker';
+      if (source === 'sched_claim') return 'panel.progress.sourceSchedClaim';
+      return null;
+    }
+
+    function PfProgressTabView({ t, progressData, progressBusy, progressError, onRefresh }) {
       const progress = progressData;
       const summary = progress?.summary || null;
       const plan = progress?.plan || null;
@@ -218,35 +278,35 @@ window.__ModuleLoader__.load({
       const completionKnown = Boolean(completion && completion.state !== 'unknown' && completion.percent !== null);
       const passRateKnown = Boolean(passRate && passRate.state !== 'unknown' && passRate.percent !== null);
 
+      const badge = (text, tone) => h('span', { className: `pf-rc-badge pf-rc-tone-${tone || 'neutral'}` }, text);
+      const taskRow = (item, extra) => h(
+        'li',
+        { key: item.id, className: 'pf-rc-prog-item' },
+        h(
+          'div',
+          { className: 'pf-rc-prog-item-head' },
+          h('span', { className: 'pf-rc-prog-item-id' }, item.id),
+          badge(t(taskStatusLabelKey(item.status)), statusTone(item.status)),
+          item.role ? h('span', { className: 'pf-rc-prog-item-meta pf-rc-prog-role' }, item.role) : null,
+          item.wave !== null && item.wave !== undefined ? h('span', { className: 'pf-rc-prog-item-meta' }, `W${item.wave}`) : null
+        ),
+        h('div', { className: 'pf-rc-prog-item-title' }, item.displayTitle || item.title || item.id),
+        extra || null
+      );
+
       const toolbar = h(
         'div',
         { className: 'pf-rc-prog-toolbar' },
-        h('span', { className: 'pf-rc-badge' }, t('panel.progress.readonlyBadge')),
         h(
-          'label',
-          { className: 'pf-rc-prog-scope' },
-          h('span', { className: 'pf-rc-label' }, t('panel.progress.scopeLabel')),
-          h(
-            'select',
-            {
-              className: 'pf-rc-select',
-              'aria-label': t('panel.progress.scopeLabel'),
-              value: reviewScope,
-              disabled: progressBusy,
-              onChange: (e) => onScopeChange(e.target.value),
-            },
-            h('option', { value: 'all' }, t('panel.progress.scopeAll')),
-            h('option', { value: 'plan' }, t('panel.progress.scopePlan'))
-          )
+          'span',
+          { className: 'pf-rc-badge pf-rc-tone-neutral pf-rc-prog-stage' },
+          planKnown
+            ? t('panel.progress.stageBadge', { date: plan.planDate || t('panel.progress.unknown') })
+            : t('panel.progress.stageUnknown')
         ),
         h(
           'button',
-          {
-            type: 'button',
-            className: 'pf-rc-btn',
-            disabled: progressBusy,
-            onClick: onRefresh,
-          },
+          { type: 'button', className: 'pf-rc-btn', disabled: progressBusy, onClick: onRefresh },
           t('panel.progress.refreshBtn')
         )
       );
@@ -262,12 +322,7 @@ window.__ModuleLoader__.load({
           })),
           h(
             'button',
-            {
-              type: 'button',
-              className: 'pf-rc-btn',
-              disabled: progressBusy,
-              onClick: onRefresh,
-            },
+            { type: 'button', className: 'pf-rc-btn', disabled: progressBusy, onClick: onRefresh },
             t('panel.progress.retryBtn')
           )
         ));
@@ -276,9 +331,10 @@ window.__ModuleLoader__.load({
         parts.push(h('div', { key: 'progress-loading', className: 'pf-rc-prog-empty' }, t('panel.progress.loading')));
       }
       if (progress) {
+        const completionPercent = completionKnown ? Math.max(0, Math.min(100, Number(completion.percent))) : 0;
         const completionCard = h(
           'div',
-          { className: 'pf-rc-prog-kpi' },
+          { className: 'pf-rc-prog-kpi pf-task-card' },
           h('div', { className: 'pf-rc-prog-kpi-title' }, t('panel.progress.completionTitle')),
           planKnown
             ? h(
@@ -286,6 +342,17 @@ window.__ModuleLoader__.load({
                 null,
                 h('div', { className: 'pf-rc-prog-kpi-value' }, `${summary.completedCount}/${summary.plannedCount}`),
                 completionKnown ? h('div', { className: 'pf-rc-prog-kpi-sub' }, `${completion.percent}%`) : null,
+                h(
+                  'div',
+                  {
+                    className: 'pf-rc-prog-bar',
+                    role: 'progressbar',
+                    'aria-valuemin': 0,
+                    'aria-valuemax': 100,
+                    'aria-valuenow': completionPercent,
+                  },
+                  h('span', { className: 'pf-rc-prog-bar-fill', style: { width: `${completionPercent}%` } })
+                ),
                 completion && completion.state === 'partial'
                   ? h('div', { className: 'pf-rc-prog-kpi-sub' }, t('panel.progress.completionPartial', { unknown: summary.unknownCount }))
                   : null
@@ -300,32 +367,9 @@ window.__ModuleLoader__.load({
                   : null
               )
         );
-        const statusRows = [
-          ['inReviewCount', 'statusInReview'],
-          ['readyCount', 'statusReady'],
-          ['inProgressCount', 'statusInProgress'],
-          ['changesRequestedCount', 'statusChangesRequested'],
-          ['blockedCount', 'statusBlocked'],
-          ['unknownCount', 'statusUnknown'],
-        ];
-        const statusCard = h(
-          'div',
-          { className: 'pf-rc-prog-kpi' },
-          h('div', { className: 'pf-rc-prog-kpi-title' }, t('panel.progress.statusTitle')),
-          h(
-            'ul',
-            { className: 'pf-rc-prog-status' },
-            statusRows.map(([field, labelKey]) => h(
-              'li',
-              { key: field, className: 'pf-rc-prog-status-item' },
-              h('span', null, t(`panel.progress.${labelKey}`)),
-              h('span', { className: 'pf-rc-prog-status-num' }, String(summary ? summary[field] : 0))
-            ))
-          )
-        );
         const passRateCard = h(
           'div',
-          { className: 'pf-rc-prog-kpi' },
+          { className: 'pf-rc-prog-kpi pf-task-card' },
           h('div', { className: 'pf-rc-prog-kpi-title' }, t('panel.progress.passRateTitle')),
           passRateKnown
             ? h(
@@ -337,7 +381,7 @@ window.__ModuleLoader__.load({
                   denominator: passRate.denominator,
                 })),
                 passRate.state === 'partial'
-                  ? h('span', { className: 'pf-rc-badge pf-rc-badge-warn' }, t('panel.progress.passRatePartial', { unknown: passRate.unknownCount }))
+                  ? h('span', { className: 'pf-rc-badge pf-rc-tone-warn' }, t('panel.progress.passRatePartial', { unknown: passRate.unknownCount }))
                   : null
               )
             : h(
@@ -347,34 +391,63 @@ window.__ModuleLoader__.load({
                 passRate && passRate.reason ? h('div', { className: 'pf-rc-prog-kpi-sub' }, String(passRate.reason)) : null
               )
         );
-        parts.push(h('div', { key: 'progress-kpis', className: 'pf-rc-prog-kpis' }, completionCard, statusCard, passRateCard));
+        parts.push(h('div', { key: 'progress-kpis', className: 'pf-rc-prog-kpis' }, completionCard, passRateCard));
+
+        const statusRows = [
+          ['inProgressCount', 'statusInProgress', 'info'],
+          ['inReviewCount', 'statusInReview', 'info'],
+          ['readyCount', 'statusReady', 'neutral'],
+          ['pendingCount', 'statusPending', 'neutral'],
+          ['changesRequestedCount', 'statusChangesRequested', 'warn'],
+          ['blockedCount', 'statusBlocked', 'danger'],
+          ['unknownCount', 'statusUnknown', 'neutral'],
+        ];
+        parts.push(h(
+          'div',
+          { key: 'progress-status', className: 'pf-rc-status-strip' },
+          statusRows.map(([field, labelKey, tone]) => {
+            const count = summary ? summary[field] || 0 : 0;
+            return h(
+              'span',
+              { key: field, className: `pf-rc-status-pill${count > 0 ? ` pf-rc-tone-${tone}` : ' pf-rc-tone-neutral'}` },
+              h('span', { className: 'pf-rc-status-pill-label' }, t(`panel.progress.${labelKey}`)),
+              h('span', { className: 'pf-rc-status-pill-count' }, String(count))
+            );
+          })
+        ));
 
         const currentList = Array.isArray(progress.current) ? progress.current : [];
         parts.push(h(
           'div',
-          { key: 'progress-current', className: 'pf-rc-prog-section' },
+          { key: 'progress-current', className: 'pf-rc-prog-section pf-task-card' },
           h('div', { className: 'pf-rc-prog-section-title' }, t('panel.progress.currentTitle')),
           currentList.length === 0
             ? h('div', { className: 'pf-rc-prog-empty' }, t('panel.progress.currentEmpty'))
             : h(
                 'ul',
                 { className: 'pf-rc-prog-list' },
-                currentList.map((item) => h(
-                  'li',
-                  { key: item.id, className: 'pf-rc-prog-item' },
-                  h(
-                    'div',
-                    { className: 'pf-rc-prog-item-head' },
-                    h('span', { className: 'pf-rc-prog-item-id' }, item.id),
-                    h('span', { className: 'pf-rc-badge' }, item.status),
-                    item.role ? h('span', { className: 'pf-rc-prog-item-meta' }, item.role) : null,
-                    item.wave !== null && item.wave !== undefined ? h('span', { className: 'pf-rc-prog-item-meta' }, `W${item.wave}`) : null
-                  ),
-                  item.title ? h('div', { className: 'pf-rc-prog-item-title' }, item.title) : null,
-                  item.awaitingLeadAdoption
-                    ? h('div', { className: 'pf-rc-prog-item-warn' }, t('panel.progress.awaitingAdoption', { conclusion: item.auditConclusion || '' }))
-                    : null
-                ))
+                currentList.map((item) => {
+                  const extras = [];
+                  const sourceLabelKey = activeSourceLabelKey(item.activeRunSource);
+                  if (sourceLabelKey) {
+                    extras.push(h(
+                      'div',
+                      { key: 'active-run', className: 'pf-rc-prog-run' },
+                      badge(t(sourceLabelKey), 'info'),
+                      item.activeRunStartedAt
+                        ? h('span', { className: 'pf-rc-prog-item-meta' }, t('panel.progress.startedAt', { at: item.activeRunStartedAt }))
+                        : null
+                    ));
+                  }
+                  if (item.awaitingLeadAdoption) {
+                    extras.push(h(
+                      'div',
+                      { key: 'awaiting', className: 'pf-rc-prog-item-warn' },
+                      t('panel.progress.awaitingAdoption', { conclusion: item.auditConclusion || '' })
+                    ));
+                  }
+                  return taskRow(item, extras.length > 0 ? h(React.Fragment, null, ...extras) : null);
+                })
               )
         ));
 
@@ -386,47 +459,29 @@ window.__ModuleLoader__.load({
             : t('panel.progress.nextTitle');
           parts.push(h(
             'div',
-            { key: 'progress-next', className: 'pf-rc-prog-section' },
+            { key: 'progress-next', className: 'pf-rc-prog-section pf-task-card' },
             h('div', { className: 'pf-rc-prog-section-title' }, nextTitle),
             h(
               'ul',
               { className: 'pf-rc-prog-list' },
-              nextList.map((item) => h(
-                'li',
-                { key: item.id, className: 'pf-rc-prog-item' },
-                h(
-                  'div',
-                  { className: 'pf-rc-prog-item-head' },
-                  h('span', { className: 'pf-rc-prog-item-id' }, item.id),
-                  h('span', { className: 'pf-rc-badge' }, item.status),
-                  item.role ? h('span', { className: 'pf-rc-prog-item-meta' }, item.role) : null,
-                  item.wave !== null && item.wave !== undefined ? h('span', { className: 'pf-rc-prog-item-meta' }, `W${item.wave}`) : null
-                ),
-                item.title ? h('div', { className: 'pf-rc-prog-item-title' }, item.title) : null,
-                item.upstreamAwaitingAdoption ? h('div', { className: 'pf-rc-prog-item-warn' }, t('panel.progress.upstreamAwaiting')) : null
+              nextList.map((item) => taskRow(
+                item,
+                item.upstreamAwaitingAdoption
+                  ? h('div', { className: 'pf-rc-prog-item-warn' }, t('panel.progress.upstreamAwaiting'))
+                  : null
               ))
             )
           ));
         } else if (upcomingList.length > 0) {
           parts.push(h(
             'div',
-            { key: 'progress-upcoming', className: 'pf-rc-prog-section' },
+            { key: 'progress-upcoming', className: 'pf-rc-prog-section pf-task-card' },
             h('div', { className: 'pf-rc-prog-section-title' }, t('panel.progress.upcomingTitle')),
             h(
               'ul',
               { className: 'pf-rc-prog-list' },
-              upcomingList.map((item) => h(
-                'li',
-                { key: item.id, className: 'pf-rc-prog-item' },
-                h(
-                  'div',
-                  { className: 'pf-rc-prog-item-head' },
-                  h('span', { className: 'pf-rc-prog-item-id' }, item.id),
-                  h('span', { className: 'pf-rc-badge' }, item.status),
-                  item.role ? h('span', { className: 'pf-rc-prog-item-meta' }, item.role) : null,
-                  item.wave !== null && item.wave !== undefined ? h('span', { className: 'pf-rc-prog-item-meta' }, `W${item.wave}`) : null
-                ),
-                item.title ? h('div', { className: 'pf-rc-prog-item-title' }, item.title) : null,
+              upcomingList.map((item) => taskRow(
+                item,
                 Array.isArray(item.waitingOn) && item.waitingOn.length > 0
                   ? h('div', { className: 'pf-rc-prog-item-meta' }, t('panel.progress.waitingOn', { waiting: item.waitingOn.join(', ') }))
                   : null
@@ -436,7 +491,7 @@ window.__ModuleLoader__.load({
         } else {
           parts.push(h(
             'div',
-            { key: 'progress-none', className: 'pf-rc-prog-section' },
+            { key: 'progress-none', className: 'pf-rc-prog-section pf-task-card' },
             h('div', { className: 'pf-rc-prog-section-title' }, t('panel.progress.nextTitle')),
             h('div', { className: 'pf-rc-prog-empty' }, t('panel.progress.noMoreTasks'))
           ));
@@ -444,30 +499,55 @@ window.__ModuleLoader__.load({
 
         const unadopted = reviews && Array.isArray(reviews.unadoptedAuditReceipts) ? reviews.unadoptedAuditReceipts : [];
         if (unadopted.length > 0) {
+          const unadoptedTotal = reviews && typeof reviews.unadoptedTotalCount === 'number'
+            ? reviews.unadoptedTotalCount
+            : unadopted.length;
+          const unadoptedCountText = unadoptedTotal > unadopted.length
+            ? t('panel.progress.unadoptedCount', { shown: unadopted.length, total: unadoptedTotal })
+            : '';
           parts.push(h(
             'div',
-            { key: 'progress-unadopted', className: 'pf-rc-prog-section pf-rc-prog-unadopted', role: 'status' },
-            h('div', { className: 'pf-rc-prog-section-title' }, t('panel.progress.unadoptedTitle')),
+            { key: 'progress-unadopted', className: 'pf-rc-prog-section pf-task-card pf-rc-prog-unadopted', role: 'status' },
+            h(
+              'div',
+              { className: 'pf-rc-prog-section-head' },
+              h('div', { className: 'pf-rc-prog-section-title' }, t('panel.progress.unadoptedTitle')),
+              unadoptedCountText ? h('span', { className: 'pf-rc-prog-count' }, unadoptedCountText) : null
+            ),
             h(
               'ul',
               { className: 'pf-rc-prog-list' },
               unadopted.map((item, idx) => h(
                 'li',
                 { key: `${item.taskId}:${idx}`, className: 'pf-rc-prog-item' },
-                t('panel.progress.unadoptedItem', {
-                  taskId: item.taskId,
-                  conclusion: item.auditConclusion || t('panel.progress.unknown'),
-                })
+                h(
+                  'div',
+                  { className: 'pf-rc-prog-item-head' },
+                  h('span', { className: 'pf-rc-prog-item-id' }, item.taskId),
+                  badge(item.auditConclusion || t('panel.progress.unknown'), conclusionTone(item.auditConclusion)),
+                  item.role ? h('span', { className: 'pf-rc-prog-item-meta pf-rc-prog-role' }, item.role) : null,
+                  h('span', { className: 'pf-rc-prog-item-date' }, item.date || t('panel.progress.unknownDate'))
+                ),
+                h('div', { className: 'pf-rc-prog-item-title' }, item.displayTitle || item.title || item.taskId)
               ))
             )
           ));
         }
 
         const recent = reviews && Array.isArray(reviews.recent) ? reviews.recent : [];
+        const reviewTotal = reviews && typeof reviews.totalReviewFiles === 'number' ? reviews.totalReviewFiles : recent.length;
+        const reviewCountText = reviewTotal > recent.length
+          ? t('panel.progress.reviewsCount', { shown: recent.length, total: reviewTotal })
+          : '';
         parts.push(h(
           'div',
-          { key: 'progress-reviews', className: 'pf-rc-prog-section' },
-          h('div', { className: 'pf-rc-prog-section-title' }, t('panel.progress.reviewsTitle')),
+          { key: 'progress-reviews', className: 'pf-rc-prog-section pf-task-card' },
+          h(
+            'div',
+            { className: 'pf-rc-prog-section-head' },
+            h('div', { className: 'pf-rc-prog-section-title' }, t('panel.progress.reviewsTitle')),
+            reviewCountText ? h('span', { className: 'pf-rc-prog-count' }, reviewCountText) : null
+          ),
           recent.length === 0
             ? h('div', { className: 'pf-rc-prog-empty' }, t('panel.progress.reviewsEmpty'))
             : h(
@@ -479,11 +559,12 @@ window.__ModuleLoader__.load({
                   h(
                     'div',
                     { className: 'pf-rc-prog-item-head' },
-                    h('span', { className: 'pf-rc-prog-item-id' }, item.date || '—'),
-                    h('span', { className: 'pf-rc-prog-item-meta' }, item.subjectId),
-                    h('span', { className: 'pf-rc-badge' }, item.verdict)
+                    h('span', { className: 'pf-rc-prog-item-id' }, item.subjectId),
+                    badge(item.verdict, verdictTone(item.verdict)),
+                    item.role ? h('span', { className: 'pf-rc-prog-item-meta pf-rc-prog-role' }, item.role) : null,
+                    h('span', { className: 'pf-rc-prog-item-date' }, item.date || t('panel.progress.unknownDate'))
                   ),
-                  h('div', { className: 'pf-rc-prog-item-meta' }, item.fileName)
+                  h('div', { className: 'pf-rc-prog-item-title' }, item.displayTitle || item.title || item.fileName)
                 ))
               ),
           reviews && reviews.sameDateOrderNote
@@ -531,6 +612,7 @@ window.__ModuleLoader__.load({
         h('div', { className: 'pf-rc-prog-body' }, parts)
       );
     }
+
     function PfRouteConfigPanel({ t }) {
       const [expanded, setExpanded] = useState(false);
       const [state, setState] = useState(null);
@@ -547,12 +629,10 @@ window.__ModuleLoader__.load({
       const previewTokenRef = useRef(null);
       const rollbackTokenRef = useRef(null);
 
-      const [activeTab, setActiveTab] = useState('routing');
+      const [activeTab, setActiveTab] = useState('progress');
       const [progressData, setProgressData] = useState(null);
       const [progressBusy, setProgressBusy] = useState(false);
       const [progressError, setProgressError] = useState(null);
-      const [reviewScope, setReviewScope] = useState('all');
-      const progressAutoRef = useRef(false);
       const progressSeqRef = useRef(0);
 
       const syncDraftToProfile = useCallback((nextState, targetName) => {
@@ -588,31 +668,21 @@ window.__ModuleLoader__.load({
         }
       }, [selectedTarget, syncDraftToProfile, t]);
 
-      useEffect(() => {
-        void loadState();
-        return () => {
-          previewTokenRef.current = null;
-          rollbackTokenRef.current = null;
-        };
-      }, []);
-
-      const loadProgress = useCallback(async (scope) => {
+      const loadProgress = useCallback(async () => {
         progressSeqRef.current += 1;
         const seq = progressSeqRef.current;
         setProgressBusy(true);
         setProgressError(null);
         try {
-          const { httpStatus, data } = await callHost(`/progress?reviewScope=${encodeURIComponent(scope)}&reviewLimit=5`, 'GET');
+          const { httpStatus, data } = await callHost('/progress?reviewScope=plan&reviewLimit=5', 'GET');
           if (seq !== progressSeqRef.current) return;
           if (httpStatus >= 200 && httpStatus < 300 && data.ok && data.progress) {
             setProgressData(data.progress);
           } else {
-            setProgressData(null);
             setProgressError({ code: data.code || `HTTP_${httpStatus}`, message: data.message || 'Failed to load progress' });
           }
         } catch (err) {
           if (seq !== progressSeqRef.current) return;
-          setProgressData(null);
           setProgressError({ code: 'NETWORK_ERROR', message: String(err instanceof Error ? err.message : err) });
         } finally {
           if (seq === progressSeqRef.current) setProgressBusy(false);
@@ -620,18 +690,13 @@ window.__ModuleLoader__.load({
       }, [t]);
 
       useEffect(() => {
-        if (activeTab !== 'progress') return;
-        if (progressAutoRef.current) return;
-        if (progressData !== null || progressBusy || progressError) return;
-        progressAutoRef.current = true;
-        void loadProgress(reviewScope);
-      }, [activeTab, progressData, progressBusy, progressError, reviewScope, loadProgress]);
-
-      const handleScopeChange = (nextScope) => {
-        if (nextScope === reviewScope) return;
-        setReviewScope(nextScope);
-        void loadProgress(nextScope);
-      };
+        void loadState();
+        void loadProgress();
+        return () => {
+          previewTokenRef.current = null;
+          rollbackTokenRef.current = null;
+        };
+      }, []);
 
       const handleTargetChange = (nextTarget) => {
         previewTokenRef.current = null;
@@ -887,15 +952,17 @@ window.__ModuleLoader__.load({
         : !state.writable
           ? t('panel.disabledBadge')
           : `${selectedTarget} · ${currentProfile?.mode || 'fixed'} (${currentProfile?.prefer?.[0] || ''})`;
-      const progressSummarySuffix = progressData
+      const progressPlanKnown = Boolean(
+        progressData
         && progressData.plan
         && progressData.plan.state === 'known'
         && progressData.summary
         && progressData.summary.completedCount !== null
         && progressData.summary.plannedCount !== null
-        ? t('panel.progressSummary', { completed: progressData.summary.completedCount, planned: progressData.summary.plannedCount })
-        : '';
-      const headerSummaryText = `${summaryText}${progressSummarySuffix}`;
+      );
+      const progressInProgressCount = progressPlanKnown && typeof progressData.summary.inProgressCount === 'number'
+        ? progressData.summary.inProgressCount
+        : 0;
 
       return h(
         'section',
@@ -930,9 +997,18 @@ window.__ModuleLoader__.load({
               )
             ),
             h('span', { className: 'pf-rc-title' }, t('panel.title')),
-            h('span', { className: 'pf-rc-summary' }, headerSummaryText),
+            progressPlanKnown
+              ? h('span', { className: 'pf-rc-summary-pill' }, t('panel.progressSummary', {
+                completed: progressData.summary.completedCount,
+                planned: progressData.summary.plannedCount,
+              }))
+              : null,
+            progressPlanKnown && progressInProgressCount > 0
+              ? h('span', { className: 'pf-rc-badge pf-rc-tone-info' }, t('panel.progress.runningCount', { count: progressInProgressCount }))
+              : null,
+            h('span', { className: 'pf-rc-summary' }, summaryText),
             state && !state.writable
-              ? h('span', { className: 'pf-rc-badge pf-rc-badge-warn' }, t('panel.disabledBadge'))
+              ? h('span', { className: 'pf-rc-badge pf-rc-tone-warn' }, t('panel.disabledBadge'))
               : null,
             h('span', { className: 'pf-rc-chevron', 'aria-hidden': 'true' }, expanded ? '▾' : '▴')
           ),
@@ -947,21 +1023,6 @@ window.__ModuleLoader__.load({
                 {
                   type: 'button',
                   role: 'tab',
-                  id: 'pf-rc-tab-routing',
-                  'data-testid': 'pf-rc-tab-routing',
-                  'aria-selected': activeTab === 'routing',
-                  'aria-controls': 'pf-rc-panel-routing',
-                  tabIndex: activeTab === 'routing' ? 0 : -1,
-                  className: `pf-rc-tab${activeTab === 'routing' ? ' pf-rc-tab-active' : ''}`,
-                  onClick: () => setActiveTab('routing'),
-                },
-                t('panel.tabRouting')
-              ),
-              h(
-                'button',
-                {
-                  type: 'button',
-                  role: 'tab',
                   id: 'pf-rc-tab-progress',
                   'data-testid': 'pf-rc-tab-progress',
                   'aria-selected': activeTab === 'progress',
@@ -971,6 +1032,21 @@ window.__ModuleLoader__.load({
                   onClick: () => setActiveTab('progress'),
                 },
                 t('panel.tabProgress')
+              ),
+              h(
+                'button',
+                {
+                  type: 'button',
+                  role: 'tab',
+                  id: 'pf-rc-tab-routing',
+                  'data-testid': 'pf-rc-tab-routing',
+                  'aria-selected': activeTab === 'routing',
+                  'aria-controls': 'pf-rc-panel-routing',
+                  tabIndex: activeTab === 'routing' ? 0 : -1,
+                  className: `pf-rc-tab${activeTab === 'routing' ? ' pf-rc-tab-active' : ''}`,
+                  onClick: () => setActiveTab('routing'),
+                },
+                t('panel.tabRouting')
               )
             ),
             activeTab === 'routing' && h(
@@ -1284,21 +1360,18 @@ window.__ModuleLoader__.load({
               progressData,
               progressBusy,
               progressError,
-              reviewScope,
-              onScopeChange: handleScopeChange,
-              onRefresh: () => { void loadProgress(reviewScope); },
+              onRefresh: () => { void loadProgress(); },
             })
           )
         )
       );
     }
 
-    const CSS_TEXT = `
-.pf-rc-root {
+    const CSS_TEXT = `.pf-rc-root {
   box-sizing: border-box;
   flex: none;
   overflow: hidden;
-  margin: 0 auto 6px;
+  margin: 0 auto var(--pf-sp-1);
   width: calc(
     100% -
     var(--dsh-composer-side-clearance, 16px) -
@@ -1309,49 +1382,142 @@ window.__ModuleLoader__.load({
     var(--dsh-composer-card-max-width, 760px) -
     var(--dsh-composer-dock-inset, 8px) * 4
   );
-  border: 1px solid var(--dsw-alias-border-l1, rgba(128,128,128,0.22));
-  border-radius: var(--dsw-radius-lg, 12px);
-  background: var(--dsw-specific-menu, var(--dsw-alias-bg-layer-1, #ffffff));
+  border: 1px solid var(--pf-border-subtle);
+  border-radius: var(--pf-radius-lg);
+  background: var(--pf-bg-panel);
   backdrop-filter: var(--dsw-menu-backdrop-filter, none);
-  box-shadow: var(--dsw-elevation-panel, 0 2px 10px rgba(0,0,0,0.08));
-  color: var(--dsw-alias-label-primary, inherit);
+  box-shadow: var(--pf-shadow-panel);
+  color: var(--pf-text-primary);
+
+  /* PF Task Panel Design System v2 tokens (single source of visual constants). */
+  --pf-bg-panel: var(--dsw-specific-menu, var(--dsw-alias-bg-layer-1, #ffffff));
+  --pf-bg-surface: var(--dsw-alias-bg-layer-2, rgba(127, 127, 127, 0.06));
+  --pf-bg-subtle: var(--dsw-alias-bg-base, rgba(127, 127, 127, 0.03));
+  --pf-bg-hover: var(--dsw-alias-interactive-bg-hover, rgba(127, 127, 127, 0.12));
+  --pf-bg-active: var(--dsw-alias-bg-layer-1, rgba(127, 127, 127, 0.14));
+  --pf-border-subtle: var(--dsw-alias-border-l1, rgba(127, 127, 127, 0.16));
+  --pf-border-default: var(--dsw-alias-border-l1, rgba(127, 127, 127, 0.26));
+  --pf-border-strong: var(--dsw-alias-border-l2, rgba(127, 127, 127, 0.38));
+  --pf-text-primary: var(--dsw-alias-label-primary, inherit);
+  --pf-text-secondary: var(--dsw-alias-label-secondary, rgba(127, 127, 127, 0.85));
+  --pf-text-muted: var(--dsw-alias-label-tertiary, rgba(127, 127, 127, 0.68));
+  --pf-accent: var(--dsw-alias-link, #2563eb);
+  --pf-accent-soft: rgba(37, 99, 235, 0.12);
+  --pf-accent-contrast: #ffffff;
+  --pf-tone-success-fg: var(--dsw-alias-state-success-primary, #15803d);
+  --pf-tone-success-bg: rgba(22, 163, 74, 0.12);
+  --pf-tone-success-bd: rgba(22, 163, 74, 0.30);
+  --pf-tone-info-fg: var(--dsw-alias-link, #1d4ed8);
+  --pf-tone-info-bg: rgba(37, 99, 235, 0.11);
+  --pf-tone-info-bd: rgba(37, 99, 235, 0.28);
+  --pf-tone-warn-fg: var(--dsw-alias-state-warning-primary, #b45309);
+  --pf-tone-warn-bg: rgba(217, 119, 6, 0.12);
+  --pf-tone-warn-bd: rgba(217, 119, 6, 0.30);
+  --pf-tone-danger-fg: var(--dsw-alias-state-error-primary, #dc2626);
+  --pf-tone-danger-bg: rgba(220, 38, 38, 0.11);
+  --pf-tone-danger-bd: rgba(220, 38, 38, 0.30);
+  --pf-tone-neutral-fg: var(--pf-text-secondary);
+  --pf-tone-neutral-bg: var(--pf-bg-surface);
+  --pf-tone-neutral-bd: var(--pf-border-default);
+  --pf-fs-xs: 11px;
+  --pf-lh-xs: 16px;
+  --pf-fs-sm: 12px;
+  --pf-lh-sm: 18px;
+  --pf-fs-md: 13px;
+  --pf-lh-md: 20px;
+  --pf-fs-kpi: 18px;
+  --pf-lh-kpi: 24px;
+  --pf-sp-1: 4px;
+  --pf-sp-2: 8px;
+  --pf-sp-3: 12px;
+  --pf-sp-4: 16px;
+  --pf-radius-sm: 6px;
+  --pf-radius-md: 8px;
+  --pf-radius-lg: 12px;
+  --pf-radius-pill: 999px;
+  --pf-shadow-panel: var(--dsw-elevation-panel, 0 2px 10px rgba(0, 0, 0, 0.08));
+  --pf-ctrl-h: 28px;
+  --pf-ctrl-h-xs: 22px;
+  --pf-transition: 120ms ease;
+}
+.pf-rc-root *,
+.pf-rc-root *::before,
+.pf-rc-root *::after {
+  box-sizing: border-box;
+}
+.pf-rc-root :focus-visible {
+  outline: 2px solid var(--pf-accent);
+  outline-offset: 2px;
+}
+.pf-rc-root :disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.pf-rc-tone-success {
+  --pf-tone-fg: var(--pf-tone-success-fg);
+  --pf-tone-bg: var(--pf-tone-success-bg);
+  --pf-tone-bd: var(--pf-tone-success-bd);
+}
+.pf-rc-tone-info {
+  --pf-tone-fg: var(--pf-tone-info-fg);
+  --pf-tone-bg: var(--pf-tone-info-bg);
+  --pf-tone-bd: var(--pf-tone-info-bd);
+}
+.pf-rc-tone-warn {
+  --pf-tone-fg: var(--pf-tone-warn-fg);
+  --pf-tone-bg: var(--pf-tone-warn-bg);
+  --pf-tone-bd: var(--pf-tone-warn-bd);
+}
+.pf-rc-badge-warn {
+  --pf-tone-fg: var(--pf-tone-warn-fg);
+  --pf-tone-bg: var(--pf-tone-warn-bg);
+  --pf-tone-bd: var(--pf-tone-warn-bd);
+}
+.pf-rc-tone-danger {
+  --pf-tone-fg: var(--pf-tone-danger-fg);
+  --pf-tone-bg: var(--pf-tone-danger-bg);
+  --pf-tone-bd: var(--pf-tone-danger-bd);
+}
+.pf-rc-tone-neutral {
+  --pf-tone-fg: var(--pf-tone-neutral-fg);
+  --pf-tone-bg: var(--pf-tone-neutral-bg);
+  --pf-tone-bd: var(--pf-tone-neutral-bd);
 }
 .pf-rc-body {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  padding: 6px 12px;
+  gap: var(--pf-sp-2);
+  padding: var(--pf-sp-2) var(--pf-sp-3);
 }
 .pf-rc-header {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--pf-sp-2);
   width: 100%;
-  padding: 2px 0;
+  padding: var(--pf-sp-1) 0;
   border: none;
+  border-radius: var(--pf-radius-sm);
   background: transparent;
-  color: var(--dsw-alias-label-primary, inherit);
+  color: var(--pf-text-primary);
   text-align: left;
   cursor: pointer;
+  transition: background var(--pf-transition);
 }
-.pf-rc-header:focus-visible,
-.pf-rc-btn:focus-visible,
-.pf-rc-select:focus-visible {
-  outline: 2px solid var(--dsw-alias-link, #2563eb);
-  outline-offset: 2px;
+.pf-rc-header:hover {
+  background: var(--pf-bg-hover);
 }
 .pf-rc-lead {
   display: inline-grid;
   place-items: center;
-  color: var(--dsw-alias-label-tertiary, inherit);
+  color: var(--pf-text-muted);
   flex: none;
 }
 .pf-rc-title {
   flex: none;
-  font-size: 13px;
-  line-height: 22px;
-  font-weight: 500;
-  color: var(--dsw-alias-label-primary, inherit);
+  font-size: var(--pf-fs-md);
+  line-height: var(--pf-lh-md);
+  font-weight: 600;
+  color: var(--pf-text-primary);
 }
 .pf-rc-summary {
   flex: 1 1 auto;
@@ -1359,340 +1525,486 @@ window.__ModuleLoader__.load({
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 12px;
-  color: var(--dsw-alias-label-tertiary, inherit);
+  font-size: var(--pf-fs-sm);
+  line-height: var(--pf-lh-sm);
+  color: var(--pf-text-muted);
+}
+.pf-rc-summary-pill {
+  flex: none;
+  padding: 0 var(--pf-sp-2);
+  border: 1px solid var(--pf-tone-info-bd);
+  border-radius: var(--pf-radius-pill);
+  background: var(--pf-tone-info-bg);
+  color: var(--pf-tone-info-fg);
+  font-size: var(--pf-fs-xs);
+  line-height: var(--pf-lh-xs);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
 }
 .pf-rc-chevron {
   flex: none;
-  color: var(--dsw-alias-label-tertiary, inherit);
+  color: var(--pf-text-muted);
+  font-size: var(--pf-fs-sm);
 }
 .pf-rc-content {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  padding-top: 6px;
-  border-top: 1px solid var(--dsw-alias-border-l1, rgba(128,128,128,0.18));
+  gap: var(--pf-sp-2);
+  padding-top: var(--pf-sp-2);
+  border-top: 1px solid var(--pf-border-subtle);
+}
+.pf-rc-tabs {
+  display: flex;
+  align-items: center;
+  gap: var(--pf-sp-1);
+  padding: var(--pf-sp-1);
+  border: 1px solid var(--pf-border-subtle);
+  border-radius: var(--pf-radius-md);
+  background: var(--pf-bg-subtle);
+}
+.pf-rc-tab {
+  flex: 1 1 0;
+  min-width: 0;
+  height: var(--pf-ctrl-h);
+  padding: 0 var(--pf-sp-3);
+  border: 1px solid transparent;
+  border-radius: var(--pf-radius-sm);
+  background: transparent;
+  color: var(--pf-text-secondary);
+  font: inherit;
+  font-size: var(--pf-fs-sm);
+  line-height: var(--pf-lh-sm);
+  cursor: pointer;
+  transition: background var(--pf-transition), color var(--pf-transition);
+}
+.pf-rc-tab:hover {
+  background: var(--pf-bg-hover);
+  color: var(--pf-text-primary);
+}
+.pf-rc-tab-active {
+  background: var(--pf-bg-active);
+  border-color: var(--pf-border-default);
+  color: var(--pf-text-primary);
+  font-weight: 600;
+}
+.pf-rc-tabpanel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pf-sp-2);
+}
+.pf-rc-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--pf-sp-1);
+  flex: none;
+  padding: 0 var(--pf-sp-2);
+  border: 1px solid var(--pf-tone-bd, var(--pf-tone-neutral-bd));
+  border-radius: var(--pf-radius-pill);
+  background: var(--pf-tone-bg, var(--pf-tone-neutral-bg));
+  color: var(--pf-tone-fg, var(--pf-tone-neutral-fg));
+  font-size: var(--pf-fs-xs);
+  line-height: var(--pf-lh-xs);
+  font-weight: 500;
+  white-space: nowrap;
+}
+.pf-rc-badge-ro {
+  --pf-tone-fg: var(--pf-tone-neutral-fg);
+  --pf-tone-bg: var(--pf-tone-neutral-bg);
+  --pf-tone-bd: var(--pf-tone-neutral-bd);
 }
 .pf-rc-risk {
-  font-size: 12px;
-  line-height: 18px;
-  padding: 6px 8px;
-  border-radius: var(--dsw-radius-md, 8px);
-  background: var(--dsw-alias-bg-layer-2, rgba(128,128,128,0.08));
-  color: var(--dsw-alias-label-secondary, inherit);
+  font-size: var(--pf-fs-sm);
+  line-height: var(--pf-lh-sm);
+  padding: var(--pf-sp-2);
+  border-radius: var(--pf-radius-md);
+  background: var(--pf-bg-surface);
+  color: var(--pf-text-secondary);
 }
 .pf-rc-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-  gap: 8px;
+  gap: var(--pf-sp-2);
 }
 .pf-rc-field {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: var(--pf-sp-1);
 }
 .pf-rc-label {
-  font-size: 12px;
+  font-size: var(--pf-fs-sm);
+  line-height: var(--pf-lh-sm);
   font-weight: 500;
-  color: var(--dsw-alias-label-secondary, inherit);
+  color: var(--pf-text-secondary);
 }
 .pf-rc-select {
-  height: 30px;
-  padding: 0 8px;
-  border-radius: var(--dsw-radius-md, 8px);
-  border: 1px solid var(--dsw-alias-border-l1, rgba(128,128,128,0.28));
-  background: var(--dsw-alias-bg-base, transparent);
-  color: var(--dsw-alias-label-primary, inherit);
-  font-size: 12px;
+  height: var(--pf-ctrl-h);
+  padding: 0 var(--pf-sp-2);
+  border-radius: var(--pf-radius-md);
+  border: 1px solid var(--pf-border-default);
+  background: var(--pf-bg-subtle);
+  color: var(--pf-text-primary);
+  font-size: var(--pf-fs-sm);
+  line-height: var(--pf-lh-sm);
 }
 .pf-rc-meta {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--pf-sp-2);
   flex-wrap: wrap;
 }
 .pf-rc-meta-text {
-  font-size: 12px;
-  color: var(--dsw-alias-label-tertiary, inherit);
+  font-size: var(--pf-fs-sm);
+  line-height: var(--pf-lh-sm);
+  color: var(--pf-text-muted);
 }
-.pf-rc-badge {
-  font-size: 11px;
-  padding: 1px 6px;
-  border-radius: 999px;
-  border: 1px solid var(--dsw-alias-border-l1, rgba(128,128,128,0.28));
-  color: var(--dsw-alias-label-secondary, inherit);
-}
-.pf-rc-badge-warn {
-  color: var(--dsw-alias-state-error-primary, #dc2626);
-  border-color: var(--dsw-alias-state-error-primary, #dc2626);
-}
-.pf-rc-list {
+.pf-rc-list,
+.pf-rc-prefer {
   list-style: none;
-  margin: 4px 0 0;
+  margin: 0;
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: var(--pf-sp-1);
+}
+.pf-rc-list {
   max-height: 150px;
   overflow-y: auto;
 }
 .pf-rc-item {
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 4px 8px;
-  border-radius: var(--dsw-radius-md, 8px);
-  background: var(--dsw-alias-bg-layer-2, rgba(128,128,128,0.06));
-  font-size: 12px;
+  gap: var(--pf-sp-2);
+  padding: var(--pf-sp-1) var(--pf-sp-2);
+  border: 1px solid var(--pf-border-subtle);
+  border-radius: var(--pf-radius-sm);
+  background: var(--pf-bg-surface);
+  font-size: var(--pf-fs-sm);
+  line-height: var(--pf-lh-sm);
 }
 .pf-rc-item-idx {
-  color: var(--dsw-alias-label-tertiary, inherit);
+  color: var(--pf-text-muted);
+  font-size: var(--pf-fs-xs);
 }
 .pf-rc-item-name {
   font-weight: 500;
-  color: var(--dsw-alias-label-primary, inherit);
+  color: var(--pf-text-primary);
 }
 .pf-rc-item-meta {
   flex: 1 1 auto;
-  color: var(--dsw-alias-label-tertiary, inherit);
-  font-size: 11px;
+  color: var(--pf-text-muted);
+  font-size: var(--pf-fs-xs);
+  line-height: var(--pf-lh-xs);
 }
 .pf-rc-item-actions,
 .pf-rc-actions,
 .pf-rc-add-row {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--pf-sp-2);
   flex-wrap: wrap;
 }
 .pf-rc-add-row {
-  margin-top: 6px;
+  margin-top: var(--pf-sp-2);
 }
 .pf-rc-btn {
-  padding: 4px 10px;
-  border-radius: var(--dsw-radius-md, 8px);
-  border: 1px solid var(--dsw-alias-border-l1, rgba(128,128,128,0.28));
-  background: var(--dsw-alias-bg-layer-2, transparent);
-  color: var(--dsw-alias-label-primary, inherit);
-  font-size: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: var(--pf-ctrl-h);
+  padding: 0 var(--pf-sp-3);
+  border-radius: var(--pf-radius-md);
+  border: 1px solid var(--pf-border-default);
+  background: var(--pf-bg-surface);
+  color: var(--pf-text-primary);
+  font: inherit;
+  font-size: var(--pf-fs-sm);
+  line-height: var(--pf-lh-sm);
   cursor: pointer;
+  transition: background var(--pf-transition), border-color var(--pf-transition);
 }
 .pf-rc-btn-xs {
-  padding: 2px 6px;
-  font-size: 11px;
+  height: var(--pf-ctrl-h-xs);
+  padding: 0 var(--pf-sp-2);
+  font-size: var(--pf-fs-xs);
+  line-height: var(--pf-lh-xs);
 }
 .pf-rc-btn-primary {
-  background: var(--dsw-alias-link, #2563eb);
-  border-color: var(--dsw-alias-link, #2563eb);
-  color: #ffffff;
+  background: var(--pf-accent);
+  border-color: var(--pf-accent);
+  color: var(--pf-accent-contrast);
 }
 .pf-rc-btn:hover:not(:disabled) {
-  background: var(--dsw-alias-interactive-bg-hover, rgba(128,128,128,0.14));
+  background: var(--pf-bg-hover);
 }
 .pf-rc-btn-primary:hover:not(:disabled) {
+  background: var(--pf-accent);
   opacity: 0.92;
-  background: var(--dsw-alias-link, #2563eb);
-}
-.pf-rc-btn:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
 }
 .pf-rc-confirm-box {
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  padding: 8px;
-  border-radius: var(--dsw-radius-md, 8px);
-  border: 1px solid var(--dsw-alias-link, #2563eb);
-  background: var(--dsw-alias-bg-layer-2, rgba(37,99,235,0.06));
+  gap: var(--pf-sp-2);
+  padding: var(--pf-sp-2);
+  border-radius: var(--pf-radius-md);
+  border: 1px solid var(--pf-tone-info-bd);
+  background: var(--pf-tone-info-bg);
 }
 .pf-rc-confirm-title {
-  font-size: 12px;
+  font-size: var(--pf-fs-sm);
+  line-height: var(--pf-lh-sm);
   font-weight: 600;
-  color: var(--dsw-alias-label-primary, inherit);
+  color: var(--pf-text-primary);
 }
 .pf-rc-diff {
-  font-size: 12px;
+  font-size: var(--pf-fs-sm);
+  line-height: var(--pf-lh-sm);
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  color: var(--dsw-alias-label-secondary, inherit);
+  color: var(--pf-text-secondary);
   word-break: break-word;
 }
 .pf-rc-alert {
-  font-size: 12px;
-  line-height: 18px;
-  padding: 6px 8px;
-  border-radius: var(--dsw-radius-md, 8px);
-  background: var(--dsw-alias-bg-layer-2, rgba(128,128,128,0.08));
-  color: var(--dsw-alias-label-primary, inherit);
-}
-.pf-rc-alert-error {
-  color: var(--dsw-alias-state-error-primary, #dc2626);
-  border: 1px solid var(--dsw-alias-state-error-primary, #dc2626);
-}
-.pf-rc-alert-ok {
-  color: var(--dsw-alias-state-success-primary, #16a34a);
-  border: 1px solid var(--dsw-alias-state-success-primary, #16a34a);
-}
-.pf-rc-tabs {
   display: flex;
   align-items: center;
-  gap: 4px;
-  border-bottom: 1px solid var(--dsw-alias-border-l1, rgba(128,128,128,0.18));
-  padding-bottom: 4px;
+  flex-wrap: wrap;
+  gap: var(--pf-sp-2);
+  font-size: var(--pf-fs-sm);
+  line-height: var(--pf-lh-sm);
+  padding: var(--pf-sp-2);
+  border: 1px solid var(--pf-border-subtle);
+  border-radius: var(--pf-radius-md);
+  background: var(--pf-bg-surface);
+  color: var(--pf-text-primary);
 }
-.pf-rc-tab {
-  padding: 4px 10px;
-  border: 1px solid transparent;
-  border-radius: var(--dsw-radius-md, 8px);
-  background: transparent;
-  color: var(--dsw-alias-label-secondary, inherit);
-  font-size: 12px;
-  cursor: pointer;
+.pf-rc-alert-error {
+  border-color: var(--pf-tone-danger-bd);
+  background: var(--pf-tone-danger-bg);
+  color: var(--pf-tone-danger-fg);
 }
-.pf-rc-tab-active {
-  background: var(--dsw-alias-bg-layer-2, rgba(128,128,128,0.08));
-  border-color: var(--dsw-alias-border-l1, rgba(128,128,128,0.28));
-  color: var(--dsw-alias-label-primary, inherit);
-  font-weight: 600;
-}
-.pf-rc-tab:focus-visible {
-  outline: 2px solid var(--dsw-alias-link, #2563eb);
-  outline-offset: 2px;
-}
-.pf-rc-tabpanel {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
+.pf-rc-alert-ok {
+  border-color: var(--pf-tone-success-bd);
+  background: var(--pf-tone-success-bg);
+  color: var(--pf-tone-success-fg);
 }
 .pf-rc-prog-panel {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: var(--pf-sp-2);
 }
 .pf-rc-prog-toolbar {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--pf-sp-2);
   flex-wrap: wrap;
 }
-.pf-rc-prog-scope {
-  display: flex;
-  align-items: center;
-  gap: 6px;
+.pf-rc-prog-toolbar .pf-rc-btn {
+  margin-left: auto;
+}
+.pf-rc-prog-stage {
+  font-variant-numeric: tabular-nums;
 }
 .pf-rc-prog-body {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  max-height: 320px;
+  gap: var(--pf-sp-2);
+  max-height: 360px;
   overflow-y: auto;
-  padding-right: 2px;
+  padding-right: var(--pf-sp-1);
+}
+.pf-task-card {
+  border: 1px solid var(--pf-border-subtle);
+  border-radius: var(--pf-radius-md);
+  background: var(--pf-bg-surface);
 }
 .pf-rc-prog-kpis {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: stretch;
+  gap: var(--pf-sp-2);
 }
 .pf-rc-prog-kpi {
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  padding: 8px;
-  border-radius: var(--dsw-radius-md, 8px);
-  border: 1px solid var(--dsw-alias-border-l1, rgba(128,128,128,0.18));
-  background: var(--dsw-alias-bg-layer-2, rgba(128,128,128,0.06));
+  gap: var(--pf-sp-1);
+  min-width: 0;
+  padding: var(--pf-sp-2) var(--pf-sp-3);
 }
 .pf-rc-prog-kpi-title {
-  font-size: 11px;
-  color: var(--dsw-alias-label-tertiary, inherit);
+  font-size: var(--pf-fs-xs);
+  line-height: var(--pf-lh-xs);
+  font-weight: 500;
+  color: var(--pf-text-muted);
 }
 .pf-rc-prog-kpi-value {
-  font-size: 15px;
+  font-size: var(--pf-fs-kpi);
+  line-height: var(--pf-lh-kpi);
   font-weight: 600;
-  color: var(--dsw-alias-label-primary, inherit);
+  font-variant-numeric: tabular-nums;
+  color: var(--pf-text-primary);
+  overflow-wrap: anywhere;
 }
-.pf-rc-prog-kpi-sub,
-.pf-rc-prog-note,
-.pf-rc-prog-item-meta {
-  font-size: 11px;
-  color: var(--dsw-alias-label-tertiary, inherit);
+.pf-rc-prog-kpi-sub {
+  font-size: var(--pf-fs-xs);
+  line-height: var(--pf-lh-xs);
+  color: var(--pf-text-muted);
+  overflow-wrap: anywhere;
 }
-.pf-rc-prog-status,
+.pf-rc-prog-bar {
+  height: var(--pf-sp-1);
+  border-radius: var(--pf-sp-1);
+  background: var(--pf-bg-active);
+  overflow: hidden;
+}
+.pf-rc-prog-bar-fill {
+  display: block;
+  height: 100%;
+  border-radius: var(--pf-sp-1);
+  background: var(--pf-accent);
+  transition: width var(--pf-transition);
+}
+.pf-rc-status-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--pf-sp-1);
+  padding: var(--pf-sp-1) var(--pf-sp-2);
+  border: 1px solid var(--pf-border-subtle);
+  border-radius: var(--pf-radius-md);
+  background: var(--pf-bg-subtle);
+}
+.pf-rc-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--pf-sp-1);
+  padding: 0 var(--pf-sp-2);
+  border: 1px solid var(--pf-tone-bd, var(--pf-tone-neutral-bd));
+  border-radius: var(--pf-radius-pill);
+  background: var(--pf-tone-bg, var(--pf-tone-neutral-bg));
+  color: var(--pf-tone-fg, var(--pf-tone-neutral-fg));
+  font-size: var(--pf-fs-xs);
+  line-height: var(--pf-lh-xs);
+  font-variant-numeric: tabular-nums;
+}
+.pf-rc-status-pill-count {
+  font-weight: 600;
+}
+.pf-rc-prog-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pf-sp-1);
+  padding: var(--pf-sp-2) var(--pf-sp-3);
+}
+.pf-rc-prog-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--pf-sp-2);
+}
+.pf-rc-prog-section-title {
+  font-size: var(--pf-fs-sm);
+  line-height: var(--pf-lh-sm);
+  font-weight: 600;
+  color: var(--pf-text-secondary);
+}
+.pf-rc-prog-count {
+  flex: none;
+  font-size: var(--pf-fs-xs);
+  line-height: var(--pf-lh-xs);
+  color: var(--pf-text-muted);
+  font-variant-numeric: tabular-nums;
+}
 .pf-rc-prog-list {
   list-style: none;
   margin: 0;
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 3px;
-}
-.pf-rc-prog-status-item {
-  display: flex;
-  justify-content: space-between;
-  gap: 6px;
-  font-size: 11px;
-  color: var(--dsw-alias-label-secondary, inherit);
-}
-.pf-rc-prog-section {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-.pf-rc-prog-section-title {
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--dsw-alias-label-secondary, inherit);
+  gap: var(--pf-sp-1);
 }
 .pf-rc-prog-item {
   display: flex;
   flex-direction: column;
-  gap: 2px;
-  padding: 4px 8px;
-  border-radius: var(--dsw-radius-md, 8px);
-  background: var(--dsw-alias-bg-layer-2, rgba(128,128,128,0.06));
-  font-size: 12px;
-  color: var(--dsw-alias-label-primary, inherit);
+  gap: var(--pf-sp-1);
+  padding: var(--pf-sp-2);
+  border: 1px solid var(--pf-border-subtle);
+  border-radius: var(--pf-radius-sm);
+  background: var(--pf-bg-panel);
+  font-size: var(--pf-fs-sm);
+  line-height: var(--pf-lh-sm);
 }
 .pf-rc-prog-item-head {
   display: flex;
   align-items: center;
-  gap: 6px;
   flex-wrap: wrap;
+  gap: var(--pf-sp-1) var(--pf-sp-2);
 }
 .pf-rc-prog-item-id {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: var(--pf-fs-xs);
+  line-height: var(--pf-lh-xs);
   font-weight: 600;
-  color: var(--dsw-alias-label-primary, inherit);
+  color: var(--pf-text-primary);
+}
+.pf-rc-prog-item-meta {
+  font-size: var(--pf-fs-xs);
+  line-height: var(--pf-lh-xs);
+  color: var(--pf-text-muted);
+}
+.pf-rc-prog-item-date {
+  margin-left: auto;
+  flex: none;
+  font-size: var(--pf-fs-xs);
+  line-height: var(--pf-lh-xs);
+  color: var(--pf-text-muted);
+  font-variant-numeric: tabular-nums;
 }
 .pf-rc-prog-item-title {
-  color: var(--dsw-alias-label-secondary, inherit);
-  line-height: 17px;
+  font-size: var(--pf-fs-sm);
+  line-height: var(--pf-lh-sm);
+  color: var(--pf-text-primary);
+  overflow-wrap: anywhere;
+}
+.pf-rc-prog-run {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--pf-sp-1) var(--pf-sp-2);
 }
 .pf-rc-prog-item-warn {
-  font-size: 11px;
-  color: var(--dsw-alias-state-error-primary, #dc2626);
+  font-size: var(--pf-fs-xs);
+  line-height: var(--pf-lh-xs);
+  color: var(--pf-tone-warn-fg);
 }
 .pf-rc-prog-unadopted {
-  padding: 6px 8px;
-  border-radius: var(--dsw-radius-md, 8px);
-  border: 1px solid var(--dsw-alias-state-error-primary, #dc2626);
+  border-left: 3px solid var(--pf-tone-warn-bd);
 }
 .pf-rc-prog-empty {
-  font-size: 12px;
-  color: var(--dsw-alias-label-tertiary, inherit);
+  font-size: var(--pf-fs-sm);
+  line-height: var(--pf-lh-sm);
+  color: var(--pf-text-muted);
+}
+.pf-rc-prog-note {
+  font-size: var(--pf-fs-xs);
+  line-height: var(--pf-lh-xs);
+  color: var(--pf-text-muted);
 }
 .pf-rc-prog-footer {
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  border-top: 1px solid var(--dsw-alias-border-l1, rgba(128,128,128,0.18));
-  padding-top: 6px;
+  gap: var(--pf-sp-1);
+  padding-top: var(--pf-sp-2);
+  border-top: 1px solid var(--pf-border-subtle);
 }
 .pf-rc-prog-meta {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
-  font-size: 11px;
-  color: var(--dsw-alias-label-tertiary, inherit);
+  gap: var(--pf-sp-1) var(--pf-sp-2);
+  font-size: var(--pf-fs-xs);
+  line-height: var(--pf-lh-xs);
+  color: var(--pf-text-muted);
+}
+.pf-rc-prog-diagnostics {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pf-sp-1);
 }
     `;
 

@@ -25,7 +25,9 @@ import { tmpdir } from 'node:os';
 import { dirname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildProgressReport, PROGRESS_USAGE } from '../src/commands/progress.ts';
-import { extractTaskRefsFromPlanText, planDirDate } from '../src/core/progress.ts';
+import { extractTaskRefsFromPlanText, formatDisplayTitle, planDirDate } from '../src/core/progress.ts';
+import { activeRunsLedgerPath } from '../src/core/active-runs.ts';
+import { runnerLedgerPaths } from '../src/core/agent-runs.ts';
 
 interface CliResult {
   status: number;
@@ -66,10 +68,11 @@ function writeFileAt(root: string, rel: string, content: string | Uint8Array): v
   writeFileSync(abs, content);
 }
 
-function runCli(args: string[], cwd: string = ROOT): CliResult {
+function runCli(args: string[], cwd: string = ROOT, env?: NodeJS.ProcessEnv): CliResult {
   const result = spawnSync(process.execPath, [CLI_PATH, ...args], {
     cwd,
     encoding: 'utf8',
+    env: env === undefined ? process.env : { ...process.env, ...env },
     maxBuffer: 32 * 1024 * 1024,
     timeout: 120000,
   });
@@ -1071,4 +1074,300 @@ test('C1 negative: missing/unreadable/non-directory --dir, bad --plan and missin
   } finally {
     chmodSync(locked, 0o755);
   }
+});
+
+// ---------------------------------------------------------------------------
+// V2 · PF-TASK-PANEL-V2-01 additions (C1/C2)
+// ---------------------------------------------------------------------------
+
+test('V2/C1: formatDisplayTitle strips only code-path brackets, keeps notes, prefixes and the 100-char cap', () => {
+  assert.equal(
+    formatDisplayTitle('离线调度器纯状态机、写集静态互斥与 12 类反馈路由核心（src/core/scheduler.ts & scheduler-router.ts）', 'T-1'),
+    '离线调度器纯状态机、写集静态互斥与 12 类反馈路由核心',
+  );
+  assert.equal(
+    formatDisplayTitle('离线调度器 CLI 装配与离线端到端闭环（src/commands/scheduler.ts & src/cli.ts 单写者集成）', 'T-2'),
+    '离线调度器 CLI 装配与离线端到端闭环',
+  );
+  assert.equal(formatDisplayTitle('审计任务（只读审计）', 'T-3'), '审计任务（只读审计）');
+  assert.equal(formatDisplayTitle('T-4 · 修复标题（含回归）', 'T-4'), '修复标题（含回归）');
+  assert.equal(formatDisplayTitle('Task Brief - T-5 - 修复标题', 'T-5'), '修复标题');
+  assert.equal(formatDisplayTitle('', 'T-6'), 'T-6');
+  const long = formatDisplayTitle('长'.repeat(120), 'T-7');
+  assert.equal(Array.from(long).length, 100);
+  assert.ok(long.endsWith('…'));
+  assert.equal(formatDisplayTitle('路径（@local/dsh-pf-route-config）尾巴', 'T-8'), '路径 尾巴');
+});
+
+test('V2/C1: task/review/unadopted projections carry displayTitle, role, taskStatus and provable dates', () => {
+  const dir = newProject();
+  writePackage(dir, 'TITLE-1', { title: '任务标题（src/core/a.ts）', role: 'builder' });
+  writePackage(dir, 'TITLE-AUD', { title: '独立审计（docs/engineering/review/x.md）', role: 'auditor', dependsOn: ['TITLE-1'] });
+  writePlanAt(dir, 'next-phase-20260601', ['TITLE-1', 'TITLE-AUD']);
+  writeReceipt(dir, 'TITLE-1', 'READY_FOR_REVIEW', { date: '2026-06-02' });
+  writeReceipt(dir, 'TITLE-AUD', 'AUDITED', { date: '2026-06-03', conclusion: 'ACCEPTED_WITH_LIMITATION' });
+  writeReview(dir, 'TITLE-1', '2026-06-02', 'ACCEPTED');
+  const result = runCli(['progress', '--dir=' + dir, '--json']);
+  assert.equal(result.status, 0, result.stderr);
+  const builder = byId(result.json, 'TITLE-1');
+  assert.equal(builder.title, '任务标题（src/core/a.ts）');
+  assert.equal(builder.displayTitle, '任务标题');
+  assert.equal(builder.role, 'builder');
+  assert.equal(builder.status, 'completed');
+  const review = result.json.reviews.recent[0];
+  assert.equal(review.subjectId, 'TITLE-1');
+  assert.equal(review.title, '任务标题（src/core/a.ts）');
+  assert.equal(review.displayTitle, '任务标题');
+  assert.equal(review.role, 'builder');
+  assert.equal(review.taskStatus, 'completed');
+  const unadopted = result.json.reviews.unadoptedAuditReceipts[0];
+  assert.equal(unadopted.taskId, 'TITLE-AUD');
+  assert.equal(unadopted.title, '独立审计（docs/engineering/review/x.md）');
+  assert.equal(unadopted.displayTitle, '独立审计');
+  assert.equal(unadopted.date, '2026-06-03');
+  assert.equal(unadopted.dateSource, 'frontmatter');
+  assert.equal(unadopted.role, 'auditor');
+  assert.equal(unadopted.inPlanScope, true);
+  assert.equal(result.json.reviews.unadoptedTotalCount, 1);
+  assert.ok(typeof result.json.reviews.unadoptedOrderNote === 'string' && result.json.reviews.unadoptedOrderNote.length > 0);
+});
+
+test('V2/C1: Rule A adopts on a decided direct review (including CHANGES_REQUESTED), date-aware', () => {
+  const dir = newProject();
+  writePackage(dir, 'RULE-A');
+  writePackage(dir, 'RULE-A2');
+  writePlanAt(dir, 'next-phase-20260602', ['RULE-A', 'RULE-A2']);
+  writeReceipt(dir, 'RULE-A', 'AUDITED', { date: '2026-06-05', conclusion: 'ACCEPTED' });
+  writeReceipt(dir, 'RULE-A2', 'AUDITED', { date: '2026-06-05', conclusion: 'ACCEPTED' });
+  writeReview(dir, 'RULE-A', '2026-06-06', 'CHANGES_REQUESTED');
+  writeReview(dir, 'RULE-A2', '2026-06-04', 'BLOCKED');
+  let result = runCli(['progress', '--dir=' + dir, '--json']);
+  assert.equal(result.status, 0, result.stderr);
+  assert.deepEqual(result.json.reviews.unadoptedAuditReceipts.map((e: any) => e.taskId), ['RULE-A2']);
+  writeReview(dir, 'RULE-A2', '2026-06-07', 'BLOCKED');
+  result = runCli(['progress', '--dir=' + dir, '--json']);
+  assert.deepEqual(result.json.reviews.unadoptedAuditReceipts, []);
+});
+
+test('V2/C1: Rule B adopts only when a decided review-dir document names the receipt/task outside code fences', () => {
+  const dir = newProject();
+  for (const id of ['RULE-B1', 'RULE-B2', 'RULE-B3']) {
+    writePackage(dir, id);
+    writeReceipt(dir, id, 'AUDITED', { date: '2026-06-01', conclusion: 'ACCEPTED' });
+  }
+  writePlanAt(dir, 'next-phase-20260603', ['RULE-B1', 'RULE-B2', 'RULE-B3']);
+  writeFileAt(dir, 'docs/engineering/review/LEAD-DECISION-2026-06-02.md', reviewText('ACCEPTED', '2026-06-02', 'Lead accepts 交付-RULE-B1.md as delivered.'));
+  writeFileAt(dir, 'docs/engineering/review/FENCED-2026-06-02.md', reviewText('ACCEPTED', '2026-06-02', '\u0060\u0060\u0060\nRULE-B3\n\u0060\u0060\u0060'));
+  writeFileAt(dir, 'docs/engineering/review/DRAFT-2026-06-02.md', reviewText('DRAFT', '2026-06-02', 'RULE-B3 is mentioned in a draft.'));
+  writeFileAt(dir, 'docs/engineering/review/BOUNDARY-2026-06-02.md', reviewText('ACCEPTED', '2026-06-02', 'XRULE-B2Y is not a full token.'));
+  const result = runCli(['progress', '--dir=' + dir, '--json']);
+  assert.equal(result.status, 0, result.stderr);
+  assert.deepEqual(result.json.reviews.unadoptedAuditReceipts.map((e: any) => e.taskId), ['RULE-B2', 'RULE-B3']);
+  // decision documents never enter passRate / recent (only 审查-*.md does)
+  assert.equal(result.json.reviews.scannedReviewFiles, 0);
+});
+
+test('V2/C1: Rule C adopts an accepted audit only when every target has a lead-accepted direct decision; single-side ACCEPTED never adopts', () => {
+  const dir = newProject();
+  writePackage(dir, 'C-T1');
+  writePackage(dir, 'C-T2');
+  writePackage(dir, 'C-AUD', { role: 'auditor', dependsOn: ['C-T1', 'C-T2'] });
+  writePackage(dir, 'C-AUD2', { role: 'auditor', dependsOn: ['C-T1'] });
+  writePackage(dir, 'C-AUD3', { role: 'auditor', dependsOn: ['C-T1'] });
+  writePackage(dir, 'C-AUD5', { role: 'auditor', dependsOn: ['C-T1', 'C-MISSING'] });
+  writePackage(dir, 'C-MISSING-REVIEW');
+  writePlanAt(dir, 'next-phase-20260604', ['C-T1', 'C-T2', 'C-AUD', 'C-AUD2', 'C-AUD3', 'C-AUD5']);
+  writeReceipt(dir, 'C-AUD', 'AUDITED', { date: '2026-06-10', conclusion: 'ACCEPTED_WITH_LIMITATION' });
+  writeReceipt(dir, 'C-AUD2', 'AUDITED', { date: '2026-06-10', conclusion: 'ACCEPTED' });
+  writeReceipt(dir, 'C-AUD3', 'AUDITED', { date: '2026-06-10', conclusion: 'CHANGES_REQUESTED' });
+  writeReceipt(dir, 'C-AUD5', 'AUDITED', { date: '2026-06-10', conclusion: 'ACCEPTED' });
+  writeReview(dir, 'C-T1', '2026-06-11', 'ACCEPTED');
+  writeReview(dir, 'C-T2', '2026-06-11', 'ACCEPTED_WITH_LIMITATION');
+  const result = runCli(['progress', '--dir=' + dir, '--json']);
+  assert.equal(result.status, 0, result.stderr);
+  assert.deepEqual(result.json.reviews.unadoptedAuditReceipts.map((e: any) => e.taskId), ['C-AUD3', 'C-AUD5']);
+
+  const lone = newProject();
+  writePackage(lone, 'LONE-AUD');
+  writePlanAt(lone, 'next-phase-20260605', ['LONE-AUD']);
+  writeReceipt(lone, 'LONE-AUD', 'AUDITED', { date: '2026-06-10', conclusion: 'ACCEPTED' });
+  const loneResult = runCli(['progress', '--dir=' + lone, '--json']);
+  assert.equal(loneResult.status, 0, loneResult.stderr);
+  assert.deepEqual(loneResult.json.reviews.unadoptedAuditReceipts.map((e: any) => e.taskId), ['LONE-AUD']);
+  assert.equal(loneResult.json.reviews.unadoptedAuditReceipts[0].awaitingLeadAdoption, true);
+});
+
+test('V2/C1: unadopted receipts sort by provable date desc, same-date taskId asc, undated last, with limit and total counts', () => {
+  const dir = newProject();
+  writePackage(dir, 'SORT-PLAN');
+  writePlanAt(dir, 'next-phase-20260701', ['SORT-PLAN']);
+  const dated: Array<[string, string]> = [
+    ['U-01', '2026-07-01'],
+    ['U-02', '2026-07-02'],
+    ['U-03', '2026-07-03'],
+    ['U-04', '2026-07-04'],
+    ['U-05', '2026-07-05'],
+    ['U-06', '2026-07-05'],
+  ];
+  for (const [id, date] of dated) {
+    writePackage(dir, id);
+    writeReceipt(dir, id, 'AUDITED', { date, conclusion: 'ACCEPTED' });
+  }
+  writePackage(dir, 'U-07');
+  writeFileAt(dir, 'docs/engineering/tasks/交付-U-07.md', [
+    '---',
+    'title: 交付回执 · U-07',
+    'doc_type: delivery_receipt',
+    'status: AUDITED',
+    'owner: builder-test',
+    'verified_against: ' + '0'.repeat(40),
+    '---',
+    '',
+    '## Review conclusion',
+    '',
+    'ACCEPTED',
+    '',
+  ].join('\n'));
+  // plan must include the ids for scope=plan candidate selection; use explicit tasks list
+  const planIds = [...dated.map(([id]) => id), 'U-07'];
+  let result = runCli(['progress', '--dir=' + dir, '--review-scope=plan', '--tasks=' + planIds.join(','), '--json']);
+  assert.equal(result.status, 0, result.stderr);
+  assert.deepEqual(result.json.reviews.unadoptedAuditReceipts.map((e: any) => e.taskId), ['U-05', 'U-06', 'U-04', 'U-03', 'U-02']);
+  assert.equal(result.json.reviews.unadoptedTotalCount, 7);
+  assert.equal(result.json.reviews.unadoptedAuditReceipts[0].date, '2026-07-05');
+  assert.equal(result.json.reviews.unadoptedAuditReceipts[0].dateSource, 'frontmatter');
+  result = runCli(['progress', '--dir=' + dir, '--review-scope=plan', '--tasks=' + planIds.join(','), '--review-limit=10', '--json']);
+  assert.equal(result.status, 0, result.stderr);
+  assert.deepEqual(result.json.reviews.unadoptedAuditReceipts.map((e: any) => e.taskId), ['U-05', 'U-06', 'U-04', 'U-03', 'U-02', 'U-01', 'U-07']);
+  assert.equal(result.json.reviews.unadoptedAuditReceipts[6].date, null);
+  assert.equal(result.json.reviews.unadoptedAuditReceipts[6].dateSource, null);
+});
+
+test('V2/C1: --review-scope=plan clears old-stage reviews/receipts; unknown plan stays empty (never falls back to all)', () => {
+  const dir = newProject();
+  writePackage(dir, 'STAGE-NEW');
+  writePlanAt(dir, 'next-phase-20260801', ['STAGE-NEW']);
+  writeReview(dir, 'STAGE-NEW', '2026-08-01', 'ACCEPTED');
+  writeReview(dir, 'STAGE-OLD', '2025-12-01', 'ACCEPTED');
+  writeReceipt(dir, 'STAGE-OLD-AUD', 'AUDITED', { date: '2025-12-02', conclusion: 'ACCEPTED' });
+  writeFileAt(dir, 'docs/engineering/review/STAGE-OLD-AUD-DECISION-2025-12-03.md', reviewText('ACCEPTED', '2025-12-03', 'Lead accepts 交付-STAGE-OLD-AUD.md'));
+  let result = runCli(['progress', '--dir=' + dir, '--json', '--review-scope=plan']);
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(result.json.reviews.scoped, true);
+  assert.deepEqual(result.json.reviews.recent.map((r: any) => r.subjectId), ['STAGE-NEW']);
+  assert.deepEqual(result.json.reviews.unadoptedAuditReceipts, []);
+  assert.equal(result.json.reviews.unadoptedTotalCount, 0);
+  assert.equal(result.json.reviews.passRate.denominator, 1);
+  result = runCli(['progress', '--dir=' + dir, '--json']);
+  assert.equal(result.json.reviews.scope, 'all');
+  assert.ok(result.json.reviews.recent.some((r: any) => r.subjectId === 'STAGE-OLD'));
+  const emptyDir = newProject();
+  writeReview(emptyDir, 'OLD-ONLY', '2025-11-01', 'ACCEPTED');
+  const unknown = runCli(['progress', '--dir=' + emptyDir, '--json', '--review-scope=plan']);
+  assert.equal(unknown.status, 0, unknown.stderr);
+  assert.equal(unknown.json.plan.state, 'unknown');
+  assert.equal(unknown.json.reviews.scoped, false);
+  assert.deepEqual(unknown.json.reviews.recent, []);
+  assert.deepEqual(unknown.json.reviews.unadoptedAuditReceipts, []);
+  assert.equal(unknown.json.reviews.unadoptedTotalCount, 0);
+});
+
+test('V2/C2: active marker drives in_progress, receipt ends it, --now expires it, clock-free runs are byte-identical', () => {
+  const dir = newProject();
+  const flowHome = join(newProject(), 'flow-home');
+  const env = { ...process.env, FLOW_HOME: flowHome };
+  writePackage(dir, 'ACT-1');
+  writePackage(dir, 'ACT-2');
+  writePlanAt(dir, 'next-phase-20260901', ['ACT-1', 'ACT-2']);
+  const ledgerPath = activeRunsLedgerPath(dir, { env, homeDir: () => flowHome });
+  const startedAt = '2026-09-01T00:00:00.000Z';
+  const expiresAt = '2026-09-01T00:30:00.000Z';
+  mkdirSync(dirname(ledgerPath), { recursive: true });
+  writeFileSync(ledgerPath, JSON.stringify({
+    schemaVersion: 1, kind: 'start', runId: 'r-act-1', taskId: 'ACT-1', role: 'builder',
+    runner: 'dsh-subagent', sessionRef: 'sess-1', startedAt, expiresAt, pid: 123,
+  }) + '\n');
+  const run = () => runCli(['progress', '--dir=' + dir, '--json'], ROOT, env);
+  const a = run();
+  const b = run();
+  assert.equal(a.status, 0, a.stderr);
+  assert.equal(a.stdout, b.stdout, 'without --now the projection must be byte-identical');
+  let task = byId(a.json, 'ACT-1');
+  assert.equal(task.status, 'in_progress');
+  assert.equal(task.activeRunSource, 'active_marker');
+  assert.equal(task.activeRunStartedAt, startedAt);
+  assert.equal(task.activeRunSessionRef, 'sess-1');
+  assert.equal(task.reason, 'active_run_marker');
+  assert.equal(byId(a.json, 'ACT-2').status, 'ready');
+  const expired = runCli(['progress', '--dir=' + dir, '--json', '--now=' + expiresAt], ROOT, env);
+  assert.equal(expired.status, 0, expired.stderr);
+  task = byId(expired.json, 'ACT-1');
+  assert.equal(task.status, 'ready');
+  assert.equal(task.activeRunSource, null);
+  assert.ok(expired.json.diagnostics.some((d: any) => d.code === 'active_run_expired' && d.message.includes('ACT-1')));
+  writeReceipt(dir, 'ACT-1', 'READY_FOR_REVIEW');
+  const after = runCli(['progress', '--dir=' + dir, '--json', '--now=2026-09-01T00:10:00Z'], ROOT, env);
+  assert.equal(after.status, 0, after.stderr);
+  assert.equal(byId(after.json, 'ACT-1').status, 'in_review');
+  assert.equal(byId(after.json, 'ACT-1').activeRunSource, null);
+});
+
+test('V2/C2: optional sched-state-dir claims drive in_progress, expire with --now and unsafe dirs only add diagnostics', () => {
+  const dir = newProject();
+  writePackage(dir, 'SCHED-1');
+  writePlanAt(dir, 'next-phase-20260902', ['SCHED-1']);
+  const stateDir = join(newProject(), 'sched-state');
+  mkdirSync(join(stateDir, 'claims'), { recursive: true });
+  const claim = {
+    schemaVersion: 1, claimId: 'claim-1', dispatchId: 'd-1', taskId: 'SCHED-1', ownerId: 'owner-1',
+    ownerPid: 42, workdir: '/tmp/x', acquiredAt: '2026-09-02T00:00:00.000Z',
+    renewedAt: '2026-09-02T00:00:00.000Z', leaseExpiresAt: '2026-09-02T01:00:00.000Z', token: 't',
+  };
+  writeFileAt(stateDir, 'claims/SCHED-1.claim.json', JSON.stringify(claim) + '\n');
+  let result = runCli(['progress', '--dir=' + dir, '--json', '--sched-state-dir=' + stateDir, '--now=2026-09-02T00:30:00.000Z']);
+  assert.equal(result.status, 0, result.stderr);
+  let task = byId(result.json, 'SCHED-1');
+  assert.equal(task.status, 'in_progress');
+  assert.equal(task.activeRunSource, 'sched_claim');
+  assert.equal(task.activeRunStartedAt, '2026-09-02T00:00:00.000Z');
+  assert.equal(task.activeRunSessionRef, 'claim-1');
+  result = runCli(['progress', '--dir=' + dir, '--json', '--sched-state-dir=' + stateDir, '--now=2026-09-02T01:00:00.000Z']);
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(byId(result.json, 'SCHED-1').status, 'ready');
+  assert.ok(result.json.diagnostics.some((d: any) => d.code === 'sched_claim_expired'));
+  const missing = runCli(['progress', '--dir=' + dir, '--json', '--sched-state-dir=' + join(newProject(), 'nope')]);
+  assert.equal(missing.status, 0, missing.stderr);
+  assert.ok(missing.json.diagnostics.some((d: any) => d.code === 'sched_state_dir_missing'));
+});
+
+test('V2/C2: progress merges the external PF-EFF-04 agent-runs ledger with the in-repo ledger (deduped)', () => {
+  const dir = newProject();
+  const flowHome = join(newProject(), 'flow-home');
+  const env = { ...process.env, FLOW_HOME: flowHome };
+  writePackage(dir, 'EXT-1');
+  writePackage(dir, 'EXT-2');
+  writePackage(dir, 'EXT-3');
+  writePlanAt(dir, 'next-phase-20260903', ['EXT-1', 'EXT-2', 'EXT-3']);
+  git(dir, ['init', '-q']);
+  const paths = runnerLedgerPaths(dir, { env, homeDir: () => flowHome });
+  const base = {
+    schemaVersion: 1, at: '2026-09-03T00:00:00Z', queuedAt: '2026-09-03T00:00:00Z', role: 'builder',
+    profile: 'p', model: 'm', executor: 'e', receiptPath: 'docs/engineering/tasks/交付-X.md',
+  };
+  const row1 = JSON.stringify({ ...base, phase: 'started', startedAt: '2026-09-03T00:01:00Z', sessionRef: 'sess-ext', runId: 'ext-open', taskId: 'EXT-1', attempt: 1 });
+  const row2 = JSON.stringify({ ...base, phase: 'queued', runId: 'inrep-open', taskId: 'EXT-2', attempt: 1 });
+  mkdirSync(dirname(paths.agentRuns), { recursive: true });
+  writeFileSync(paths.agentRuns, [row1, row2].join('\n') + '\n');
+  writeFileAt(dir, 'docs/engineering/evidence/agent-runs.jsonl', row1 + '\n');
+  const result = runCli(['progress', '--dir=' + dir, '--json'], ROOT, env);
+  assert.equal(result.status, 0, result.stderr);
+  const ext1 = byId(result.json, 'EXT-1');
+  assert.equal(ext1.status, 'in_progress');
+  assert.equal(ext1.activeRunSource, 'agent_runs');
+  assert.equal(ext1.activeRunStartedAt, '2026-09-03T00:01:00Z');
+  assert.equal(ext1.activeRunSessionRef, 'sess-ext');
+  assert.equal(ext1.openAttemptCount, 1, 'the duplicated open row is deduped across ledgers');
+  assert.equal(byId(result.json, 'EXT-2').status, 'in_progress');
+  assert.equal(byId(result.json, 'EXT-2').activeRunStartedAt, '2026-09-03T00:00:00Z');
+  assert.equal(byId(result.json, 'EXT-3').status, 'ready');
 });

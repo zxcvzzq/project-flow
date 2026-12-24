@@ -16,6 +16,7 @@ import { parseFrontMatter } from './frontmatter.ts';
 import { parseReceipt } from './receipt.ts';
 import { parseAgentRunLedgerText } from './agent-runs.ts';
 import { parseProvableVersionDate } from './project-status.ts';
+import { parseActiveRunsLedgerText } from './active-runs.ts';
 
 export const PROGRESS_COMMAND = 'progress';
 export const PROGRESS_SCHEMA_VERSION = 1;
@@ -82,6 +83,12 @@ export interface ProgressReviewRecord {
   verdict: ReviewVerdict;
   reason: string | null;
   inPlanScope: boolean;
+  /** Raw task-package title when available, else the cleaned review frontmatter title. */
+  title: string | null;
+  /** Code-path-free display title; falls back to the subject id. */
+  displayTitle: string;
+  role: string | null;
+  taskStatus: ProgressTaskStatus | null;
 }
 
 export interface ProgressPassRate {
@@ -106,6 +113,12 @@ export interface ProgressUnadoptedAuditReceipt {
   receiptPath: string;
   auditConclusion: string | null;
   awaitingLeadAdoption: true;
+  date: string | null;
+  dateSource: 'frontmatter' | 'file-name' | null;
+  title: string | null;
+  displayTitle: string;
+  role: string | null;
+  inPlanScope: boolean;
 }
 
 export interface ProgressReviews {
@@ -117,6 +130,8 @@ export interface ProgressReviews {
   scannedReviewFiles: number;
   recent: ProgressReviewRecord[];
   unadoptedAuditReceipts: ProgressUnadoptedAuditReceipt[];
+  unadoptedTotalCount: number;
+  unadoptedOrderNote: string;
   passRate: ProgressPassRate;
   sameDateOrderNote: string;
 }
@@ -142,6 +157,10 @@ export interface ProgressTaskProjection {
   upstreamAwaitingAdoption: boolean;
   waitingOn: string[];
   openAttemptCount: number;
+  displayTitle: string;
+  activeRunSource: 'agent_runs' | 'active_marker' | 'sched_claim' | null;
+  activeRunStartedAt: string | null;
+  activeRunSessionRef: string | null;
 }
 
 export interface ProgressWave {
@@ -206,6 +225,12 @@ export interface ProgressReviewFile {
   file: ProgressTextFile;
 }
 
+export interface ProgressSchedClaimFile {
+  /** POSIX display path (repo-relative when inside the project; never secrets). */
+  path: string;
+  file: ProgressTextFile;
+}
+
 export interface ProgressProjectInput {
   asOf: string;
   plan: ProgressPlan;
@@ -216,7 +241,17 @@ export interface ProgressProjectInput {
   /** Raw delivery receipt text keyed by task ID (missing key = missing receipt). */
   receipts: Record<string, ProgressTextFile>;
   reviews: ProgressReviewFile[];
+  /** Decided non-审查 review-directory documents used only by adoption Rules B/C. */
+  decisionDocs?: ProgressReviewFile[];
   agentRuns: ProgressTextFile;
+  /** PF-EFF-04 external per-project agent-runs ledger (optional, read-only). */
+  externalAgentRuns?: ProgressTextFile;
+  /** $FLOW_HOME/active-runs/<projectKey>.jsonl raw text (optional, read-only). */
+  activeRuns?: ProgressTextFile;
+  /** Optional scheduler claim files scanned only when an explicit directory was given. */
+  schedClaims?: ProgressSchedClaimFile[];
+  /** Explicit observation time; null/undefined keeps the projection clock-free. */
+  observedAt?: string | null;
   reviewDirectoryPresent: boolean;
   initialDiagnostics?: ProgressDiagnostic[];
 }
@@ -358,6 +393,83 @@ function compareStrings(a: string, b: string): number {
   return a < b ? -1 : a > b ? 1 : 0;
 }
 
+function escapeRegExp(text: string): string {
+  return text.replace(/[.*+?^$()|[\]\\{}]/g, '\\$&');
+}
+
+/**
+ * Bracketed tails that name source implementation paths/files are removed from task
+ * titles; ordinary business notes such as "（只读审计）" stay intact.
+ */
+const CODE_BRACKET_PATTERN = /(?:^|[\s（(,&])(?:src|tests|dsh-pf-route-config|scripts|plugin|docs)\//.source
+  + '|'
+  + /\.(?:ts|tsx|js|mjs|cjs|json|md|css)\b/.source
+  + '|'
+  + /@local\//.source;
+const CODE_BRACKET_RE = new RegExp(CODE_BRACKET_PATTERN);
+
+/**
+ * Deterministic display-title cleaner shared by the CLI projection and the panel
+ * service fallback: collapses whitespace, drops duplicated task-id / "Task Brief -"
+ * prefixes, removes brackets that carry source-path/file-extension markers, caps the
+ * result at 100 characters (ellipsis) and falls back to the raw title or task id.
+ */
+export function formatDisplayTitle(rawTitle: string, taskId: string): string {
+  const raw = typeof rawTitle === 'string' ? rawTitle : String(rawTitle ?? '');
+  const id = typeof taskId === 'string' ? taskId : String(taskId ?? '');
+  let title = raw.replace(/\s+/g, ' ').trim();
+  const esc = id === '' ? null : escapeRegExp(id);
+  for (let round = 0; round < 4; round += 1) {
+    const before = title;
+    if (esc !== null) {
+      title = title.replace(new RegExp('^' + esc + '\\s*[·:—–-]\\s+'), '');
+      title = title.replace(new RegExp('^Task Brief\\s*[-–—:·]\\s*' + esc + '(?:\\s*[·:—–-])?\\s*', 'i'), '');
+      title = title.replace(new RegExp('^任务书\\s*[·:—–-]\\s*' + esc + '\\s*[·:—–-]?\\s*'), '');
+    }
+    if (title === before) break;
+  }
+  title = title.replace(/[（(]([^（）()]*)[）)]/g, (match, inner: string) => (CODE_BRACKET_RE.test(inner) ? ' ' : match));
+  title = title.replace(/\s+/g, ' ').trim();
+  if (title === '') title = raw.trim() || id;
+  const chars = Array.from(title);
+  if (chars.length > 100) title = chars.slice(0, 99).join('') + '…';
+  return title;
+}
+
+function frontMatterTitle(text: string): string | null {
+  try {
+    const fm = parseFrontMatter(text);
+    const raw = fm.fields.title;
+    if (typeof raw !== 'string') return null;
+    const trimmed = raw.trim();
+    return trimmed === '' ? null : trimmed;
+  } catch {
+    return null;
+  }
+}
+
+function reviewTitleFromFrontmatter(rawTitle: string | null, subjectId: string): string | null {
+  if (rawTitle === null) return null;
+  let title = rawTitle.trim();
+  if (title === '') return null;
+  const esc = escapeRegExp(subjectId);
+  const prefix = new RegExp('^审查\\s*[-·：:]?\\s*' + esc + '(?:\\s*[-·：:]?\\s*\\d{4}-\\d{2}-\\d{2})?(?:\\s*[-·：:]\\s*)?');
+  if (prefix.test(title)) {
+    title = title.replace(prefix, '').trim();
+    return title === '' ? null : title;
+  }
+  if (title === '审查' || title === subjectId || title === `审查-${subjectId}`) return null;
+  return title;
+}
+
+function isDecidedReviewStatus(status: string | null): boolean {
+  return status === 'ACCEPTED' || status === 'ACCEPTED_WITH_LIMITATION' || status === 'CHANGES_REQUESTED' || status === 'BLOCKED';
+}
+
+function isAcceptedReviewStatus(status: string | null): boolean {
+  return status === 'ACCEPTED' || status === 'ACCEPTED_WITH_LIMITATION';
+}
+
 // ---------------------------------------------------------------------------
 // Review parsing and pass-rate facts
 // ---------------------------------------------------------------------------
@@ -400,9 +512,38 @@ function dateFromProvable(
   return { date: provable.date, dateSource: provable.source === 'front-matter' ? 'frontmatter' : 'file-name' };
 }
 
-interface ParsedReview extends ProgressReviewRecord {}
+interface ReviewCore {
+  path: string;
+  fileName: string;
+  subjectId: string;
+  date: string | null;
+  dateSource: 'frontmatter' | 'file-name' | null;
+  status: string | null;
+  verdict: ReviewVerdict;
+  reason: string | null;
+  inPlanScope: boolean;
+}
+
+interface ParsedReview extends ProgressReviewRecord {
+  frontMatterTitle: string | null;
+  rawText: string;
+}
 
 function parseReviewFile(input: ProgressReviewFile, planKnown: boolean, planIds: ReadonlySet<string>): ParsedReview {
+  const core = parseReviewCore(input, planKnown, planIds);
+  const rawText = input.file.text ?? '';
+  return {
+    ...core,
+    title: null,
+    displayTitle: core.subjectId,
+    role: null,
+    taskStatus: null,
+    frontMatterTitle: frontMatterTitle(rawText),
+    rawText,
+  };
+}
+
+function parseReviewCore(input: ProgressReviewFile, planKnown: boolean, planIds: ReadonlySet<string>): ReviewCore {
   const path = input.path;
   const fileName = path.split('/').pop() ?? path;
   const subjectId = reviewSubjectId(fileName);
@@ -600,6 +741,8 @@ interface ReceiptInfo {
   kind: 'delivery' | 'audit';
   auditConclusion: AuditConclusion | null;
   date: string | null;
+  dateSource: 'frontmatter' | 'file-name' | null;
+  title: string | null;
 }
 
 type ReceiptParseOutcome =
@@ -617,13 +760,16 @@ function parseReceiptText(text: string, receiptPath: string): ReceiptParseOutcom
   if (status === '') return { ok: false, reason: 'receipt_status_missing' };
   const provable = parseProvableVersionDate(receiptPath, receipt.frontMatter.last_verified ?? null);
   const date = provable === null ? null : provable.date;
+  const dateSource = provable === null ? null : provable.source === 'front-matter' ? 'frontmatter' : 'file-name';
+  const titleRaw = receipt.frontMatter.title;
+  const title = typeof titleRaw === 'string' && titleRaw.trim() !== '' ? titleRaw.trim() : null;
   if (DELIVERY_RECEIPT_STATUSES.has(status)) {
-    return { ok: true, info: { status, kind: 'delivery', auditConclusion: null, date } };
+    return { ok: true, info: { status, kind: 'delivery', auditConclusion: null, date, dateSource, title } };
   }
   if (status === 'AUDITED') {
     const conclusion = parseAuditConclusionFromText(text);
     if (conclusion === null) return { ok: false, reason: 'audit_conclusion_invalid' };
-    return { ok: true, info: { status, kind: 'audit', auditConclusion: conclusion, date } };
+    return { ok: true, info: { status, kind: 'audit', auditConclusion: conclusion, date, dateSource, title } };
   }
   return { ok: false, reason: 'receipt_status_unrecognized' };
 }
@@ -668,6 +814,13 @@ function parseTaskPackageText(taskId: string, text: string): TaskPackageOutcome 
     ok: true,
     info: { title, role: record.role.trim(), dependsOn: [...new Set(dependsOn)] },
   };
+}
+
+function taskPackageInfo(input: ProgressProjectInput, taskId: string): TaskPackageInfo | null {
+  const file = input.taskPackages[taskId];
+  if (file === undefined || !file.exists || file.error !== undefined) return null;
+  const outcome = parseTaskPackageText(taskId, file.text ?? '');
+  return outcome.ok ? outcome.info : null;
 }
 
 interface DirectReviewAnalysis {
@@ -1042,37 +1195,200 @@ function computeWaves(
   return { waves, cycleMembers };
 }
 
-function openAttemptsFromLedger(
-  file: ProgressTextFile,
+interface ActiveSignalSource {
+  source: 'agent_runs' | 'active_marker' | 'sched_claim';
+  startedAt: string | null;
+  sessionRef: string | null;
+}
+
+interface OpenAttemptInfo {
+  taskId: string;
+  runId: string;
+  attempt: number;
+  startedAt: string | null;
+  sessionRef: string | null;
+}
+
+function collectOpenAttempts(
+  files: ProgressTextFile[],
   diagnostics: ProgressDiagnostic[],
-): Map<string, number> {
+): { counts: Map<string, number>; latest: Map<string, ActiveSignalSource> } {
   const counts = new Map<string, number>();
-  if (!file.exists) return counts;
-  if (file.error !== undefined) {
-    diagnostics.push({
-      code: 'agent_runs_unreadable',
-      message: 'The optional dispatch ledger could not be read; open attempts are unknown.',
-      path: 'docs/engineering/evidence/agent-runs.jsonl',
-    });
-    return counts;
+  const latest = new Map<string, ActiveSignalSource>();
+  const ended = new Set<string>();
+  const open = new Map<string, OpenAttemptInfo>();
+  let reportedUnreadable = false;
+  let invalidTotal = 0;
+  for (let index = 0; index < files.length; index += 1) {
+    const file = files[index];
+    if (file === undefined || !file.exists) continue;
+    if (file.error !== undefined) {
+      if (!reportedUnreadable) {
+        diagnostics.push({
+          code: 'agent_runs_unreadable',
+          message: 'The optional dispatch ledger could not be read; open attempts are unknown.',
+          path: 'docs/engineering/evidence/agent-runs.jsonl',
+        });
+        reportedUnreadable = true;
+      }
+      continue;
+    }
+    const parsed = parseAgentRunLedgerText(file.text ?? '');
+    invalidTotal += parsed.invalid;
+    for (const record of parsed.records) {
+      ended.add(record.taskId + '\u0000' + record.runId + '\u0000' + String(record.attempt));
+    }
+    for (const attempt of parsed.openAttempts) {
+      const key = attempt.taskId + '\u0000' + attempt.runId + '\u0000' + String(attempt.attempt);
+      if (open.has(key)) continue;
+      open.set(key, {
+        taskId: attempt.taskId,
+        runId: attempt.runId,
+        attempt: attempt.attempt,
+        startedAt: attempt.startedAt ?? attempt.queuedAt ?? null,
+        sessionRef: attempt.sessionRef ?? null,
+      });
+    }
   }
-  const parsed = parseAgentRunLedgerText(file.text ?? '');
-  if (parsed.invalid > 0) {
+  if (invalidTotal > 0) {
     diagnostics.push({
       code: 'agent_runs_invalid_lines',
-      message: parsed.invalid + ' invalid dispatch-ledger line(s) were ignored; valid rows still count.',
+      message: invalidTotal + ' invalid dispatch-ledger line(s) were ignored; valid rows still count.',
     });
   }
-  const ended = new Set<string>();
-  for (const record of parsed.records) {
-    ended.add(record.taskId + '\u0000' + record.runId + '\u0000' + String(record.attempt));
-  }
-  for (const open of parsed.openAttempts) {
-    const key = open.taskId + '\u0000' + open.runId + '\u0000' + String(open.attempt);
+  const sortedOpen = [...open.entries()].sort((a, b) => compareStrings(a[0], b[0]));
+  for (const [key, attempt] of sortedOpen) {
     if (ended.has(key)) continue;
-    counts.set(open.taskId, (counts.get(open.taskId) ?? 0) + 1);
+    counts.set(attempt.taskId, (counts.get(attempt.taskId) ?? 0) + 1);
+    const existing = latest.get(attempt.taskId);
+    if (existing === undefined) {
+      latest.set(attempt.taskId, { source: 'agent_runs', startedAt: attempt.startedAt, sessionRef: attempt.sessionRef });
+      continue;
+    }
+    const prev = existing.startedAt ?? '';
+    const cur = attempt.startedAt ?? '';
+    if (cur > prev) latest.set(attempt.taskId, { source: 'agent_runs', startedAt: attempt.startedAt, sessionRef: attempt.sessionRef });
   }
-  return counts;
+  return { counts, latest };
+}
+
+function collectActiveMarkerSignals(
+  input: ProgressProjectInput,
+  diagnostics: ProgressDiagnostic[],
+): Map<string, ActiveSignalSource> {
+  const result = new Map<string, ActiveSignalSource>();
+  const file = input.activeRuns;
+  if (file === undefined || !file.exists) return result;
+  if (file.error !== undefined) {
+    diagnostics.push({
+      code: 'active_runs_unreadable',
+      message: 'The optional active-runs marker ledger could not be read; explicit markers are ignored.',
+    });
+    return result;
+  }
+  const observedAt = input.observedAt ?? null;
+  const projection = parseActiveRunsLedgerText(file.text ?? '', observedAt);
+  if (projection.invalid > 0) {
+    diagnostics.push({
+      code: 'active_runs_invalid_lines',
+      message: projection.invalid + ' invalid active-runs line(s) were ignored; valid rows still count.',
+    });
+  }
+  for (const entry of projection.expired) {
+    diagnostics.push({
+      code: 'active_run_expired',
+      message: 'Active run marker for task ' + entry.taskId + ' expired at ' + entry.expiresAt + '; not counted as in_progress.',
+    });
+  }
+  const sorted = [...projection.active].sort((a, b) => {
+    if (a.taskId !== b.taskId) return compareStrings(a.taskId, b.taskId);
+    if (a.startedAt !== b.startedAt) return a.startedAt < b.startedAt ? 1 : -1;
+    return compareStrings(a.runId, b.runId);
+  });
+  for (const entry of sorted) {
+    if (result.has(entry.taskId)) continue;
+    result.set(entry.taskId, { source: 'active_marker', startedAt: entry.startedAt, sessionRef: entry.sessionRef });
+  }
+  return result;
+}
+
+interface SchedClaimInfo {
+  taskId: string;
+  claimId: string;
+  startedAt: string;
+  leaseExpiresAt: string;
+}
+
+function parseSchedClaim(path: string, file: ProgressTextFile, diagnostics: ProgressDiagnostic[]): SchedClaimInfo | null {
+  if (!file.exists) return null;
+  if (file.error !== undefined) {
+    diagnostics.push({
+      code: 'sched_claim_invalid',
+      message: 'A scheduler claim file could not be read or decoded and was ignored.',
+      path,
+    });
+    return null;
+  }
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(file.text ?? '');
+  } catch {
+    diagnostics.push({
+      code: 'sched_claim_invalid',
+      message: 'A scheduler claim file is not valid JSON and was ignored.',
+      path,
+    });
+    return null;
+  }
+  if (parsed === null || typeof parsed !== 'object' || Array.isArray(parsed)) {
+    diagnostics.push({ code: 'sched_claim_invalid', message: 'A scheduler claim file is not an object and was ignored.', path });
+    return null;
+  }
+  const record = parsed as Record<string, unknown>;
+  const okSchema = record.schemaVersion === 1;
+  const okText = ['claimId', 'taskId', 'acquiredAt', 'leaseExpiresAt'].every(
+    (field) => typeof record[field] === 'string' && (record[field] as string).trim() !== '',
+  );
+  const okDates = typeof record.acquiredAt === 'string' && typeof record.leaseExpiresAt === 'string'
+    && !Number.isNaN(Date.parse(record.acquiredAt)) && !Number.isNaN(Date.parse(record.leaseExpiresAt));
+  if (!okSchema || !okText || !okDates) {
+    diagnostics.push({
+      code: 'sched_claim_invalid',
+      message: 'A scheduler claim file does not satisfy the claim schema and was ignored.',
+      path,
+    });
+    return null;
+  }
+  return {
+    taskId: record.taskId as string,
+    claimId: record.claimId as string,
+    startedAt: record.acquiredAt as string,
+    leaseExpiresAt: record.leaseExpiresAt as string,
+  };
+}
+
+function collectSchedClaimSignals(
+  input: ProgressProjectInput,
+  diagnostics: ProgressDiagnostic[],
+): Map<string, ActiveSignalSource> {
+  const result = new Map<string, ActiveSignalSource>();
+  const observedAt = input.observedAt ?? null;
+  const observedMs = observedAt !== null && !Number.isNaN(Date.parse(observedAt)) ? Date.parse(observedAt) : null;
+  const claims = input.schedClaims ?? [];
+  for (const item of claims) {
+    const claim = parseSchedClaim(item.path, item.file, diagnostics);
+    if (claim === null) continue;
+    if (observedMs !== null && Date.parse(claim.leaseExpiresAt) <= observedMs) {
+      diagnostics.push({
+        code: 'sched_claim_expired',
+        message: 'Scheduler claim for task ' + claim.taskId + ' expired at ' + claim.leaseExpiresAt + '; not counted as in_progress.',
+      });
+      continue;
+    }
+    if (result.has(claim.taskId)) continue;
+    result.set(claim.taskId, { source: 'sched_claim', startedAt: claim.startedAt, sessionRef: claim.claimId });
+  }
+  return result;
 }
 
 // ---------------------------------------------------------------------------
@@ -1108,10 +1424,17 @@ export function projectProgress(input: ProgressProjectInput): ProgressReport {
   const planIds = new Set(plan.taskIds);
   const planKnown = plan.state === 'known';
 
-  // Reviews
+  // Reviews (审查-*.md) drive passRate/recent/state; other decided review-dir documents
+  // (e.g. *-DECISION-*.md) are only evidence for adoption Rules B/C.
   const reviewRecords = input.reviews
     .map((review) => parseReviewFile(review, planKnown, planIds))
     .sort((a, b) => compareStrings(a.path, b.path));
+  const decisionRecords = (input.decisionDocs ?? [])
+    .map((review) => parseReviewFile(review, planKnown, planIds))
+    .sort((a, b) => compareStrings(a.path, b.path));
+  const rawTextByPath = new Map<string, string>();
+  for (const record of reviewRecords) rawTextByPath.set(record.path, record.rawText);
+  for (const record of decisionRecords) rawTextByPath.set(record.path, record.rawText);
   const scannedReviewFiles = reviewRecords.length;
   const scopedKnown = input.reviewScope === 'all' || planKnown;
   const scopedReviews = scopedKnown
@@ -1123,10 +1446,20 @@ export function projectProgress(input: ProgressProjectInput): ProgressReport {
     planKnown,
     scope: input.reviewScope,
   });
-  const recent = [...scopedReviews].sort(compareReviewRecent).slice(0, input.reviewLimit);
+  const recentBase = [...scopedReviews].sort(compareReviewRecent).slice(0, input.reviewLimit);
 
-  // Dispatch-ledger open attempts
-  const openAttemptsByTask = openAttemptsFromLedger(input.agentRuns, diagnostics);
+  // Dispatch-ledger open attempts (in-repo + PF-EFF-04 external), explicit active
+  // markers and optional scheduler claims are all read-only observations.
+  const ledgerFiles: ProgressTextFile[] = [input.agentRuns];
+  if (input.externalAgentRuns !== undefined) ledgerFiles.push(input.externalAgentRuns);
+  const openAttempts = collectOpenAttempts(ledgerFiles, diagnostics);
+  const openAttemptsByTask = openAttempts.counts;
+  const activeMarkerSignals = collectActiveMarkerSignals(input, diagnostics);
+  const schedClaimSignals = collectSchedClaimSignals(input, diagnostics);
+  const activeSignals = new Map<string, ActiveSignalSource>();
+  for (const [taskId, signal] of openAttempts.latest) activeSignals.set(taskId, signal);
+  for (const [taskId, signal] of activeMarkerSignals) if (!activeSignals.has(taskId)) activeSignals.set(taskId, signal);
+  for (const [taskId, signal] of schedClaimSignals) if (!activeSignals.has(taskId)) activeSignals.set(taskId, signal);
 
   // Task facts: package + receipt + direct review evidence
   const factsList: TaskFacts[] = plan.taskIds.map((id, index) => ({
@@ -1311,8 +1644,16 @@ export function projectProgress(input: ProgressProjectInput): ProgressReport {
       }
       continue;
     }
-    if (facts.openAttemptCount > 0) {
-      entry.slot = { kind: 'state', state: 'in_progress', reason: 'open_agent_run_attempt', basis: null, coveredBy: null, awaitingLeadAdoption: false };
+    const suppressedByArtifact = facts.receiptExists
+      || reviewRecords.some((review) => review.subjectId === facts.id);
+    const signal = suppressedByArtifact ? undefined : activeSignals.get(facts.id);
+    if (signal !== undefined) {
+      const reason = signal.source === 'agent_runs'
+        ? 'open_agent_run_attempt'
+        : signal.source === 'active_marker'
+          ? 'active_run_marker'
+          : 'sched_claim_lease';
+      entry.slot = { kind: 'state', state: 'in_progress', reason, basis: null, coveredBy: null, awaitingLeadAdoption: false };
     }
   }
 
@@ -1363,9 +1704,11 @@ export function projectProgress(input: ProgressProjectInput): ProgressReport {
   const tasks: ProgressTaskProjection[] = factsList.map((facts) => {
     const entry = slots.get(facts.id) as ParsedTaskSlot;
     const slot = entry.slot as Extract<ParsedTaskSlot['slot'], { kind: 'state' }>;
+    const activeSignal = slot.state === 'in_progress' ? activeSignals.get(facts.id) : undefined;
     return {
       id: facts.id,
       title: facts.title,
+      displayTitle: formatDisplayTitle(facts.title, facts.id),
       role: facts.role,
       status: slot.state,
       wave: facts.wave,
@@ -1384,8 +1727,33 @@ export function projectProgress(input: ProgressProjectInput): ProgressReport {
       upstreamAwaitingAdoption: entry.upstreamAwaiting === true,
       waitingOn: entry.waitingOn ?? [],
       openAttemptCount: facts.openAttemptCount,
+      activeRunSource: activeSignal?.source ?? null,
+      activeRunStartedAt: activeSignal?.startedAt ?? null,
+      activeRunSessionRef: activeSignal?.sessionRef ?? null,
     };
   });
+  const taskById = new Map(tasks.map((task) => [task.id, task]));
+  const enrichReview = (record: ParsedReview): ProgressReviewRecord => {
+    const pkg = taskPackageInfo(input, record.subjectId);
+    let title: string | null = pkg !== null && pkg.title.trim() !== '' ? pkg.title.trim() : null;
+    if (title === null) title = reviewTitleFromFrontmatter(record.frontMatterTitle, record.subjectId);
+    return {
+      path: record.path,
+      fileName: record.fileName,
+      subjectId: record.subjectId,
+      date: record.date,
+      dateSource: record.dateSource,
+      status: record.status,
+      verdict: record.verdict,
+      reason: record.reason,
+      inPlanScope: record.inPlanScope,
+      title,
+      displayTitle: formatDisplayTitle(title ?? record.subjectId, record.subjectId),
+      role: pkg !== null ? pkg.role : null,
+      taskStatus: taskById.get(record.subjectId)?.status ?? null,
+    };
+  };
+  const recent: ProgressReviewRecord[] = recentBase.map(enrichReview);
   const planIndex = new Map<string, number>();
   plan.taskIds.forEach((id, index) => planIndex.set(id, index));
 
@@ -1488,8 +1856,60 @@ export function projectProgress(input: ProgressProjectInput): ProgressReport {
     nextParallel,
   };
 
-  // Unadopted independent audit receipts.
-  const unadoptedAuditReceipts: ProgressUnadoptedAuditReceipt[] = [];
+  // Unadopted independent audit receipts: strict, verifiable lead adoption Rules A/B/C.
+  const docDateOk = (docDate: string | null, receiptDate: string | null): boolean =>
+    docDate === null || receiptDate === null || docDate >= receiptDate;
+  const bodyMentionsTask = (rawText: string, taskId: string): boolean => {
+    const body = markdownLinesOutsideFences(rawText).join('\n');
+    if (body.includes('交付-' + taskId + '.md')) return true;
+    try {
+      return new RegExp('(?<![A-Za-z0-9_-])' + escapeRegExp(taskId) + '(?![A-Za-z0-9_-])').test(body);
+    } catch {
+      return false;
+    }
+  };
+  const hasDirectAcceptedDecision = (dep: string, receiptDate: string | null): boolean => {
+    for (const doc of reviewRecords) {
+      if (doc.subjectId === dep && isAcceptedReviewStatus(doc.status) && docDateOk(doc.date, receiptDate)) return true;
+    }
+    for (const doc of decisionRecords) {
+      if (!isAcceptedReviewStatus(doc.status) || !docDateOk(doc.date, receiptDate)) continue;
+      if (doc.fileName.startsWith(dep + '-DECISION-') && doc.fileName.endsWith('.md')) return true;
+      if (doc.fileName.startsWith('审查-' + dep + '-')) return true;
+    }
+    return false;
+  };
+  const isAdoptedAuditReceipt = (
+    taskId: string,
+    receiptDate: string | null,
+    auditConclusion: string | null,
+  ): boolean => {
+    // Rule A: a decided direct 审查-<taskId>-*.md (accepted/changes_requested/blocked).
+    for (const doc of reviewRecords) {
+      if (doc.subjectId === taskId && isDecidedReviewStatus(doc.status) && docDateOk(doc.date, receiptDate)) return true;
+    }
+    // Rule B: a decided review-directory document whose body (outside fences) names
+    // the audit receipt file or the full task-id token.
+    for (const doc of [...reviewRecords, ...decisionRecords]) {
+      if (!isDecidedReviewStatus(doc.status) || !docDateOk(doc.date, receiptDate)) continue;
+      if (bodyMentionsTask(rawTextByPath.get(doc.path) ?? '', taskId)) return true;
+    }
+    // Rule C: an accepted audit receipt whose every depends_on_steps target already
+    // has a direct lead-accepted review or decision document.
+    if (auditConclusion === 'ACCEPTED' || auditConclusion === 'ACCEPTED_WITH_LIMITATION') {
+      const pkg = taskPackageInfo(input, taskId);
+      if (
+        pkg !== null
+        && (pkg.role === 'auditor' || pkg.role === 'reviewer')
+        && pkg.dependsOn.length > 0
+        && pkg.dependsOn.every((dep) => hasDirectAcceptedDecision(dep, receiptDate))
+      ) {
+        return true;
+      }
+    }
+    return false;
+  };
+  const unadoptedAll: ProgressUnadoptedAuditReceipt[] = [];
   if (scopedKnown) {
     const candidateIds = input.reviewScope === 'all' ? [...new Set([...Object.keys(input.receipts), ...plan.taskIds])] : plan.taskIds;
     const seen = new Set<string>();
@@ -1501,19 +1921,35 @@ export function projectProgress(input: ProgressProjectInput): ProgressReport {
       const receiptPath = 'docs/engineering/tasks/交付-' + taskId + '.md';
       const outcome = parseReceiptText(file.text ?? '', receiptPath);
       if (!outcome.ok || outcome.info.status !== 'AUDITED') continue;
-      const hasAccepted = reviewRecords.some(
-        (review) => review.subjectId === taskId && acceptedVerdict(review),
-      );
-      if (hasAccepted) continue;
-      unadoptedAuditReceipts.push({
+      if (isAdoptedAuditReceipt(taskId, outcome.info.date, outcome.info.auditConclusion)) continue;
+      const pkg = taskPackageInfo(input, taskId);
+      const title: string | null = pkg !== null && pkg.title.trim() !== '' ? pkg.title.trim() : outcome.info.title;
+      unadoptedAll.push({
         taskId,
         receiptPath,
         auditConclusion: outcome.info.auditConclusion,
         awaitingLeadAdoption: true,
+        date: outcome.info.date,
+        dateSource: outcome.info.dateSource,
+        title,
+        displayTitle: formatDisplayTitle(title ?? taskId, taskId),
+        role: pkg !== null ? pkg.role : null,
+        inPlanScope: planKnown && planIds.has(taskId),
       });
     }
-    unadoptedAuditReceipts.sort((a, b) => compareStrings(a.taskId, b.taskId));
+    unadoptedAll.sort((a, b) => {
+      if (a.date !== null && b.date !== null) {
+        if (a.date !== b.date) return a.date < b.date ? 1 : -1;
+        return compareStrings(a.taskId, b.taskId);
+      }
+      if (a.date !== null) return -1;
+      if (b.date !== null) return 1;
+      return compareStrings(a.taskId, b.taskId);
+    });
   }
+  const unadoptedTotalCount = unadoptedAll.length;
+  const unadoptedAuditReceipts = unadoptedAll.slice(0, input.reviewLimit);
+  const unadoptedOrderNote = 'unadoptedAuditReceipts is ordered by provable date descending, then taskId ascending for the same date; undated receipts come last. Filesystem mtime is never used.';
 
   return {
     schemaVersion: PROGRESS_SCHEMA_VERSION,
@@ -1536,6 +1972,8 @@ export function projectProgress(input: ProgressProjectInput): ProgressReport {
       scannedReviewFiles,
       recent,
       unadoptedAuditReceipts,
+      unadoptedTotalCount,
+      unadoptedOrderNote,
       passRate,
       sameDateOrderNote:
         'reviews.recent is ordered by provable date descending, then POSIX path ascending for the same date; undated files come last. Filesystem mtime is never used.',

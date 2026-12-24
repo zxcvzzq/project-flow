@@ -29,11 +29,15 @@ import type {
   ProgressPlanCandidate,
   ProgressReport,
   ProgressReviewFile,
+  ProgressSchedClaimFile,
   ProgressTextFile,
 } from '../core/progress.ts';
+import { AgentRunsInputError, runnerLedgerPaths } from '../core/agent-runs.ts';
+import { FlowHomeError, resolveFlowHome } from '../core/home.ts';
+import { ACTIVE_RUNS_DIRNAME } from '../core/active-runs.ts';
 
 export const PROGRESS_USAGE = [
-  'Usage: flow progress [--dir=<dir>] [--plan=<file-or-dir> | --tasks=<ID[,ID]>] [--review-scope=all|plan] [--review-limit=<n>] [--json]',
+  'Usage: flow progress [--dir=<dir>] [--plan=<file-or-dir> | --tasks=<ID[,ID]>] [--review-scope=all|plan] [--review-limit=<n>] [--now=<iso>] [--sched-state-dir=<dir>] [--json]',
   '       flow progress --help | -h',
   '       flow help progress',
   '',
@@ -52,7 +56,10 @@ export const PROGRESS_USAGE = [
   '  --tasks=<ID[,ID]>        explicit task IDs (letters/digits/underscore/hyphen; each .task.json must exist);',
   '                           mutually exclusive with --plan, input order kept and duplicates removed',
   '  --review-scope=all|plan  review statistics scope (default all); plan = only reviews matching the known plan task IDs',
-  '  --review-limit=<n>       number of recent review records (positive integer, default 5)',
+  '  --review-limit=<n>       number of recent review records and unadopted audit receipts (positive integer, default 5)',
+  '  --now=<iso>              explicit observation time for active-marker / scheduler-claim TTL expiry;',
+  '                           omit it to keep the projection clock-free and byte-identical',
+  '  --sched-state-dir=<dir>  optional scheduler state directory; read-only scan of claims/*.claim.json',
   '  --json                   one-line JSON envelope on stdout; stderr stays empty on success and error',
   '',
   'Exit codes: 0 projection complete (plan/passRate may be unknown or partial; changes_requested/blocked are observations);',
@@ -61,8 +68,8 @@ export const PROGRESS_USAGE = [
   'JSON contract: schemaVersion=1, ok, command="progress", boundary="read-only-progress-projection";',
   'plan{state,source,taskIds,planPath,planDate,reason,candidates}; tasks[]; waves[]; current[]; next[];',
   'nextParallel; upcoming[]; summary{plannedCount,completedCount,...,completionRate};',
-  'reviews{recent,unadoptedAuditReceipts,passRate}; diagnostics[].',
-  'No wall-clock time is emitted: asOf is the read-only git HEAD or "unknown"; repeated runs are byte-identical.',
+  'reviews{recent,unadoptedAuditReceipts,unadoptedTotalCount,passRate}; diagnostics[].',
+  'Without --now no wall-clock time is emitted: asOf is the read-only git HEAD or "unknown"; repeated runs are byte-identical.',
 ].join('\n');
 
 export class ProgressInputError extends Error {
@@ -81,13 +88,15 @@ export interface BuildProgressOptions {
   tasks?: string[] | string;
   reviewScope?: 'all' | 'plan';
   reviewLimit?: number;
+  now?: string;
+  schedStateDir?: string;
 }
 
 type ParsedProgressArgs =
   | { kind: 'help' }
   | { kind: 'run'; options: BuildProgressOptions; json: boolean };
 
-const VALUE_FLAGS = new Set(['dir', 'plan', 'tasks', 'review-scope', 'review-limit']);
+const VALUE_FLAGS = new Set(['dir', 'plan', 'tasks', 'review-scope', 'review-limit', 'now', 'sched-state-dir']);
 const TASK_ID_PATTERN = /^[A-Za-z0-9_-]+$/;
 
 function parseProgressArgs(argv: string[]): ParsedProgressArgs {
@@ -156,6 +165,20 @@ function parseProgressArgs(argv: string[]): ParsedProgressArgs {
       throw new ProgressInputError('INVALID_REVIEW_LIMIT', 'invalid --review-limit: ' + limit + ' (expected a positive integer).');
     }
     options.reviewLimit = parsed;
+  }
+  const nowArg = values.get('now');
+  if (nowArg !== undefined) {
+    if (nowArg.trim() === '' || Number.isNaN(Date.parse(nowArg))) {
+      throw new ProgressInputError('INVALID_NOW', 'invalid --now: ' + nowArg + ' (expected an ISO-8601 timestamp).');
+    }
+    options.now = nowArg.trim();
+  }
+  const schedArg = values.get('sched-state-dir');
+  if (schedArg !== undefined) {
+    if (schedArg.trim() === '') {
+      throw new ProgressInputError('INVALID_SCHED_STATE_DIR', '--sched-state-dir requires a non-empty path.');
+    }
+    options.schedStateDir = schedArg;
   }
   return { kind: 'run', options, json };
 }
@@ -455,9 +478,85 @@ interface LoadedProject {
   taskPackages: Record<string, ProgressTextFile>;
   receipts: Record<string, ProgressTextFile>;
   reviews: ProgressReviewFile[];
+  decisionDocs: ProgressReviewFile[];
   reviewDirectoryPresent: boolean;
   agentRuns: ProgressTextFile;
+  externalAgentRuns?: ProgressTextFile;
+  activeRuns?: ProgressTextFile;
+  schedClaims: ProgressSchedClaimFile[];
   diagnostics: ProgressDiagnostic[];
+}
+
+function loadSchedClaims(
+  dirAbs: string,
+  schedStateDir: string | undefined,
+  cwd: string,
+  diagnostics: ProgressDiagnostic[],
+): ProgressSchedClaimFile[] {
+  const claims: ProgressSchedClaimFile[] = [];
+  if (schedStateDir === undefined) return claims;
+  const stateAbs = isAbsolute(schedStateDir) ? schedStateDir : resolve(cwd, schedStateDir);
+  const stateStat = safeLstat(stateAbs);
+  if (stateStat === null) {
+    diagnostics.push({
+      code: 'sched_state_dir_missing',
+      message: 'Scheduler state directory does not exist; no claims were read.',
+    });
+    return claims;
+  }
+  if (stateStat.isSymbolicLink() || !stateStat.isDirectory()) {
+    diagnostics.push({
+      code: 'sched_state_dir_unsafe',
+      message: 'Scheduler state directory is a symlink or not a directory; no claims were read.',
+    });
+    return claims;
+  }
+  const claimsDir = join(stateAbs, 'claims');
+  const claimsStat = safeLstat(claimsDir);
+  if (claimsStat === null) {
+    diagnostics.push({
+      code: 'sched_state_dir_missing',
+      message: 'Scheduler state directory has no claims directory; no claims were read.',
+    });
+    return claims;
+  }
+  if (claimsStat.isSymbolicLink() || !claimsStat.isDirectory()) {
+    diagnostics.push({
+      code: 'sched_state_dir_unsafe',
+      message: 'Scheduler claims path is a symlink or not a directory; no claims were read.',
+    });
+    return claims;
+  }
+  let names: string[];
+  try {
+    names = readdirSync(claimsDir);
+  } catch {
+    diagnostics.push({
+      code: 'sched_state_dir_unsafe',
+      message: 'Scheduler claims directory could not be read; no claims were read.',
+    });
+    return claims;
+  }
+  for (const name of [...names].sort()) {
+    if (!name.endsWith('.claim.json')) continue;
+    const absPath = join(claimsDir, name);
+    const stat = safeLstat(absPath);
+    if (stat === null) continue;
+    if (stat.isSymbolicLink()) {
+      diagnostics.push({
+        code: 'SYMLINK_SKIPPED',
+        message: 'symlink scheduler claim skipped: ' + name,
+        path: displayPath(dirAbs, absPath),
+      });
+      continue;
+    }
+    if (!stat.isFile()) continue;
+    claims.push({
+      path: displayPath(dirAbs, absPath),
+      file: readTextFileSafe(absPath),
+    });
+  }
+  return claims;
 }
 
 function loadProject(dirAbs: string, options: BuildProgressOptions, cwd: string): LoadedProject {
@@ -518,8 +617,10 @@ function loadProject(dirAbs: string, options: BuildProgressOptions, cwd: string)
     }
   }
 
-  // Reviews: only regular 审查-*.md files in the review directory root; symlinks are skipped.
+  // Reviews: regular 审查-*.md files drive passRate/recent; other regular .md files in
+  // the review directory are decided-document candidates for adoption Rules B/C only.
   const reviews: ProgressReviewFile[] = [];
+  const decisionDocs: ProgressReviewFile[] = [];
   const reviewDirAbs = join(dirAbs, 'docs', 'engineering', 'review');
   let reviewNames: string[] | null = null;
   try {
@@ -534,34 +635,81 @@ function loadProject(dirAbs: string, options: BuildProgressOptions, cwd: string)
   }
   const reviewDirectoryPresent = reviewNames !== null;
   for (const name of [...(reviewNames ?? [])].sort()) {
-    if (!/^审查-.*\.md$/.test(name)) continue;
+    if (!name.endsWith('.md')) continue;
+    const isReview = /^审查-.*\.md$/.test(name);
     const absPath = join(reviewDirAbs, name);
     const stat = safeLstat(absPath);
     if (stat === null) continue;
     if (stat.isSymbolicLink()) {
       diagnostics.push({
         code: 'SYMLINK_SKIPPED',
-        message: 'symlink review file skipped: ' + name,
+        message: (isReview ? 'symlink review file skipped: ' : 'symlink review-directory document skipped: ') + name,
         path: displayPath(dirAbs, absPath),
       });
       continue;
     }
     if (!stat.isFile()) continue;
-    reviews.push({
+    const entry: ProgressReviewFile = {
       path: displayPath(dirAbs, absPath),
       file: readTextFileSafe(absPath),
-    });
+    };
+    if (isReview) reviews.push(entry);
+    else decisionDocs.push(entry);
+  }
+
+  // Task package metadata for every task that can appear in review/receipt lists, so
+  // titles/roles are enriched even outside the active plan (plan tasks already loaded).
+  const extraIds = new Set<string>();
+  for (const id of Object.keys(receipts)) extraIds.add(id);
+  for (const name of [...(reviewNames ?? [])]) {
+    if (!name.endsWith('.md')) continue;
+    let id = name.slice(0, -3);
+    if (id.startsWith('审查-')) id = id.slice(3);
+    id = id.replace(/-\d{4}-\d{2}-\d{2}$/, '');
+    if (/^[A-Za-z0-9_-]+$/.test(id)) extraIds.add(id);
+  }
+  for (const id of extraIds) {
+    if (taskPackages[id] === undefined) {
+      taskPackages[id] = readTextFileSafe(join(tasksDir, id + '.task.json'));
+    }
   }
 
   const agentRuns = readTextFileSafe(join(dirAbs, 'docs', 'engineering', 'evidence', 'agent-runs.jsonl'));
+  let externalAgentRuns: ProgressTextFile | undefined;
+  let activeRuns: ProgressTextFile | undefined;
+  try {
+    const ledgerPaths = runnerLedgerPaths(dirAbs);
+    const legacyAgentRuns = join(dirAbs, 'docs', 'engineering', 'evidence', 'agent-runs.jsonl');
+    if (ledgerPaths.agentRuns !== legacyAgentRuns) {
+      externalAgentRuns = readTextFileSafe(ledgerPaths.agentRuns);
+    }
+    const flowHome = resolveFlowHome();
+    activeRuns = readTextFileSafe(join(flowHome, ACTIVE_RUNS_DIRNAME, ledgerPaths.projectKey + '.jsonl'));
+  } catch (error) {
+    if (error instanceof FlowHomeError || error instanceof AgentRunsInputError) {
+      diagnostics.push({
+        code: 'runner_ledger_unavailable',
+        message: 'External runner / active-run ledgers could not be located ('
+          + (error instanceof FlowHomeError ? 'FLOW_HOME' : 'git project identity')
+          + '); they are ignored for this projection.',
+      });
+    } else {
+      throw error;
+    }
+  }
+  const schedClaims = loadSchedClaims(dirAbs, options.schedStateDir, cwd, diagnostics);
 
   return {
     plan,
     taskPackages,
     receipts,
     reviews,
+    decisionDocs,
     reviewDirectoryPresent,
     agentRuns,
+    externalAgentRuns,
+    activeRuns,
+    schedClaims,
     diagnostics,
   };
 }
@@ -607,7 +755,12 @@ export function buildProgressReport(options: BuildProgressOptions = {}): Progres
     taskPackages: loaded.taskPackages,
     receipts: loaded.receipts,
     reviews: loaded.reviews,
+    decisionDocs: loaded.decisionDocs,
     agentRuns: loaded.agentRuns,
+    ...(loaded.externalAgentRuns !== undefined ? { externalAgentRuns: loaded.externalAgentRuns } : {}),
+    ...(loaded.activeRuns !== undefined ? { activeRuns: loaded.activeRuns } : {}),
+    schedClaims: loaded.schedClaims,
+    observedAt: options.now ?? null,
     reviewDirectoryPresent: loaded.reviewDirectoryPresent,
     initialDiagnostics: loaded.diagnostics,
   });

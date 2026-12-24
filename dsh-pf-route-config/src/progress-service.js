@@ -146,9 +146,88 @@ export function inspectProgressConfig(cfg = {}) {
   return { safe: true, projectDir, cliEntry };
 }
 
+/**
+ * Validate the optional scheduler state directory using the same rules as the
+ * explicit project directory. An unset/empty value simply disables the optional scan.
+ * @param {string|undefined|null} raw
+ */
+function inspectOptionalSchedDir(raw) {
+  if (raw === undefined || raw === null) return { safe: true, dir: null };
+  const value = typeof raw === 'string' ? raw : String(raw);
+  if (value.trim() === '') return { safe: true, dir: null };
+  if (value.includes('\0')) {
+    return { safe: false, reason: 'PF_PROGRESS_SCHED_STATE_DIR contains an invalid null byte.' };
+  }
+  if (!path.isAbsolute(value)) {
+    return { safe: false, reason: 'PF_PROGRESS_SCHED_STATE_DIR must be an absolute path.' };
+  }
+  let st;
+  try {
+    st = fs.lstatSync(value);
+  } catch {
+    return { safe: false, reason: 'PF_PROGRESS_SCHED_STATE_DIR does not exist.' };
+  }
+  if (st.isSymbolicLink()) {
+    return { safe: false, reason: 'PF_PROGRESS_SCHED_STATE_DIR must not be a symbolic link.' };
+  }
+  if (!st.isDirectory()) {
+    return { safe: false, reason: 'PF_PROGRESS_SCHED_STATE_DIR must be a directory.' };
+  }
+  const uid = currentUid();
+  if (uid !== null && st.uid !== uid) {
+    return { safe: false, reason: 'PF_PROGRESS_SCHED_STATE_DIR is not owned by the current Host user.' };
+  }
+  if ((st.mode & 0o022) !== 0) {
+    return { safe: false, reason: 'PF_PROGRESS_SCHED_STATE_DIR permissions are too permissive (group/world writable).' };
+  }
+  const ancestors = inspectAncestors(path.dirname(path.resolve(value)), false);
+  if (ancestors.unsafe) return { safe: false, reason: ancestors.reason };
+  return { safe: true, dir: value };
+}
+
 function redactAbsolutePaths(value) {
   const text = typeof value === 'string' ? value : String(value ?? '');
-  return text.replace(/(?:\/[A-Za-z0-9._-]+)+/g, '[path]');
+  return text
+    .replace(/(^|[\s(\uFF08[\{"'`:：=,])\/(?:[^\s,;:"'`()（）\[\]{}<>，。；：！？、|]+(?:[ \t]+(?=[^\s,;:"'`()（）\[\]{}<>，。；：！？、|]*(?:[\/]|[)）"'`]))[^\s,;:"'`()（）\[\]{}<>，。；：！？、|]+)*)/g, '$1[path]')
+    .replace(/[A-Za-z]:\\[^\s"'<>|]+/g, '[path]');
+}
+
+function escapeRegExp(text) {
+  return text.replace(/[.*+?^$()|[\]\\{}]/g, '\\$&');
+}
+
+const CODE_BRACKET_PATTERN = /(?:^|[\s（(,&])(?:src|tests|dsh-pf-route-config|scripts|plugin|docs)\//.source
+  + '|' + /\.(?:ts|tsx|js|mjs|cjs|json|md|css)\b/.source
+  + '|' + /@local\//.source;
+const CODE_BRACKET_RE = new RegExp(CODE_BRACKET_PATTERN);
+
+/**
+ * Host-side fallback of the pure display-title cleaner: remove source-path brackets,
+ * collapse whitespace and duplicated prefixes, cap at 100 characters.
+ * @param {string} rawTitle
+ * @param {string} taskId
+ * @returns {string}
+ */
+export function formatDisplayTitle(rawTitle, taskId) {
+  const raw = typeof rawTitle === 'string' ? rawTitle : String(rawTitle ?? '');
+  const id = typeof taskId === 'string' ? taskId : String(taskId ?? '');
+  let title = raw.replace(/\s+/g, ' ').trim();
+  const esc = id === '' ? null : escapeRegExp(id);
+  for (let round = 0; round < 4; round += 1) {
+    const before = title;
+    if (esc !== null) {
+      title = title.replace(new RegExp('^' + esc + '\\s*[·:—–-]\\s+'), '');
+      title = title.replace(new RegExp('^Task Brief\\s*[-–—:·]\\s*' + esc + '(?:\\s*[·:—–-])?\\s*', 'i'), '');
+      title = title.replace(new RegExp('^任务书\\s*[·:—–-]\\s*' + esc + '\\s*[·:—–-]?\\s*'), '');
+    }
+    if (title === before) break;
+  }
+  title = title.replace(/[（(]([^（）()]*)[）)]/g, (match, inner) => (CODE_BRACKET_RE.test(inner) ? ' ' : match));
+  title = title.replace(/\s+/g, ' ').trim();
+  if (title === '') title = raw.trim() || id;
+  const chars = Array.from(title);
+  if (chars.length > 100) title = chars.slice(0, 99).join('') + '…';
+  return title;
 }
 
 function sanitizeText(value, maxLength = MAX_ERROR_LENGTH) {
@@ -187,6 +266,22 @@ function normalizeStatus(value) {
   return typeof value === 'string' && TASK_STATUSES.has(value) ? value : 'unknown';
 }
 
+function normalizeTaskStatusOrNull(value) {
+  return typeof value === 'string' && TASK_STATUSES.has(value) ? value : null;
+}
+
+function normalizeActiveRunSource(value) {
+  return value === 'agent_runs' || value === 'active_marker' || value === 'sched_claim' ? value : null;
+}
+
+function projectTaskActiveFields(source) {
+  return {
+    activeRunSource: normalizeActiveRunSource(source.activeRunSource),
+    activeRunStartedAt: sanitizeNullableText(source.activeRunStartedAt, 40),
+    activeRunSessionRef: sanitizeNullableText(source.activeRunSessionRef, 200),
+  };
+}
+
 function normalizeVerdict(value) {
   return typeof value === 'string' && REVIEW_VERDICTS.has(value) ? value : 'unknown';
 }
@@ -217,11 +312,19 @@ function projectPassRate(raw) {
   };
 }
 
+function projectDisplayTitle(source, fallbackId) {
+  const id = sanitizeText(fallbackId ?? source.id ?? '', 120);
+  const title = sanitizeText(source.title ?? '', 400);
+  const fromReport = typeof source.displayTitle === 'string' ? source.displayTitle : formatDisplayTitle(title, id);
+  return sanitizeText(fromReport, 400);
+}
+
 function projectCurrentTask(item) {
   const source = item && typeof item === 'object' ? item : {};
   return {
     id: sanitizeText(source.id ?? '', 120),
     title: sanitizeText(source.title ?? ''),
+    displayTitle: projectDisplayTitle(source, source.id ?? ''),
     role: sanitizeNullableText(source.role, 120),
     status: normalizeStatus(source.status),
     wave: numberOrNull(source.wave),
@@ -229,6 +332,7 @@ function projectCurrentTask(item) {
     auditConclusion: sanitizeNullableText(source.auditConclusion, 120),
     awaitingLeadAdoption: source.awaitingLeadAdoption === true,
     reason: sanitizeNullableText(source.reason),
+    ...projectTaskActiveFields(source),
   };
 }
 
@@ -237,10 +341,12 @@ function projectNextTask(item) {
   return {
     id: sanitizeText(source.id ?? '', 120),
     title: sanitizeText(source.title ?? ''),
+    displayTitle: projectDisplayTitle(source, source.id ?? ''),
     role: sanitizeNullableText(source.role, 120),
     status: normalizeStatus(source.status),
     wave: numberOrNull(source.wave),
     upstreamAwaitingAdoption: source.upstreamAwaitingAdoption === true,
+    ...projectTaskActiveFields(source),
   };
 }
 
@@ -249,10 +355,12 @@ function projectUpcomingTask(item) {
   return {
     id: sanitizeText(source.id ?? '', 120),
     title: sanitizeText(source.title ?? ''),
+    displayTitle: projectDisplayTitle(source, source.id ?? ''),
     role: sanitizeNullableText(source.role, 120),
     status: normalizeStatus(source.status),
     wave: numberOrNull(source.wave),
     waitingOn: stringArrayOrEmpty(source.waitingOn),
+    ...projectTaskActiveFields(source),
   };
 }
 
@@ -291,21 +399,43 @@ export function projectProgressForPanel(rawReport, meta = {}) {
 
   const recent = (Array.isArray(rawReviews.recent) ? rawReviews.recent : []).map((item) => {
     const source = item && typeof item === 'object' ? item : {};
+    const subjectId = sanitizeText(source.subjectId ?? '', 120);
+    const title = sanitizeNullableText(source.title, 200);
     return {
-      subjectId: sanitizeText(source.subjectId ?? '', 120),
+      subjectId,
       fileName: sanitizeText(source.fileName ?? '', 200),
       date: sanitizeNullableText(source.date, 40),
       verdict: normalizeVerdict(source.verdict),
       status: sanitizeNullableText(source.status, 80),
       inPlanScope: source.inPlanScope === true,
+      title,
+      displayTitle: sanitizeText(
+        typeof source.displayTitle === 'string' ? source.displayTitle : formatDisplayTitle(title ?? subjectId, subjectId),
+        400,
+      ),
+      role: sanitizeNullableText(source.role, 120),
+      taskStatus: normalizeTaskStatusOrNull(source.taskStatus),
     };
   });
   const unadoptedAuditReceipts = (Array.isArray(rawReviews.unadoptedAuditReceipts) ? rawReviews.unadoptedAuditReceipts : []).map((item) => {
     const source = item && typeof item === 'object' ? item : {};
+    const taskId = sanitizeText(source.taskId ?? '', 120);
+    const title = sanitizeNullableText(source.title, 200);
+    const dateSource = source.dateSource === 'frontmatter' || source.dateSource === 'file-name' ? source.dateSource : null;
     return {
-      taskId: sanitizeText(source.taskId ?? '', 120),
+      taskId,
       receiptPath: relativePathOrNull(source.receiptPath),
       auditConclusion: sanitizeNullableText(source.auditConclusion, 120),
+      awaitingLeadAdoption: source.awaitingLeadAdoption === true,
+      date: sanitizeNullableText(source.date, 40),
+      dateSource,
+      title,
+      displayTitle: sanitizeText(
+        typeof source.displayTitle === 'string' ? source.displayTitle : formatDisplayTitle(title ?? taskId, taskId),
+        400,
+      ),
+      role: sanitizeNullableText(source.role, 120),
+      inPlanScope: source.inPlanScope === true,
     };
   });
   const diagnostics = (Array.isArray(raw.diagnostics) ? raw.diagnostics : []).slice(0, MAX_DIAGNOSTICS).map((item) => {
@@ -362,6 +492,8 @@ export function projectProgressForPanel(rawReport, meta = {}) {
       scannedReviewFiles: integerOrZero(rawReviews.scannedReviewFiles),
       recent,
       unadoptedAuditReceipts,
+      unadoptedTotalCount: integerOrZero(rawReviews.unadoptedTotalCount),
+      unadoptedOrderNote: sanitizeText(rawReviews.unadoptedOrderNote ?? ''),
       passRate: projectPassRate(rawReviews.passRate),
       sameDateOrderNote: sanitizeText(rawReviews.sameDateOrderNote ?? ''),
     },
@@ -458,16 +590,20 @@ export function createProgressService(options = {}) {
     return {
       projectDir: options.projectDir !== undefined ? options.projectDir : process.env.PF_PROGRESS_PROJECT_DIR,
       cliEntry: options.cliEntry !== undefined ? options.cliEntry : process.env.PF_PROGRESS_CLI_ENTRY,
+      schedStateDir: options.schedStateDir !== undefined ? options.schedStateDir : process.env.PF_PROGRESS_SCHED_STATE_DIR,
     };
   }
 
-  async function runProgress(scope, limit, config) {
+  async function runProgress(scope, limit, config, schedDir) {
+    const fetchedAtIso = new Date(now()).toISOString();
     const args = [
       config.cliEntry,
       'progress',
       `--dir=${config.projectDir}`,
       `--review-scope=${scope}`,
       `--review-limit=${String(limit)}`,
+      `--now=${fetchedAtIso}`,
+      ...(schedDir !== null ? [`--sched-state-dir=${schedDir}`] : []),
       '--json',
     ];
     const env = buildChildEnv();
@@ -504,13 +640,12 @@ export function createProgressService(options = {}) {
     if (!isProgressReport(report)) {
       return fail(502, 'PROGRESS_INVALID_OUTPUT', 'flow progress returned an unexpected report schema.');
     }
-    const fetchedAt = new Date(now()).toISOString();
-    return { ok: true, status: 200, progress: projectProgressForPanel(report, { fetchedAt }) };
+    return { ok: true, status: 200, progress: projectProgressForPanel(report, { fetchedAt: fetchedAtIso }) };
   }
 
   async function getProgress(caller, query = {}) {
     assertAuthorizedOwner(caller);
-    const reviewScope = query && query.reviewScope !== undefined ? query.reviewScope : 'all';
+    const reviewScope = query && query.reviewScope !== undefined ? query.reviewScope : 'plan';
     if (reviewScope !== 'all' && reviewScope !== 'plan') {
       return { ok: false, status: 400, code: 'INVALID_QUERY', message: 'reviewScope must be all or plan.' };
     }
@@ -518,16 +653,21 @@ export function createProgressService(options = {}) {
     if (!Number.isInteger(reviewLimit) || reviewLimit < 1 || reviewLimit > 20) {
       return { ok: false, status: 400, code: 'INVALID_QUERY', message: 'reviewLimit must be an integer between 1 and 20.' };
     }
-    const config = inspectProgressConfig(resolveConfig());
+    const rawConfig = resolveConfig();
+    const config = inspectProgressConfig(rawConfig);
     if (!config.safe) {
       return fail(503, config.code, config.reason);
     }
-    const key = `${reviewScope}:${reviewLimit}`;
+    const sched = inspectOptionalSchedDir(rawConfig.schedStateDir);
+    if (!sched.safe) {
+      return fail(503, 'PROGRESS_SCHED_DIR_UNSAFE', sched.reason);
+    }
+    const key = `${reviewScope}:${reviewLimit}:${sched.dir ?? ''}`;
     const existing = inFlight.get(key);
     if (existing) return existing;
     const task = (async () => {
       try {
-        return await runProgress(reviewScope, reviewLimit, config);
+        return await runProgress(reviewScope, reviewLimit, config, sched.dir);
       } catch (error) {
         const detail = error instanceof Error ? error.message : String(error);
         return fail(500, 'PROGRESS_INTERNAL_ERROR', detail);

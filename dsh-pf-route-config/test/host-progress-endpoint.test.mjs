@@ -48,7 +48,7 @@ function rawReport() {
       nextParallel: false,
     },
     reviews: {
-      scope: 'all', scoped: false, totalReviewFiles: 0, scannedReviewFiles: 0, recent: [],
+      scope: 'plan', scoped: false, totalReviewFiles: 0, scannedReviewFiles: 0, recent: [],
       unadoptedAuditReceipts: [],
       passRate: {
         state: 'unknown', value: null, percent: null, numerator: 0, denominator: 0,
@@ -105,7 +105,7 @@ function readArgv(logPath) {
 }
 
 function runWithEnv(env, fn) {
-  const keys = ['PF_PROGRESS_PROJECT_DIR', 'PF_PROGRESS_CLI_ENTRY', 'PF_ROUTE_MODELS_PATH'];
+  const keys = ['PF_PROGRESS_PROJECT_DIR', 'PF_PROGRESS_CLI_ENTRY', 'PF_ROUTE_MODELS_PATH', 'PF_PROGRESS_SCHED_STATE_DIR'];
   const previous = {};
   for (const key of keys) previous[key] = process.env[key];
   try {
@@ -205,7 +205,7 @@ test('registration: a single required prefix handler is registered and ctx.tools
   });
 });
 
-test('GET /progress defaults to all/5 and returns the sanitized progress projection', async () => {
+test('GET /progress defaults to plan/5 and returns the sanitized progress projection', async () => {
   const cfg = makeConfig();
   const logPath = installCli(cfg, rawReport());
   await runWithEnv({
@@ -226,9 +226,13 @@ test('GET /progress defaults to all/5 and returns the sanitized progress project
     assert.equal(response.headers['cache-control'], 'no-store');
     const argv = readArgv(logPath);
     assert.equal(argv.length, 1);
-    assert.deepEqual(argv[0], [
-      'progress', `--dir=${cfg.projectDir}`, '--review-scope=all', '--review-limit=5', '--json',
-    ]);
+    assert.equal(argv[0][0], 'progress');
+    assert.equal(argv[0][1], `--dir=${cfg.projectDir}`);
+    assert.equal(argv[0][2], '--review-scope=plan');
+    assert.equal(argv[0][3], '--review-limit=5');
+    assert.match(argv[0][4], /^--now=\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/);
+    assert.equal(argv[0][5], '--json');
+    assert.equal(argv[0].length, 6);
   });
 });
 
@@ -244,11 +248,15 @@ test('GET /progress passes explicit plan scope and limit 20 through to the CLI',
     assert.equal(response.status, 200);
     assert.equal(response.json.ok, true);
     const argv = readArgv(logPath);
-    assert.deepEqual(argv[0], [
-      'progress', `--dir=${cfg.projectDir}`, '--review-scope=plan', '--review-limit=20', '--json',
-    ]);
+    assert.equal(argv[0][0], 'progress');
+    assert.equal(argv[0][1], `--dir=${cfg.projectDir}`);
+    assert.equal(argv[0][2], '--review-scope=plan');
+    assert.equal(argv[0][3], '--review-limit=20');
+    assert.match(argv[0][4], /^--now=\d{4}-\d{2}-\d{2}T/);
+    assert.equal(argv[0][5], '--json');
     const min = await invoke(registration, { url: '/pf-route-config/progress?reviewScope=all&reviewLimit=1' });
     assert.equal(min.status, 200);
+    assert.equal(readArgv(logPath)[1][2], '--review-scope=all');
   });
 });
 
@@ -449,5 +457,88 @@ test('the existing seven routing endpoints still dispatch unchanged and work bef
     const after = await invoke(registration, { url: '/pf-route-config/state' });
     assert.equal(after.status, 200);
     assert.equal(after.json.ok, true);
+  });
+});
+
+test('V2: GET /progress validates PF_PROGRESS_SCHED_STATE_DIR and passes it only when safe', async () => {
+  const cfg = makeConfig();
+  const schedDir = path.join(cfg.root, 'sched');
+  fs.mkdirSync(schedDir, { mode: 0o700 });
+  fs.chmodSync(schedDir, 0o700);
+  const logPath = installCli(cfg, rawReport());
+  await runWithEnv({
+    PF_PROGRESS_PROJECT_DIR: cfg.projectDir,
+    PF_PROGRESS_CLI_ENTRY: cfg.cliEntry,
+    PF_ROUTE_MODELS_PATH: cfg.modelsPath,
+    PF_PROGRESS_SCHED_STATE_DIR: schedDir,
+  }, async (registration) => {
+    const ok = await invoke(registration);
+    assert.equal(ok.status, 200);
+    const argv = readArgv(logPath);
+    assert.ok(argv[0].includes('--sched-state-dir=' + schedDir));
+    assert.equal(argv[0][argv[0].length - 1], '--json');
+  });
+  const badCfg = makeConfig();
+  const badLog = installCli(badCfg, rawReport());
+  await runWithEnv({
+    PF_PROGRESS_PROJECT_DIR: badCfg.projectDir,
+    PF_PROGRESS_CLI_ENTRY: badCfg.cliEntry,
+    PF_ROUTE_MODELS_PATH: badCfg.modelsPath,
+    PF_PROGRESS_SCHED_STATE_DIR: 'relative/sched',
+  }, async (registration) => {
+    const bad = await invoke(registration);
+    assert.equal(bad.status, 503);
+    assert.equal(bad.json.ok, false);
+    assert.equal(bad.json.code, 'PROGRESS_SCHED_DIR_UNSAFE');
+    assert.equal(readArgv(badLog).length, 0);
+  });
+});
+
+test('V2: GET /progress returns enriched displayTitle / active-run / review fields through the whitelist', async () => {
+  const cfg = makeConfig();
+  const report = rawReport();
+  report.current = [{
+    id: 'EP-1', title: '核心（src/core/a.ts）', displayTitle: '核心', role: 'builder', status: 'in_progress', wave: 1,
+    receiptStatus: null, auditConclusion: null, awaitingLeadAdoption: false, reason: 'active_run_marker',
+    activeRunSource: 'active_marker', activeRunStartedAt: '2026-12-24T00:00:00.000Z', activeRunSessionRef: 'sess-1',
+    secretRawField: 'must not leak',
+  }];
+  report.reviews.recent = [{
+    subjectId: 'EP-1', fileName: '审查-EP-1-2026-12-24.md', date: '2026-12-24', verdict: 'accepted', status: 'ACCEPTED',
+    inPlanScope: true, title: '核心（src/core/a.ts）', displayTitle: '核心', role: 'builder', taskStatus: 'in_progress',
+    rawText: 'must not leak',
+  }];
+  report.reviews.unadoptedAuditReceipts = [{
+    taskId: 'EP-1', receiptPath: 'docs/engineering/tasks/交付-EP-1.md', auditConclusion: 'CHANGES_REQUESTED',
+    awaitingLeadAdoption: true, date: '2026-12-24', dateSource: 'frontmatter', title: '核心（src/core/a.ts）',
+    displayTitle: '核心', role: 'builder', inPlanScope: true, rawText: 'must not leak',
+  }];
+  report.reviews.unadoptedTotalCount = 1;
+  installCli(cfg, report);
+  await runWithEnv({
+    PF_PROGRESS_PROJECT_DIR: cfg.projectDir,
+    PF_PROGRESS_CLI_ENTRY: cfg.cliEntry,
+    PF_ROUTE_MODELS_PATH: cfg.modelsPath,
+  }, async (registration) => {
+    const response = await invoke(registration);
+    assert.equal(response.status, 200);
+    const progress = response.json.progress;
+    assert.equal(progress.current[0].displayTitle, '核心');
+    assert.equal(progress.current[0].activeRunSource, 'active_marker');
+    assert.equal(progress.current[0].activeRunStartedAt, '2026-12-24T00:00:00.000Z');
+    assert.equal(progress.current[0].activeRunSessionRef, 'sess-1');
+    assert.equal(Object.hasOwn(progress.current[0], 'secretRawField'), false);
+    assert.equal(progress.reviews.recent[0].displayTitle, '核心');
+    assert.equal(progress.reviews.recent[0].title, '核心（src/core/a.ts）');
+    assert.equal(progress.reviews.recent[0].role, 'builder');
+    assert.equal(progress.reviews.recent[0].taskStatus, 'in_progress');
+    assert.equal(Object.hasOwn(progress.reviews.recent[0], 'rawText'), false);
+    assert.equal(progress.reviews.unadoptedAuditReceipts[0].displayTitle, '核心');
+    assert.equal(progress.reviews.unadoptedAuditReceipts[0].date, '2026-12-24');
+    assert.equal(progress.reviews.unadoptedAuditReceipts[0].dateSource, 'frontmatter');
+    assert.equal(progress.reviews.unadoptedAuditReceipts[0].role, 'builder');
+    assert.equal(progress.reviews.unadoptedAuditReceipts[0].inPlanScope, true);
+    assert.equal(progress.reviews.unadoptedTotalCount, 1);
+    assert.equal(Object.hasOwn(progress.reviews.unadoptedAuditReceipts[0], 'rawText'), false);
   });
 });

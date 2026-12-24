@@ -159,6 +159,7 @@ import {
 } from './commands/run-log.ts';
 import { DELIVERY_USAGE, runDelivery } from './commands/delivery-check.ts';
 import { TASK_PREFLIGHT_USAGE, runTaskPreflight } from './commands/task-preflight.ts';
+import { TASK_ACTIVE_USAGE, runTaskActive } from './commands/active-runs.ts';
 import { EVIDENCE_MANIFEST_USAGE, runEvidenceManifest } from './commands/evidence-manifest.ts';
 import { CONTRACT_USAGE, runContract } from './commands/exec-contract.ts';
 import { RECEIPT_USAGE, runReceipt } from './commands/receipt.ts';
@@ -306,7 +307,7 @@ const TASK_NEW_USAGE =
   'Usage: flow task new --id=<task-id> --role=<builder|auditor|reviewer|ops> --commit=<ref> [--allowed=<path>]... [--title=<text>] [--objective=<text>] [--reviewer=<name>] [--dir=<project-dir>] [--out=<file|->] [--json]\n  Generate one minimal role-bound task package from the shared parser/brief contract: resolves --commit to an existing git commit OID, binds this role\'s receipt (docs/engineering/tasks/交付-<id>.md) and evidence (docs/engineering/evidence/<id>/**), and never overwrites an existing file (the original is preserved).';
 const TASK_VALIDATE_USAGE =
   'Usage: flow task validate --task=<task.json> [--dir=<project-dir>] [--role=<role>] [--json]\n  Read-only field-level validation: reuses the shared task-package parser and brief parser/renderer, resolves repo.head/delivery.base to existing commits, rejects placeholders (TBD/TODO), unsupported/middle-wildcard paths, malformed doc_impact, and cross-role write paths; each finding names the field and a concrete repair example. Exit 0 valid / 1 findings / 2 usage or read error; never writes or expands the write set.';
-const TASK_USAGE = `${TASK_NEW_USAGE}\n${TASK_VALIDATE_USAGE}\n${TASK_PREFLIGHT_USAGE}`;
+const TASK_USAGE = `${TASK_NEW_USAGE}\n${TASK_VALIDATE_USAGE}\n${TASK_PREFLIGHT_USAGE}\n${TASK_ACTIVE_USAGE}`;
 
 const USAGE = `project-flow ${VERSION} — command line for applying starter-kit rules to a project
 
@@ -3715,6 +3716,8 @@ function runTaskCommand(argv: string[]): number {
       return runTaskValidate(rest);
     case 'preflight':
       return runTaskPreflight(rest);
+    case 'active':
+      return runTaskActive(rest);
     case undefined:
       fail('Missing task subcommand (new / validate).', TASK_USAGE);
       break;
@@ -3878,6 +3881,7 @@ async function main(): Promise<number> {
     if (command === 'contract') fail(error.message, CONTRACT_USAGE);
     if (command === 'receipt') fail(error.message, RECEIPT_USAGE);
     if (command === 'task' && rest[0] === 'preflight') fail(error.message, TASK_PREFLIGHT_USAGE);
+    if (command === 'task' && rest[0] === 'active') fail(error.message, TASK_ACTIVE_USAGE);
     if (command === 'evidence' && rest[0] === 'manifest') fail(error.message, EVIDENCE_MANIFEST_USAGE);
     const usage =
       command === 'role-view'
@@ -3887,7 +3891,9 @@ async function main(): Promise<number> {
           ? TASK_NEW_USAGE
           : rest[0] === 'validate'
             ? TASK_VALIDATE_USAGE
-            : TASK_USAGE
+            : rest[0] === 'active'
+              ? TASK_ACTIVE_USAGE
+              : TASK_USAGE
         : command === 'scaffold'
         ? SCAFFOLD_USAGE
         : command === 'index'
