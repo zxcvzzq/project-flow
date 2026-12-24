@@ -1,0 +1,4 @@
+# task validate
+# command: node src/cli.ts task validate --task=docs/engineering/tasks/PF-SCHED-CORE-01.task.json --json
+{"schemaVersion":1,"ok":true,"taskPath":"docs/engineering/tasks/PF-SCHED-CORE-01.task.json","id":"PF-SCHED-CORE-01","role":"builder","head":"a5f12d422b028b76a0eae96b81f78a85c0332093","base":"a4d4fd12587f3dc79acca049d9c86b40494d1a41","errors":[],"warnings":[]}
+EXIT:0

@@ -1,0 +1,10 @@
+# PF-SCHED-CORE-01 docs check
+# observed_at_utc: 2026-12-24T13:58:39Z
+# head: a4d4fd12587f3dc79acca049d9c86b40494d1a41
+# command: npm run docs:check
+
+> project-flow@0.1.0 docs:check
+> node scripts/check-docs.mjs
+
+文档校验通过（启动包 v4.6，工具 0.1.0）。
+EXIT:0

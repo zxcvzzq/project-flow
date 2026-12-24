@@ -1,0 +1,9 @@
+# PF-SCHED-CORE-01 typecheck
+# observed_at_utc: 2026-12-24T13:59:02Z
+# head: a4d4fd12587f3dc79acca049d9c86b40494d1a41
+# command: npm run typecheck
+
+> project-flow@0.1.0 typecheck
+> tsc --noEmit
+
+EXIT:0
