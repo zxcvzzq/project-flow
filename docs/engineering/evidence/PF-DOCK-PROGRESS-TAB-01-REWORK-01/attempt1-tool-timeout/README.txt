@@ -1,0 +1,1 @@
+Attempt 1 run_code outer deadline (120s default) fired; child check was terminated before completion, so exit file/post sample did not exist. This is NOT a test verdict. Kept raw output here; attempt 2 rerun after process check.

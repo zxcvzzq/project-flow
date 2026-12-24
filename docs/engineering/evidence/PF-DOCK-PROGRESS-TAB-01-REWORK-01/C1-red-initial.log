@@ -1,0 +1,89 @@
+✔ inspectProgressConfig: missing or empty projectDir returns PROGRESS_DIR_MISSING (1.710959ms)
+✔ inspectProgressConfig: missing or empty cliEntry returns PROGRESS_CLI_MISSING (1.341167ms)
+✔ inspectProgressConfig: relative paths are rejected as unsafe (0.73525ms)
+✔ inspectProgressConfig: projectDir symlink and non-system ancestor symlink are rejected (1.702167ms)
+✔ inspectProgressConfig: group/world-writable or non-directory projectDir is rejected (1.015042ms)
+✔ inspectProgressConfig: cliEntry basename, type, symlink and writable checks are enforced (1.734334ms)
+✔ inspectProgressConfig: valid config is accepted and normalized (2.434834ms)
+✔ projectProgressForPanel: known 6/6 report keeps counts, percent, asOfShort and fetchedAt (0.76425ms)
+✔ projectProgressForPanel: parallel nextParallel, current/next/upcoming stay whitelisted and complete (0.215292ms)
+✔ projectProgressForPanel: changes_requested status and plan unknown are projected honestly with nulls (0.203375ms)
+✔ projectProgressForPanel: passRate partial and unknown keep null percent and full breakdown (0.192875ms)
+✔ projectProgressForPanel: unadopted receipts and recent review shape drop raw-only fields (0.1445ms)
+✔ projectProgressForPanel: absolute paths and over-limit arrays are stripped (0.500708ms)
+✔ createProgressService: missing config returns 503 and never invokes the runner (0.302875ms)
+✖ createProgressService: default execFile args, timeout, maxBuffer and explicit env are exact (7.667875ms)
+✖ createProgressService: runner receives ELECTRON_RUN_AS_NODE=1 and a closed child-only env (1.089917ms)
+✖ createProgressService: real default execFile runner enables Electron Node mode and leaks no host sentinel (37.400458ms)
+✔ createProgressService: re-asserts owner same-origin auth before running the CLI (1.384916ms)
+✔ createProgressService: invalid reviewScope or reviewLimit returns 400 without invoking the runner (0.628125ms)
+✔ createProgressService: in-flight calls with the same scope/limit share one runner invocation (1.210416ms)
+✔ createProgressService: different scope/limit is not coalesced (0.795625ms)
+✔ createProgressService: CLI non-zero exit maps to 502 with absolute paths redacted and truncated (0.605042ms)
+✔ createProgressService: timeout maps to 504 PROGRESS_TIMEOUT (0.622958ms)
+✔ createProgressService: bad JSON and wrong report schema map to 502 PROGRESS_INVALID_OUTPUT (1.030542ms)
+✔ createProgressService: real default execFile runner parses argv and does not leak the absolute dir (38.74825ms)
+✔ createProgressService: real execFile timeout kills a slow CLI and returns 504 (203.889042ms)
+✔ integration: real node src/cli.ts progress --json on a temp git repo returns a projection and writes zero bytes (586.607708ms)
+ℹ tests 27
+ℹ suites 0
+ℹ pass 24
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 984.865917
+
+✖ failing tests:
+
+test at dsh-pf-route-config/test/progress-service.test.mjs:452:1
+✖ createProgressService: default execFile args, timeout, maxBuffer and explicit env are exact (7.667875ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  undefined !== '1'
+
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-dock-progress-tab-01-rework-01/dsh-pf-route-config/test/progress-service.test.mjs:468:10)
+      at async Test.run (node:internal/test_runner/test:1125:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: '1',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at dsh-pf-route-config/test/progress-service.test.mjs:479:1
+✖ createProgressService: runner receives ELECTRON_RUN_AS_NODE=1 and a closed child-only env (1.089917ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  undefined !== '1'
+
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-dock-progress-tab-01-rework-01/dsh-pf-route-config/test/progress-service.test.mjs:508:12)
+      at async Test.run (node:internal/test_runner/test:1125:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: '1',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at dsh-pf-route-config/test/progress-service.test.mjs:524:1
+✖ createProgressService: real default execFile runner enables Electron Node mode and leaks no host sentinel (37.400458ms)
+  AssertionError [ERR_ASSERTION]: PROGRESS_INVALID_OUTPUT: flow progress did not return valid JSON.
+
+  false !== true
+
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-dock-progress-tab-01-rework-01/dsh-pf-route-config/test/progress-service.test.mjs:546:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1125:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

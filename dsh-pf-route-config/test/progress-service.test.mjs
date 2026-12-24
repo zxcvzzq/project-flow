@@ -465,14 +465,97 @@ test('createProgressService: default execFile args, timeout, maxBuffer and expli
   assert.equal(call.opts.timeout, 10000);
   assert.equal(call.opts.maxBuffer, 2 * 1024 * 1024);
   assert.equal(call.opts.windowsHide, true);
+  assert.equal(call.opts.env.ELECTRON_RUN_AS_NODE, '1');
   assert.equal(call.opts.env.GIT_OPTIONAL_LOCKS, '0');
   assert.equal(call.opts.env.GIT_TERMINAL_PROMPT, '0');
-  const allowedKeys = new Set(['PATH', 'HOME', 'LANG', 'LC_ALL', 'GIT_OPTIONAL_LOCKS', 'GIT_TERMINAL_PROMPT']);
+  const allowedKeys = new Set(['ELECTRON_RUN_AS_NODE', 'PATH', 'HOME', 'LANG', 'LC_ALL', 'GIT_OPTIONAL_LOCKS', 'GIT_TERMINAL_PROMPT']);
   for (const key of Object.keys(call.opts.env)) {
     assert.equal(allowedKeys.has(key), true, `unexpected env key ${key}`);
   }
   assert.equal(Object.keys(call.opts.env).some((key) => key.startsWith('PF_')), false);
   assert.equal(Object.hasOwn(call.opts.env, 'NODE_OPTIONS'), false);
+});
+
+test('createProgressService: runner receives ELECTRON_RUN_AS_NODE=1 and a closed child-only env', async () => {
+  const cfg = makeConfig();
+  const sentinelKey = 'PF_REWORK_SENTINEL_SECRET';
+  const electronKey = 'ELECTRON_RUN_AS_NODE';
+  const hadSentinel = Object.hasOwn(process.env, sentinelKey);
+  const previousSentinel = process.env[sentinelKey];
+  const hadElectron = Object.hasOwn(process.env, electronKey);
+  const previousElectron = process.env[electronKey];
+  try {
+    process.env[sentinelKey] = 'rework-secret';
+    process.env[electronKey] = 'host-sentinel';
+    const seen = [];
+    const service = createProgressService({
+      projectDir: cfg.projectDir,
+      cliEntry: cfg.cliEntry,
+      _execRunner: async (_nodeBin, _args, opts) => {
+        seen.push(opts.env);
+        return { exitCode: 0, stdout: JSON.stringify(sampleReport()), stderr: '' };
+      },
+    });
+    const result = await service.getProgress(ownerCaller(), { reviewScope: 'all', reviewLimit: 5 });
+    assert.equal(result.ok, true);
+    assert.equal(result.status, 200);
+    assert.equal(seen.length, 1);
+    const env = seen[0];
+    const allowedKeys = new Set(['ELECTRON_RUN_AS_NODE', 'GIT_OPTIONAL_LOCKS', 'GIT_TERMINAL_PROMPT', 'PATH', 'HOME', 'LANG', 'LC_ALL']);
+    for (const key of Object.keys(env)) {
+      assert.equal(allowedKeys.has(key), true, `unexpected env key ${key}`);
+    }
+    assert.equal(env[electronKey], '1');
+    assert.equal(env.GIT_OPTIONAL_LOCKS, '0');
+    assert.equal(env.GIT_TERMINAL_PROMPT, '0');
+    assert.equal(Object.hasOwn(env, sentinelKey), false);
+    assert.equal(Object.hasOwn(env, 'NODE_OPTIONS'), false);
+    assert.equal(JSON.stringify(env).includes('rework-secret'), false);
+    assert.equal(process.env[electronKey], 'host-sentinel');
+    assert.equal(process.env[sentinelKey], 'rework-secret');
+  } finally {
+    if (hadSentinel) process.env[sentinelKey] = previousSentinel;
+    else delete process.env[sentinelKey];
+    if (hadElectron) process.env[electronKey] = previousElectron;
+    else delete process.env[electronKey];
+  }
+});
+
+test('createProgressService: real default execFile runner enables Electron Node mode and leaks no host sentinel', async () => {
+  const cfg = makeConfig();
+  const sentinelKey = 'PF_REWORK_SENTINEL_SECRET';
+  const electronKey = 'ELECTRON_RUN_AS_NODE';
+  const hadSentinel = Object.hasOwn(process.env, sentinelKey);
+  const previousSentinel = process.env[sentinelKey];
+  const hadElectron = Object.hasOwn(process.env, electronKey);
+  const previousElectron = process.env[electronKey];
+  try {
+    process.env[sentinelKey] = 'rework-secret';
+    process.env[electronKey] = 'host-sentinel';
+    const cliScript = [
+      "const report = " + JSON.stringify(sampleReport()) + ';',
+      "if (process.env.ELECTRON_RUN_AS_NODE !== '1') { process.stdout.write('Electron GUI mode: missing ELECTRON_RUN_AS_NODE=1'); process.exit(0); }",
+      "if (Object.hasOwn(process.env, 'PF_REWORK_SENTINEL_SECRET')) { process.stdout.write('sentinel leaked into child env'); process.exit(0); }",
+      "report.diagnostics = [{ code: 'NODE_MODE', message: String(process.env.ELECTRON_RUN_AS_NODE) }];",
+      "process.stdout.write(JSON.stringify(report) + '\\n');",
+    ].join('\n');
+    fs.writeFileSync(cfg.cliEntry, cliScript, { mode: 0o600 });
+    fs.chmodSync(cfg.cliEntry, 0o600);
+    const service = createProgressService({ projectDir: cfg.projectDir, cliEntry: cfg.cliEntry });
+    const result = await service.getProgress(ownerCaller(), { reviewScope: 'all', reviewLimit: 5 });
+    assert.equal(result.ok, true, result.code ? `${result.code}: ${result.message}` : 'expected a 200 projection');
+    assert.equal(result.status, 200);
+    const nodeMode = result.progress.diagnostics.find((d) => d.code === 'NODE_MODE');
+    assert.ok(nodeMode, 'child diagnostics should report the observed ELECTRON_RUN_AS_NODE value');
+    assert.equal(nodeMode.message, '1');
+    assert.equal(process.env[electronKey], 'host-sentinel');
+    assert.equal(process.env[sentinelKey], 'rework-secret');
+  } finally {
+    if (hadSentinel) process.env[sentinelKey] = previousSentinel;
+    else delete process.env[sentinelKey];
+    if (hadElectron) process.env[electronKey] = previousElectron;
+    else delete process.env[electronKey];
+  }
 });
 
 test('createProgressService: re-asserts owner same-origin auth before running the CLI', async () => {

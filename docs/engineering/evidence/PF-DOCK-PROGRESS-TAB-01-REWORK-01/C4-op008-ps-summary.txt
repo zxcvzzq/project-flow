@@ -1,0 +1,6 @@
+pre: total_ps_rows=459 matching=1 own_driver_pid_39031=1 external_matching=0
+post: total_ps_rows=455 matching=1 own_driver_pid_39031=1 external_matching=0
+mid: samples=104 with_root_39039=103 without_root=1 min_own_matching=6 max_own_matching=13 total_foreign_matching=0
+mid: sample 104 (2026-12-24T08:56:57+0800) is after check exit; root 39039 absent, own_matching=0, foreign_matching=0.
+classification: pre/post raw ps snapshots contained only the OP-008 driver shell PID 39031 whose embedded command text matched the regex; it is the parent of the launched check (39039), not an external test. No other matching process.
+normalization: ps rows had trailing padding spaces; only trailing whitespace was stripped from saved logs for git diff --check, with PID/PPID/command content preserved.
