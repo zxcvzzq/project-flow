@@ -10,7 +10,10 @@
 
 ## 机械自检（候选提交后记录）
 
-- `node src/cli.ts task validate --task=docs/engineering/tasks/PF-SCHED-BRIDGE-01.task.json --dir=. --json` → exit 0。
-- `node src/cli.ts task preflight --task=docs/engineering/tasks/PF-SCHED-BRIDGE-01.task.json --book=docs/engineering/tasks/任务书-PF-SCHED-BRIDGE-01.md --dir=. --json` → exit 0。
-- `node src/cli.ts receipt check ...`、`node src/cli.ts delivery check --task=... --receipt=... --base=a4d4fd12587f3dc79acca049d9c86b40494d1a41 --json`、`node src/cli.ts check-return --task=... --receipt=... --base=a4d4fd12587f3dc79acca049d9c86b40494d1a41` → 日志与真实 exit 见 `logs/receipt-check.*`、`logs/delivery-check.*`、`logs/check-return.*`。
+- 候选 D1：`ad28f4bd2126aa5df1b960c276549ea5be02cb7c`，tree `4b50341bea40b3a8ae709ab5648532740e8fa1eb`（随后仅补充自检日志与证据，代码不变）。
+- `node src/cli.ts task validate --task=docs/engineering/tasks/PF-SCHED-BRIDGE-01.task.json --dir=. --json` → exit 0（`logs/task-validate.*`）。
+- `node src/cli.ts task preflight --task=docs/engineering/tasks/PF-SCHED-BRIDGE-01.task.json --book=docs/engineering/tasks/任务书-PF-SCHED-BRIDGE-01.md --dir=. --json` → exit 0（`logs/task-preflight.*`）。
+- `node src/cli.ts receipt check --task=... --receipt=... --json` → exit 0（`logs/receipt-check.*`）。
+- `node src/cli.ts delivery check --task=... --receipt=... --base=a4d4fd12587f3dc79acca049d9c86b40494d1a41 --json` → exit 0，四步 taskValidate/receiptPreflight/checkReturn/gitDiffCheck 全 passed（`logs/delivery-check.*`）。首次曾因新增日志 `logs/typecheck.txt` 末尾多一个空行导致 gitDiffCheck exit 2；规范化日志尾空行后重跑 exit 0。
+- `node src/cli.ts check-return --task=... --receipt=... --base=a4d4fd12587f3dc79acca049d9c86b40494d1a41` → exit 0（`logs/check-return.*`）。
 - 仅本地分支提交交付候选/最终 D；未 push、未运行 gate、未写审计评分或独立审查结论。
