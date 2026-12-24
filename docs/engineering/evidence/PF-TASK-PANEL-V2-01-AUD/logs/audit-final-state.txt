@@ -1,0 +1,17 @@
+checked_at_utc=2026-12-24T17:13:20Z
+D_HEAD=23d79f4dcfab5394bcf5f565a7cd1905dfe3c486
+D_TREE=62daf5ca1121b2a77fcd3fd6ffd5b4dc1594a1f7
+D_status_porcelain_lines=0
+full_check_exit=0
+mid_ps_samples=22
+mid_ps_candidate_outside_tree_total=0
+ℹ tests 2863
+ℹ pass 2863
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 433300.362458
+real 434.62
+user 1740.30
+sys 532.23

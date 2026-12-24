@@ -1,0 +1,8 @@
+bindings S=080af007e2417d56d4c28018f2676b426360334a D=23d79f4dcfab5394bcf5f565a7cd1905dfe3c486 tree=62daf5ca1121b2a77fcd3fd6ffd5b4dc1594a1f7
+name_status_rows=51 statusA=37 statusM=14
+allowed_rows=51 disallowed=0 forbidden_hits=0
+doc_impact_declared=dsh-pf-route-config/README.md,dsh-pf-route-config/docs/DETAIL.md changed_missing=0 receipt_missing=0
+binary_rows=0 symlink_rows=0 non_blob_or_symlink=0 dependency_manifest_changes=0
+git_diff_check_exit=0 stderr=""
+areas={"evidence":33,"receipt":1,"plugin":10,"src":5,"tests":2}
+C6 SCOPE/RECEIPT CROSS-CHECK PASS, changed=51

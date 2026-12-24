@@ -1,0 +1,3 @@
+$ node src/cli.ts receipt check --task=docs/engineering/tasks/PF-TASK-PANEL-V2-01-AUD.task.json --receipt=docs/engineering/tasks/交付-PF-TASK-PANEL-V2-01-AUD.md --json
+{"schemaVersion":1,"ok":true,"command":"receipt","subcommand":"check","kind":"preflight","taskId":"PF-TASK-PANEL-V2-01-AUD","stdoutCompared":false,"findings":[],"scopeNote":"Mechanical preflight only: checks receipt structure and field format, does not verify evidence truth or semantic sufficiency, cannot detect semantic substitution that the receipt alone cannot prove (for example a long script summary presented as full text), and does not replace check-return or acceptance."}
+exit=0

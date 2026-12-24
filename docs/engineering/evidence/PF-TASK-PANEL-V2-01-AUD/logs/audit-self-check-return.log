@@ -1,0 +1,3 @@
+$ node src/cli.ts check-return --task=docs/engineering/tasks/PF-TASK-PANEL-V2-01-AUD.task.json --receipt=docs/engineering/tasks/交付-PF-TASK-PANEL-V2-01-AUD.md --base=9290b9b828ee4323950e2c67f68c80fb62cfe26c --repo=/Applications/My_everything/dsh/project-flow --json
+{"schemaVersion":1,"ok":true,"summary":{"errors":0,"warnings":1},"findings":[{"rule":"CR-12","severity":"warning","message":"declared in ## 变更文件 but not actually changed: `docs/engineering/tasks/交付-PF-TASK-PANEL-V2-01-AUD.md`","hint":"Remove that path from ## 变更文件, or confirm whether --base points at the intended starting point","path":"docs/engineering/tasks/交付-PF-TASK-PANEL-V2-01-AUD.md","line":35}]}
+exit=0

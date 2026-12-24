@@ -1,0 +1,5 @@
+Independent probe against clean D=23d79f4d:
+input title: （/Applications/DSH NEXT.app/Contents/Resources/app.asar）
+call: projectProgressForPanel(raw,{fetchedAt:'2026-12-25T00:00:00Z'}).current[0].title
+observed: （[path] NEXT.app/Contents/Resources/app.asar）
+design contract requires: fully redacted absolute path, not the suffix NEXT.app/...
