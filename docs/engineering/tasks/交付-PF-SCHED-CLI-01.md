@@ -66,10 +66,6 @@ verified_against: a779647123f40052b034c78adc4ef287ac2bbb3b
 - 请 lead 复核多审计目标 auditor clone 取最后一个 deliveryCommit 的 MVP-1 限制，以及 tick 前检查 OP-008 full-check.lock 的设计是否符合独占门禁约定。
 - 请 lead 复核 `feedback` event.json 的 `eventId`/`model` 扩展字段与 `escalate` 输出的 `resolvedEscalationIds` 附加字段（均为契约字段的超集）。
 
-## 派单预算
-
-- Effective minutes: 90；Extension minutes: 30；Source: package；Confidence: high；实际用时约 35 分钟（2026-12-24 22:27 → 23:00 左右）。
-
 ## 需要决定
 
 无
