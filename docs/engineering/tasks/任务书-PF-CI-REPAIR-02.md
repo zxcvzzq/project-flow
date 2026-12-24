@@ -4,119 +4,113 @@ doc_type: task_brief
 status: prepared
 owner: builder-ci-repair-02
 last_verified: 2026-12-25
-verified_against: 9290b9b828ee4323950e2c67f68c80fb62cfe26c
-plan_version: 1
+verified_against: a21708f7016e2d4a8c4efa23a0ffeb14c2fe6e83
+plan_version: 2
 authoring:
   seat: agy neon xhigh
-  output_ref: agy-neon-xhigh/PF-CI-REPAIR-02/v1
-  content_sha256: e1605d3dd82af8c329a500a4bfeec14245de51c26c9577d4482764cb7be03cb5
+  output_ref: agy-neon-xhigh/PF-CI-REPAIR-02/v2
+  content_sha256: 1a359af4000f937a8f4ded1f80345aaaac25c4465985b99965dc654e56ecb1d4
   waiver_approval_ref: owner-session-2026-12-23-planner-agy-neon-xhigh (负责人2026-12-23会话指示改用 agy neon xhigh 做 planner)
   waiver_substitute: agy neon xhigh
 ---
 
-# Task Brief: PF-CI-REPAIR-02 · 修复 GitHub Actions CI 配置、覆盖率范围与跨版本兼容
+# Task Brief: PF-CI-REPAIR-02 · 修复 GitHub Actions CI 配置、覆盖率范围、跨版本兼容及配套 custody 哈希同步（v2）
 
 ## Task facts
 
-- Task ID: `PF-CI-REPAIR-02`（待 lead 审签迁入并冻结基线 `S_CI`）
-- Role: `builder`（可写，严格限于 9 类 `allowed_paths`；与独立只读审计 `PF-CI-REPAIR-02-AUD` 同批起草审签）
+- Task ID: `PF-CI-REPAIR-02`（`plan_version: 2`，含范围修订 `CI-REPAIR-02-SCOPE-AMENDMENT.md`）
+- Role: `builder`（可写，严格限于 10 类 `allowed_paths`；与修订版独立只读审计 `PF-CI-REPAIR-02-AUD` v2 同批审签）
 - Risk / Review level: `L2` / `L2`
 - Reviewer: `lead`
 - Read only: `false`
-- Drafting observation baseline on `main`: `9290b9b828ee4323950e2c67f68c80fb62cfe26c`（`tree` = `91a118afa66437ab7576a2ff82df2af55e11f37c`，clean）
-- **实际施工基线 `${PF_CI_S_OID:?}`（`S_CI`）与独立干净工作树 `${PF_CI_WORKTREE:?}` 由 lead 派工时绑定并错开其它独占门禁授时；本任务书不编造 SHA**。
+- Original v1 setup `S_CI`: `a561b5fcf509dc3b0b2b52840907a01df9f4ccf3`（`tree` = `41811c57e9c95d931a5c8c01c523090ec70f999c`）
+- Phase 1 candidate on `pf-ci-repair-02`: `a21708f7016e2d4a8c4efa23a0ffeb14c2fe6e83`（`tree` = `7f7da639a575281268cdbbacd63113c1f6696253`，已在 v1 写集内落盘 7 文件修复）
+- **实际 Phase 2 施工基线 `${PF_CI_S_R1_OID:?}`（lead 在 `a21708f7` 之上提交本 v2 修订文件形成 `S_CI_R1`）与独立干净工作树 `${PF_CI_WORKTREE:?}` 由 lead 派工时绑定并按 OP-008 授时；本任务书不编造 SHA**。
 
 ## Role card
 
-- Source: `skills/project-flow-builder/SKILL.md`（builder 角色：严格在 9 类 `allowed_paths` 内按先红后绿实施最小修复、落仓原始日志与十节 `READY_FOR_REVIEW` 回执；严禁降覆盖率阈值、严禁弱化断言、不联网、不碰 `main`/gate/push）。
+- Source: `skills/project-flow-builder/SKILL.md`（builder 角色：严格在 10 类 `allowed_paths` 内完成最小 custody 静态哈希同步与先红后绿验证、落仓原始日志与十节 `READY_FOR_REVIEW` 回执；严禁降覆盖率阈值、严禁弱化/跳过任何断言、不联网、不碰 `main`/gate/push）。
 
 ## Objective
 
-关闭 GitHub Actions CI 连续红灯（实证基线 run `51508027677`：2695 tests / 36 fail + `test:coverage` 报 45.59% 行 / 57.24% 函数低于 88/68/94 阈值），按经实证核实的**组合方案 C** 实施最小且诚实的修复：
-1. **对齐原生支持宿主并拉全历史（`.github/workflows/ci.yml`）**：切至 `macos-latest`（匹配 `src/core/role-session-ledger.ts:44` 声明的唯一原生环境 macOS APFS，零跳过 16 条 APFS 账本 + 1 条大小写绕过 + 2 条 inode/stat 组测试，单次执行从 23 分钟降至 ~3–5 分钟），设置 `timeout-minutes: 30` 防异常挂起，`actions/checkout@v4` 显式加 `fetch-depth: 0`（关闭 11 条 `eval-matrix` + 1 条 `task-preflight` 浅克隆失败），增加 `workflow_dispatch:` 方便 lead 分支/手动触发。
-2. **修复覆盖率统计范围而不降阈值（`package.json`）**：在 `scripts["test:coverage"]` 补充 `--test-coverage-include='src/**'`，保留 `--test-coverage-exclude='tests/**'` 与原 `88 / 68 / 94` 阈值不变，消除 `scripts/c2-native-harness.mjs?*` 约 65 次查询串动态 import、`docs/**` 与 `/tmp/flow-run-*/fake-*.cjs` 对 `all files` 的虚假稀释。
-3. **关闭即使在 `macos-latest` 仍会必红的 3 条跨环境缺陷（`src/core/fixed-layout.ts` + 3 份测试）**：
-   - 新版 Git（>= 2.45 / 2.56.1）对无效 `.git` gitfile 报错改为 `fatal: gitfile does not point to a valid repository: <path>/.git`：`src/core/fixed-layout.ts:3210` 补充该子串归入 `NOT_A_REPOSITORY`，`tests/fixed-layout.test.ts` 与 `tests/agent-runs.test.ts` 补齐先红后绿用例；
-   - `tests/role-view-wiring.test.ts:488` 的 `BASELINE_RUN_DRY_RUN_SHA256` 绑定了 `/usr/local/bin/node`，在 GitHub `hostedtoolcache` 路径下必红：保留常量与 `explicit.stdout === base.stdout` 不变，仅在哈希前先断言 `base.stdout` 包含 rendered `process.execPath` 再把该路径归一化为 `'/usr/local/bin/node'`，并补对照用例复现原 CI 哈希 `5ad57265...`。
-4. **最小文档同步（`docs/RUNBOOK.md`）**：仅更新第 7、9 节的覆盖率统计范围与 CI runner/超时期/计费说明。
+在已完成 Phase 1（候选 `a21708f7`：`.github/workflows/ci.yml` 切 `macos-latest` + `timeout-minutes: 30` + `fetch-depth: 0` + `workflow_dispatch:`、`package.json` 仅给 `test:coverage` 加 `--test-coverage-include='src/**'` 且维持 `88/68/94`、`src/core/fixed-layout.ts:3210` 兼容 Git >=2.45+、3 份跨版本/跨节点路径测试修复、`docs/RUNBOOK.md` 第 7/9 节同步）的基础上，执行经 lead 批准的 **v2 最小配套迁移**：
+- 仅在 `tests/fixed-layout-custody.test.ts` 中通过既有的 `HISTORICAL_TEST_SHA256` / `MIGRATED_TEST_SHA256` 静态审核映射同步 `src/core/fixed-layout.ts`（历史值 `53540ad7...` 保持不可变，新静态值 `d6534bf6010664475ce718399a685d12976d1e8a0792c10cb3df7b2de6aa6c2e`）与 `tests/fixed-layout.test.ts`（历史值 `8e271525...` 保持不可变，新静态值 `55c8de458876fc2d0b8456b17bf8ca96de116382110b76c2aa9667e89b9f9612`），绝不删弱或跳过任何校验、绝不动态刷新哈希；
+- 随后跑通全部离线 workflow 等价命令（含 OP-008 独占 `npm run test:coverage` 达标 `>=88 / >=68 / >=94`）与干净树 OP-008 独占全量 `npm run check` 真实 exit 0，交付 `READY_FOR_REVIEW` 本地提交 `D_CI`。
 
 ## Allowed paths
 
-- `.github/workflows/ci.yml`（runner `macos-latest`、`timeout-minutes: 30`、`fetch-depth: 0`、`workflow_dispatch:`）
-- `package.json`（仅 `scripts["test:coverage"]` 增加 `--test-coverage-include='src/**'`，阈值保持 `88/68/94`）
-- `src/core/fixed-layout.ts`（唯一允许修改的源码文件：第 3210 行补充 `gitfile does not point to a valid repository` 分类）
-- `tests/fixed-layout.test.ts`（增补 Git <=2.44 与 Git >=2.45 gitfile probe double 回归）
-- `tests/agent-runs.test.ts`（第 479 行正则兼容新旧 Git gitfile 报错文案 + 增补新版 Git fake-git shim fail-closed 回归）
-- `tests/role-view-wiring.test.ts`（第 477–492 行归一化 rendered `process.execPath` 后比对 `BASELINE_RUN_DRY_RUN_SHA256` + 增补 hostedtoolcache 路径对照回归）
-- `docs/RUNBOOK.md`（仅最小同步第 7、9 节，对应 `doc_impact.update`）
-- `docs/engineering/evidence/PF-CI-REPAIR-02/**`（本任务证据与全部原始日志）
+- `.github/workflows/ci.yml`（Phase 1 已落盘于 `a21708f7`）
+- `package.json`（Phase 1 已落盘于 `a21708f7`；`88/68/94` 阈值不变）
+- `src/core/fixed-layout.ts`（Phase 1 已落盘于 `a21708f7`，SHA-256 = `d6534bf6010664475ce718399a685d12976d1e8a0792c10cb3df7b2de6aa6c2e`）
+- `tests/fixed-layout.test.ts`（Phase 1 已落盘于 `a21708f7`，SHA-256 = `55c8de458876fc2d0b8456b17bf8ca96de116382110b76c2aa9667e89b9f9612`）
+- `tests/fixed-layout-custody.test.ts`（**v2 新增唯一允许修改文件**：仅做上述两处静态哈希同步，不删弱断言）
+- `tests/agent-runs.test.ts`（Phase 1 已落盘于 `a21708f7`）
+- `tests/role-view-wiring.test.ts`（Phase 1 已落盘于 `a21708f7`）
+- `docs/RUNBOOK.md`（Phase 1 已落盘于 `a21708f7`，对应 `doc_impact.update`）
+- `docs/engineering/evidence/PF-CI-REPAIR-02/**`（本任务两阶段完整证据与原始日志）
 - `docs/engineering/tasks/交付-PF-CI-REPAIR-02.md`（本任务十节回执）
 
 ## Forbidden paths
 
-- 其它配置与锁文件：`package-lock.json`、`tsconfig*.json`、`.nvmrc`、`.flow.json`、`gate.json`、`models*.json`、`README.md`、`docs/DESIGN.md`、`docs/kit/**`。
-- 其它源码、插件与测试：`src/cli.ts`、`src/commands/**`、`src/tools/**`、`src/core/scheduler*.ts`、`src/core/progress.ts`、`src/core/agent-runs.ts`、`src/core/role-session-ledger.ts`、`src/core/role-session-resume-port.ts`、`src/core/completion-evidence-sink.ts`、`dsh-pf-route-config/**`、`plugin/**`、`skills/**`、`scripts/**`、`tests/c2-native-observer.test.ts`、`tests/fixed-layout-custody.test.ts`、`tests/fixed-layout-init.test.ts`、`tests/project-status.test.ts`、`tests/eval-matrix.test.ts`、`tests/task-preflight.test.ts`、`tests/role-session-*.test.ts`、`tests/scheduler-*.test.ts`、`tests/progress.test.ts`。
-- 历史与其它任务产物：`docs/engineering/{plans,review,ledger,experience,audit}/**`、`FIX-CI-01`、`PF-CI-REPAIR-01`、本对任务包/书、审计产物、`.git/**`、`.worktrees/**`。
+- 不可变历史规划锚点：`docs/engineering/tasks/PF-LAYOUT-03.task.json`、`docs/engineering/tasks/任务书-PF-LAYOUT-03.md`、`docs/engineering/evidence/PF-LAYOUT-01/**`、`docs/engineering/evidence/PF-LAYOUT-02/**`。
+- 其它配置、源码、插件与历史测试：`package-lock.json`、`tsconfig*.json`、`.nvmrc`、`.flow.json`、`gate.json`、`models*.json`、`README.md`、`docs/DESIGN.md`、`docs/kit/**`、`dsh-pf-route-config/**`、`plugin/**`、`skills/**`、`scripts/**`、`src/cli.ts`、`src/commands/**`、`src/tools/**`、`src/core/scheduler*.ts`、`src/core/progress.ts`、`src/core/agent-runs.ts`、`src/core/role-session-*.ts`、`src/core/completion-evidence-sink.ts`、`tests/c2-native-observer.test.ts`、`tests/fixed-layout-init.test.ts`、`tests/project-status.test.ts`、`tests/eval-matrix.test.ts`、`tests/task-preflight.test.ts`、`tests/role-session-*.test.ts`、`tests/scheduler-*.test.ts`、`tests/progress.test.ts`。
+- 历史与本批冻结任务产物：`docs/engineering/{plans,review,ledger,experience,audit}/**`、`FIX-CI-01`、`PF-CI-REPAIR-01`、本对 v2 任务包/书、审计产物、`.git/**`、`.worktrees/**`。
 
 ## Non-goals
 
-- 严禁降低 `88 / 68 / 94` 覆盖率阈值，严禁删除、跳过或弱化任何既有测试断言。
-- 不修改 `src/core/role-session-ledger.ts`、调度器、进度面板、`dsh-pf-route-config/**` 或与 CI 无关的模块，不做跨 Linux/Windows 全局重构。
-- 不修改历史快照 `docs/DESIGN.md` 或 `docs/engineering/audit/evidence.json`，不新增任何依赖，不在 CI 引入 `gate` 或 secrets。
-- 不在离线阶段联网执行 `npm audit` 或 `gh` 推送，不合入 `main`、不跑 `gate` 或 `push`。
+- 严禁降低 `88 / 68 / 94` 覆盖率阈值，严禁删除、跳过或弱化 `tests/fixed-layout-custody.test.ts` 中任何一条校验（含 2 条规划输入检查与 7 项 1 字节篡改/省略负例）。
+- 严禁将 `MIGRATED_TEST_SHA256` 改为运行时动态计算，严禁修改不可变历史任务包与 manifest。
+- 严禁修改 `tests/fixed-layout-custody.test.ts` 之外的任何无关历史测试或源码，不新增依赖、不联网、不合入 `main`/gate/push。
 
 ## Technical details & stopping points
 
-1. **`.github/workflows/ci.yml` 目标形态**：
-   - `on:` 保留 `push: { branches: [main] }`、`pull_request:`，新增 `workflow_dispatch:`；
-   - `permissions: { contents: read }` 与 `concurrency` 保持不变；
-   - `jobs.check`: `runs-on: macos-latest`、`timeout-minutes: 30`；
-   - `actions/checkout@v4` 增加 `with: { fetch-depth: 0 }`；
-   - 保持 `actions/setup-node@v4`（`node-version-file: .nvmrc`、`cache: npm`）与 6 个 `run` 步骤（`npm ci` → `npm run typecheck` → `npm run test:coverage` → `npm run docs:check` → `npm run deps:check` → `npm run build`）不变。
-2. **`package.json` `scripts["test:coverage"]` 精确改动**：
-   - 改为：`node --test --experimental-test-coverage --test-coverage-include='src/**' --test-coverage-exclude='tests/**' --test-coverage-lines=88 --test-coverage-branches=68 --test-coverage-functions=94 tests/*.test.ts`
-   - 禁止修改 `package.json` 的任何其它键或修改 `package-lock.json`。
-3. **3 项跨环境源码/测试精确改动**：
-   - `src/core/fixed-layout.ts:3210`：将 `if (combined.includes('not a git repository') || combined.includes('invalid gitfile') || combined.includes('not a gitfile'))` 扩展为同时包含 `|| combined.includes('gitfile does not point to a valid repository')`。
-   - `tests/fixed-layout.test.ts`：在 C5 测试中保留既有真实 `corrupt-pointer` 断言，并借助同测试内既有的 `fault(...)` / `probe` double 明确测试 Git <=2.44（`fatal: not a git repository: /nonexistent/...`）与 Git >=2.45（`fatal: gitfile does not point to a valid repository: /tmp/.../.git`）均分类为 `NOT_A_REPOSITORY`。
-   - `tests/agent-runs.test.ts`：第 479 行改为 `/not a git repository: \/nonexistent|gitfile does not point to a valid repository/`；同时增补独立 fake-git shim 用例输出 `fatal: gitfile does not point to a valid repository: ${dir}/.git`（exit 128），断言 `runnerLedgerPaths` 与 `readAgentRunRecords` 均走 `assertProbeFailure` fail-closed 且零账本文件落地。
-   - `tests/role-view-wiring.test.ts`：第 477–492 行保留 `BASELINE_RUN_DRY_RUN_SHA256 = '0dbb9585854a16dcc621736b1463f61897d53879f095cdabcc3f9dd5a9cc76c4'` 与 `assert.equal(explicit.stdout, base.stdout)` 不变；定义最小渲染归一化函数（按 `src/commands/run.ts` 的 `shellQuote` 规则把 rendered `execPath`——无空格按原串、含特殊字符按单引号包裹——先断言存在于 `base.stdout` 中，再精确替换为 `'/usr/local/bin/node'` 后比对 `BASELINE_RUN_DRY_RUN_SHA256`）；并新增对照子断言：用 `/opt/hostedtoolcache/node/24.24.0/x64/bin/node` 作为 `models.json` 命令运行 `--dry-run`，验证原始输出 SHA-256 精确等于 CI 实测值 `5ad57265095f9816c0e433a693b0423b4ce8e957c3d321c7fdfdc4461c66ac72`，且经同一归一化后仍精确匹配 `BASELINE_RUN_DRY_RUN_SHA256`。
-4. **`npm run build` 与 `npm run deps:check` 离线操作边界**：
-   - `npm run build` 会生成 gitignored 的 `dist/`（含 `dist/build-info.json`）；运行后须验证 `git status --porcelain` 仍为空（clean），不得把 `dist/` 加入 git；
-   - `npm run deps:check` 内含联网 `npm audit --omit=dev` 与 `npm outdated`；离线施工时不连外网，核对 `package.json` 无 `dependencies` 且 `package-lock.json` 零改动，并将在线 `deps:check` 与真实 GitHub Actions `macos-latest` 运行明确记入 `## 未验证`。
-5. **硬停止点**：
-   - 若独占运行 `npm run test:coverage`（含 `--test-coverage-include='src/**'`）后 `all files` 仍低于 `88 / 68 / 94`，**立即停止并向 lead 汇报真实覆盖率表与缺口文件**，绝不自行下调阈值；
-   - 若发现仍需改动 `allowed_paths` 以外文件，立即停报 lead，绝不扩权。
+1. **`tests/fixed-layout-custody.test.ts` 精确最小同步点（第 740–751 行与第 1122–1125 行）**：
+   - 第 741–744 行 `HISTORICAL_TEST_SHA256`（锁死不可变历史输入值，**不修改原两条**，仅新增 `src/core/fixed-layout.ts` 历史值）：
+     - `'src/core/fixed-layout.ts': '53540ad74681f0c57a12309ef2864b8e311ed2cecc3b55f57a0ab3265cf4340a'`
+     - `'tests/fixed-layout.test.ts': '8e271525de24c51847e76001c96b2c6e60a0f0c829d47152bc526cee70cd5ac1'`（原样保留）
+     - `'tests/fixed-layout-init.test.ts': 'b047936964ce30d14dcbeae297c0ca34daa08b47f9e34dec3a561f619d9bc6ea'`（原样保留）
+   - 第 747–750 行 `MIGRATED_TEST_SHA256`（静态已审新值，**绝不运行时动态刷新**）：
+     - `'src/core/fixed-layout.ts': 'd6534bf6010664475ce718399a685d12976d1e8a0792c10cb3df7b2de6aa6c2e'`（新增，对应 `a21708f7` 实际 SHA）
+     - `'tests/fixed-layout.test.ts': '55c8de458876fc2d0b8456b17bf8ca96de116382110b76c2aa9667e89b9f9612'`（更新，对应 `a21708f7` 实际 SHA）
+     - `'tests/fixed-layout-init.test.ts': 'd6c8aab7520778dcafb80ed81d69d9a1d82823ba1a07bbe3b87090affcbc3365'`（原样保留）
+   - 第 1123 行可同步补充 `assert.equal(m01.finalSourceDigests['src/core/fixed-layout.ts'], HISTORICAL_TEST_SHA256['src/core/fixed-layout.ts']);` 保持历史清单锚定；第 911–921 行与第 1128–1136 行循环逻辑自动复用上述两张表，其余 4 份历史输入仍走 `else` 严格原始校验，7 项 1 字节篡改与省略负例全部原样生效！
+2. **双段血缘与 `delivery check` 口径**：
+   - Phase 1 改动（7 文件，含 `docs/RUNBOOK.md`）已提交在 `a21708f7`，lead 已将 v2 修订提交在其上形成 `S_CI_R1`；
+   - builder 在 `D_CI` 的回执 `## 变更文件` 中列出整任务全部实际改动文件（Phase 1 的 7 文件 + Phase 2 的 `tests/fixed-layout-custody.test.ts` + 证据目录 + 本回执）；
+   - 对 `--base=${PF_CI_S_R1_OID:?}` 运行 `delivery check`：Phase 2 改动全声明（0 error），`docs/RUNBOOK.md` 满足 `DOC-01`（0 error），Phase 1 7 文件仅产生预期的非阻断 `CR-12` warning，总体 exit 0。
+3. **硬停止点**：
+   - 若独占运行 `npm run test:coverage`（含 `--test-coverage-include='src/**'`）实测仍低于 `88 / 68 / 94`，立即停报 lead，严禁降低阈值；
+   - 如再发现需要改动除这 10 类 `allowed_paths` 之外的任何文件（或需再次改动 `src/core/fixed-layout.ts`/`tests/fixed-layout.test.ts` 导致 SHA 变化），立即停报 lead，严禁自行扩权。
 
 ## Work items
 
-### C1. 先红后绿复现与新版 Git / 节点路径最小修复
+### C1. 先红后绿复现与配套 `tests/fixed-layout-custody.test.ts` 最小静态哈希同步
 
-先仅向 `tests/fixed-layout.test.ts`、`tests/agent-runs.test.ts`、`tests/role-view-wiring.test.ts` 写入覆盖新版 Git `gitfile does not point to a valid repository` 与 hostedtoolcache 节点路径的新回归并运行落仓首红（exit 1）；随后仅改 `src/core/fixed-layout.ts:3210` 及测试归一化逻辑，重跑同 3 份测试落仓转绿（exit 0）。
+留存 Phase 1 跨版本/跨节点路径先红后绿原件，并在 `S_CI_R1` 上先跑 `node --test tests/fixed-layout-custody.test.ts` 落仓首红日志（exit 1，2 fail）；随后仅同步 `HISTORICAL_TEST_SHA256` 与 `MIGRATED_TEST_SHA256` 两处静态值，重跑 4 份相关测试转绿（exit 0，日志落仓）。
 
 - Evidence: `docs/engineering/evidence/PF-CI-REPAIR-02/C1-red-green-and-portability.md`
 
-### C2. CI workflow、覆盖率统计范围与 RUNBOOK 最小同步
+### C2. 确认 CI workflow、覆盖率统计范围与 RUNBOOK 零漂移
 
-按要求更新 `.github/workflows/ci.yml`（`macos-latest`、`timeout-minutes: 30`、`fetch-depth: 0`、`workflow_dispatch:`）、`package.json`（仅 `test:coverage` 加 `--test-coverage-include='src/**'`，保持 `88/68/94`）与 `docs/RUNBOOK.md` 第 7、9 节。
+核对 `.github/workflows/ci.yml`、`package.json`（88/68/94 阈值零下降）与 `docs/RUNBOOK.md` 与 `a21708f7` 一致且合规。
 
 - Evidence: `docs/engineering/evidence/PF-CI-REPAIR-02/C2-ci-workflow-and-coverage-config.md`
 
 ### C3. 离线 workflow 等价命令与 OP-008 独占 `npm run test:coverage` 实测达标
 
-在独占窗口运行 `npm run typecheck`、`/usr/bin/time -p npm run test:coverage`（pre/mid/post `ps` 采样，实证 `src/**` 满足 `>=88 / >=68 / >=94` 且 0 fail）、`npm run docs:check`、`npm run build`（验证 `dist/build-info.json` 与工作树 clean）；核对 0 生产依赖并记录联网 `deps:check` / 真实 CI 为未验证。
+在独占窗口运行 `npm run typecheck`、OP-008 独占 `/usr/bin/time -p npm run test:coverage`（pre/mid/post `ps` 采样，实证 `src/**` 满足 `>=88 / >=68 / >=94` 且 0 fail）、`npm run docs:check`、`npm run build`（clean）；联网 `deps:check` 与远端 CI 记为未验证。
 
 - Evidence: `docs/engineering/evidence/PF-CI-REPAIR-02/C3-workflow-equivalent-and-coverage.md`
 
 ### C4. 干净工作树 OP-008 独占完整 `npm run check` 真实 exit 0
 
-在 lead 授时确认无外部并发门禁后，按 OP-008 做 pre / mid / post `ps` 采样并独占运行 `/usr/bin/time -p npm run check`，取得真实 exit 0（零失败、零取消、零跳过），日志与采样落仓。
+在 lead 独占授时窗口内按 OP-008 做 pre / mid / post `ps` 采样并独占运行 `/usr/bin/time -p npm run check`，取得真实 exit 0（全部测试通过，零失败、零取消、零跳过，含全量 custody 测试），日志与采样落仓。
 
 - Evidence: `docs/engineering/evidence/PF-CI-REPAIR-02/C4-exclusive-full-check.md`
 
-### C5. 极窄写集、机械自检、十节回执与本地交付提交
+### C5. 10 类极窄写集、机械自检、十节回执与本地交付提交
 
-核对相对 `${PF_CI_S_OID:?}` 仅含 9 类允许路径，`git diff --check` 与 4 项机械自检（含 DOC-01）全 exit 0；十节回执如实写明真实 GitHub Actions 与在线 `deps:check` 留待 lead 推送后核验，仅标 `READY_FOR_REVIEW`，本地提交 `D_CI`，不碰 `main`/gate/push。
+核对双段 diff 并集严格仅含 10 类允许路径，`git diff --check ${PF_CI_S_R1_OID:?}` 与 4 项机械自检（含 DOC-01）全 exit 0；十节回执如实写明真实 GitHub Actions 与在线 `deps:check` 留待 lead 推送后核验，仅标 `READY_FOR_REVIEW`，本地提交 `D_CI`。
 
 - Evidence: `docs/engineering/evidence/PF-CI-REPAIR-02/C5-scope-and-delivery.md`
 
@@ -124,27 +118,27 @@ authoring:
 
 | ID | Observable outcome | Evidence |
 |---|---|---|
-| C1 | 新版 Git gitfile 报错与 hostedtoolcache 节点路径回归先红（exit 1）→ 仅改 `src/core/fixed-layout.ts:3210` 及 3 份测试后转绿（exit 0），零弱化断言，日志落仓 | docs/engineering/evidence/PF-CI-REPAIR-02/C1-red-green-and-portability.md |
-| C2 | `.github/workflows/ci.yml` 切 `macos-latest` + `timeout-minutes: 30` + `fetch-depth: 0` + `workflow_dispatch:`；`package.json` 仅给 `test:coverage` 加 `--test-coverage-include='src/**'` 且维持 `88/68/94`；`docs/RUNBOOK.md` 第 7、9 节最小同步 | docs/engineering/evidence/PF-CI-REPAIR-02/C2-ci-workflow-and-coverage-config.md |
+| C1 | Phase 1 与 Phase 2（custody 2 fail）均留存先红（exit 1）→ 静态同步 `HISTORICAL_TEST_SHA256`/`MIGRATED_TEST_SHA256`（`d6534bf6...`/`55c8de45...`）后 4 份测试全绿（exit 0），零断言弱化与零历史文件改动 | docs/engineering/evidence/PF-CI-REPAIR-02/C1-red-green-and-portability.md |
+| C2 | `.github/workflows/ci.yml`、`package.json`（`--test-coverage-include='src/**'` 且 `88/68/94` 不变）与 `docs/RUNBOOK.md` 第 7、9 节准确合规且无额外漂移 | docs/engineering/evidence/PF-CI-REPAIR-02/C2-ci-workflow-and-coverage-config.md |
 | C3 | `npm run typecheck`、OP-008 独占 `npm run test:coverage`（实证 `src/**` 达到 `>=88 / >=68 / >=94` 且 0 fail、不含 `scripts/` 与 `/tmp/`）、`npm run docs:check`、`npm run build`（clean）全 exit 0；联网 `deps:check` 如实记未验 | docs/engineering/evidence/PF-CI-REPAIR-02/C3-workflow-equivalent-and-coverage.md |
-| C4 | 干净树 OP-008 独占完整 `npm run check`（pre/mid/post `ps` 采样）真实 exit 0（零失败/零取消/零跳过），日志落仓 | docs/engineering/evidence/PF-CI-REPAIR-02/C4-exclusive-full-check.md |
-| C5 | 写集严格仅 9 类允许路径（含 `docs/RUNBOOK.md` 满足 DOC-01），`git diff --check` 与 4 项机械自检全 exit 0，十节回执如实列未验并仅标 `READY_FOR_REVIEW`，本地提交 `D_CI` 不碰 main/gate/push | docs/engineering/evidence/PF-CI-REPAIR-02/C5-scope-and-delivery.md |
+| C4 | 干净树 OP-008 独占完整 `npm run check`（pre/mid/post `ps` 采样）真实 exit 0（零失败/零取消/零跳过，含全量 custody 测试），日志落仓 | docs/engineering/evidence/PF-CI-REPAIR-02/C4-exclusive-full-check.md |
+| C5 | 双段写集严格落于 10 类允许路径，`git diff --check` 与 4 项机械自检（`--base=${PF_CI_S_R1_OID:?}`，含 DOC-01）全 exit 0，十节回执如实列未验并仅标 `READY_FOR_REVIEW`，本地提交 `D_CI` 不碰 main/gate/push | docs/engineering/evidence/PF-CI-REPAIR-02/C5-scope-and-delivery.md |
 
 ## Pre-work self-check
 
 Answer every item before starting; do not leave blanks:
 
-- Scope and permissions: 仅改 `.github/workflows/ci.yml`、`package.json`、`src/core/fixed-layout.ts`、`tests/fixed-layout.test.ts`、`tests/agent-runs.test.ts`、`tests/role-view-wiring.test.ts`、`docs/RUNBOOK.md`、本任务证据目录与回执；绝不碰 scheduler/progress/panel/`package-lock.json` 或其它测试。
-- Transactions and side effects: `npm run build` 产物仅写 gitignored `dist/`，跑后复核 `git status --porcelain` clean；全程离线零外网请求。
+- Scope and permissions: Phase 2 仅改 `tests/fixed-layout-custody.test.ts`、本任务证据目录与回执；整任务并集严格限于 10 类 `allowed_paths`，绝不碰不可变 `PF-LAYOUT-03.task.json`/`PF-LAYOUT-01/manifest.json` 或其它测试/源码。
+- Transactions and side effects: `npm run build` 仅写 gitignored `dist/`，跑后复核 `git status --porcelain` clean；全程离线零外网请求。
 - Idempotency and concurrency: `npm run test:coverage` 与 `npm run check` 严格串行独占，均按 OP-008 保留 pre/mid/post `ps` 采样。
-- Rejection paths: 缺 lead 绑定 `${PF_CI_S_OID:?}` / `${PF_CI_WORKTREE:?}`、`src/**` 覆盖率实测仍低于 `88/68/94`、或发现需改越界文件，立即停报 lead。
-- Red lines: 不降覆盖率阈值、不删弱断言、不把 `gate`/secrets 放入 CI、不联网、不自称 `ACCEPTED` 或宣称远端 CI 已绿。
+- Rejection paths: 缺 lead 绑定 `${PF_CI_S_R1_OID:?}` / `${PF_CI_WORKTREE:?}`、`src/**` 覆盖率低于 `88/68/94`、或再发现需改越界文件，立即停报 lead。
+- Red lines: 不降覆盖率阈值、不删弱/跳过 custody 断言、不动态刷新哈希、不联网、不自称 `ACCEPTED`。
 
 ## Experience
 
 ### Search record
 
-2026-12-25 在仓库根只读执行三源 `lesson suggest --include-kit`（builder + src/core/fixed-layout.ts + 测试；auditor + docs/engineering/tasks + 证据；均 exit 0）：operator.state=ok（entries=12），project 命中 L-001，kit.state=unavailable（`/Applications/My_everything/dsh/多Agent动态并行工程启动包/06-通用经验` 不存在，未检索，不称无匹配）。选入 OP-008、OP-006；拒绝 L-001、OP-003、OP-009、OP-012。
+2026-12-25 在仓库根只读执行三源 `lesson suggest --include-kit`（builder + `src/core/fixed-layout.ts` + 测试；auditor + `docs/engineering/tasks` + 证据；均 exit 0）：operator.state=ok（entries=12），project 命中 L-001，kit.state=unavailable（`/Applications/My_everything/dsh/多Agent动态并行工程启动包/06-通用经验` 不存在，未检索，不称无匹配）。选入 OP-008、OP-006；拒绝 L-001、OP-003、OP-009、OP-012。
 
 ### OP-008 (hit: operator; path ts; tag 测试)
 
@@ -155,7 +149,7 @@ Answer every item before starting; do not leave blanks:
 ### OP-006 (hit: operator; tag 证据)
 
 - Rule: 把文档影响做成任务包里的可选可校验声明（路径列表或一句不更新理由），任务书固定展示、回执做“声明 ↔ 实际变更文件”的交叉核对；缺失声明只提醒，声明了却没改才报错。
-- Why: 本任务声明更新 `docs/RUNBOOK.md`，须确保实际 diff 与回执 `## 变更文件` 一致以通过 DOC-01。
+- Why: `docs/RUNBOOK.md` 已在候选 `a21708f7` 落盘，回执 `## 变更文件` 须继续包含该路径以通过 DOC-01。
 - Evidence: operator ledger OP-006；2026-12-25 `lesson suggest --include-kit --role=auditor --path=docs/engineering/tasks --tag=证据 --limit=6 --json`
 
 ### Rejected
@@ -169,16 +163,16 @@ Answer every item before starting; do not leave blanks:
 
 - Update:
   - `docs/RUNBOOK.md`
-- Note: 仅同步 `docs/RUNBOOK.md` 第 7 节（`test:coverage` 统计范围限定 `src/**`，88/68/94 阈值不变）与第 9 节（CI workflow 运行于 `macos-latest`、`fetch-depth: 0`、`workflow_dispatch`、`timeout-minutes: 30` 及私仓 10× 计费说明）；不改历史快照 `docs/DESIGN.md` 与历史审计基线 `docs/engineering/audit/evidence.json`。
+- Note: `docs/RUNBOOK.md` 第 7、9 节已在阶段候选 `a21708f7` 完成同步；本 v2 范围修订仅新增 `tests/fixed-layout-custody.test.ts` 静态哈希同步，不新增其它文档修改（回执 `## 变更文件` 仍须保留 `docs/RUNBOOK.md` 以满足 DOC-01）。
 
 ## Red lines
 
 Confirm each line is untouched; stop and report on any hit:
 
-- [ ] 严禁降低 `package.json` 的 `88 / 68 / 94` 覆盖率阈值，严禁删除、跳过或弱化任何既有测试断言。
-- [ ] 严禁修改 `package-lock.json`、`docs/DESIGN.md`、`docs/engineering/audit/evidence.json`、scheduler/progress/panel 源码或 `allowed_paths` 之外的任何测试文件。
-- [ ] 严禁在 `.github/workflows/ci.yml` 引入 `gate`、写权限或 secrets，严禁将 `dist/` 纳入 git 提交。
-- [ ] 严禁在离线阶段联网或伪称远端 GitHub Actions 已变绿，严禁漏留先红后绿与 OP-008 采样原件。
+- [ ] 严禁降低 `package.json` 的 `88 / 68 / 94` 覆盖率阈值，严禁删除、跳过或弱化 `tests/fixed-layout-custody.test.ts` 或任何其它测试断言。
+- [ ] 严禁把 `MIGRATED_TEST_SHA256` 改为运行时动态读取，严禁修改 `PF-LAYOUT-03.task.json`、`任务书-PF-LAYOUT-03.md`、`PF-LAYOUT-01/manifest.json`、`PF-LAYOUT-02/manifest.json`。
+- [ ] 严禁修改 `tests/fixed-layout-custody.test.ts` 之外的任何无关历史测试、源码、`package-lock.json` 或 `docs/DESIGN.md`。
+- [ ] 严禁将 `dist/` 纳入 git 提交，严禁离线联网或伪称远端 GitHub Actions 已变绿。
 - [ ] 仅交付 `READY_FOR_REVIEW` 本地提交 `D_CI`；不自称 `ACCEPTED`、不碰 `main`、不跑 `gate`/`merge`/`push`。
 
 ## Output schema
@@ -186,14 +180,14 @@ Confirm each line is untouched; stop and report on any hit:
 - Table columns: Criterion | Verdict | Evidence
 - Fixed sections: 一句话结果, 变更文件, 逐条判据结论, 验证证据, 未验证, 自决记录, 需要人工复核, 需要决定, 经验系统交付检查, 本次发现
 - Status values: READY_FOR_REVIEW, DONE_WITH_UNVERIFIED, BLOCKED
-- Word limit: 3200
+- Word limit: 3400
 
 ## Verification plan
 
-- Static checks: `npm run typecheck`、`npm run docs:check`、`npm run build`（验证 `dist/build-info.json` 与工作树 clean）、`git diff --check ${PF_CI_S_OID:?}`、`task validate`、`task preflight`、`receipt check`、`delivery check --base=${PF_CI_S_OID:?}`（核 DOC-01）。
-- Unit/integration: 先红（旧实现跑 3 份新增跨版本/跨路径回归 exit 1）→ 后绿（修后同命令 exit 0）；OP-008 独占 `npm run test:coverage`（实证 `src/**` 满足 `>=88 / >=68 / >=94` 且 0 fail）；OP-008 独占完整 `npm run check`（真实 exit 0）。
-- Negative cases: Git >=2.45 无效 gitfile 在 `fixed-layout.ts` 归入 fail-closed `NOT_A_REPOSITORY`、在 `agent-runs.ts` 保持 `AgentRunsInputError` 零账本落地；非 `/usr/local/bin/node` 干跑路径复现原 CI 哈希 `5ad57265...` 且归一化后锁定基线字节；`test:coverage` 报表不再含 `scripts/` 与 `/tmp/` 噪音。
-- Unverified: 真实 GitHub Actions `macos-latest` workflow 跑通（含真实 Git 2.56+、`fetch-depth: 0`、`setup-node` 与 `npm ci`）及联网 `npm run deps:check`（须由 lead 合并/推送后用 `gh run view` 验证真实绿灯，若仍红继续返修）。
+- Static checks: `npm run typecheck`、`npm run docs:check`、`npm run build`（验证 `dist/build-info.json` 与工作树 clean）、`git diff --check ${PF_CI_S_R1_OID:?}`、`task validate`、`task preflight`、`receipt check`、`delivery check --base=${PF_CI_S_R1_OID:?}`（核 DOC-01）。
+- Unit/integration: Phase 1 3 份跨版本/路径先红后绿原件 + Phase 2 `tests/fixed-layout-custody.test.ts` 先红（exit 1，2 fail）→ 静态同步后 4 份测试全绿（exit 0）；OP-008 独占 `npm run test:coverage`（实证 `src/**` 满足 `>=88 / >=68 / >=94` 且 0 fail）；OP-008 独占完整 `npm run check`（真实 exit 0）。
+- Negative cases: custody 7 项输入逐字节篡改（`input-sha-mismatch`）与省略（`input-missing`）负例全部保留通过；不可变历史锚点 `PF-LAYOUT-03.task.json` 与 `PF-LAYOUT-01/manifest.json` 零改动。
+- Unverified: 真实 GitHub Actions `macos-latest` workflow 跑通及联网 `npm run deps:check`（须由 lead 合入推送后用 `gh run view` 验证真绿，若仍红继续返修）。
 
 ## 派单预算
 
@@ -201,7 +195,7 @@ Confirm each line is untouched; stop and report on any hit:
 - Extension minutes: 30
 - Source: package
 - Confidence: high
-- Basis: 精确修复 `ci.yml`、`package.json` `test:coverage` include、`fixed-layout.ts` 单行与 3 份测试先红后绿 + `RUNBOOK.md` 同步 + 独占运行 `test:coverage`/`build`/`check`。
+- Basis: v2 仅在已落盘的 `a21708f7` 基础上做 `tests/fixed-layout-custody.test.ts` 最小静态哈希同步 + 独占 `test:coverage`/`build`/`check`。
 - Primary: role/profile default
 - Fallback identities: none
 - Agent / model / effort: unknown / unknown / null
@@ -214,10 +208,10 @@ Confirm each line is untouched; stop and report on any hit:
 
 - needs: lead
 - blocking: true
-- question: 是否审签 `PF-CI-REPAIR-02` 与成对独立审计 `PF-CI-REPAIR-02-AUD`（组合方案 C：`macos-latest` + `fetch-depth: 0` + `src/**` 覆盖率统计 + Git >=2.45/节点路径最小修复），迁入正式目录冻结基线 `S_CI` 后派工？
-- options: A（审签迁入并冻结 `S_CI` 后派 builder 离线实施，经独立只读审计通过后由 lead 合并推送并用 `gh run view` 验证远端 CI 真绿）/ B（调整 runner 选择或额外纳入其它测试移植后再签收）
-- recommendation: A：零降覆盖率阈值、零跳过 19 条安全/APFS 用例、同时修复了在 `macos-latest` 上也会必红的新版 Git/节点路径/覆盖率稀释 3 项硬根因。
-- consequence: 签收与离线验收不等于远端 CI 已绿；必须由 lead 在合并推送后通过 `gh run view` 确认 GitHub Actions 真实 `conclusion=success` 方可收口，若仍红继续返修。
+- question: 是否批准 `PF-CI-REPAIR-02` 范围修订（v1 → v2，连同 `CI-REPAIR-02-SCOPE-AMENDMENT.md` 与配套 `PF-CI-REPAIR-02-AUD` v2），在候选 `a21708f7` 之上提交形成 `S_CI_R1` 后授权 builder 做最小 custody 静态哈希同步？
+- options: A（批准 v2 修订并冻结 `S_CI_R1`，授权 builder 仅做两处静态哈希同步并完成独占覆盖率与全量 check，随后派 `PF-CI-REPAIR-02-AUD` v2 独立只读审计）/ B（退回重新审视 `src/core/fixed-layout.ts` 修复方式后再签收）
+- recommendation: A：`a21708f7` 中 `src/core/fixed-layout.ts` 仅增 1 行兼容 Git >=2.45+，通过既有 `HISTORICAL_TEST_SHA256`/`MIGRATED_TEST_SHA256` 静态同步两处 SHA-256 既不弱化历史锚点也不扩权污染其它文件。
+- consequence: 批准仅扩权 `tests/fixed-layout-custody.test.ts` 做静态哈希同步；不降低 `88/68/94` 阈值，不替代独立审计或推送后 `gh run view` 远端真绿确认。
 
 待你决定（0 项）
 
@@ -228,39 +222,39 @@ Confirm each line is untouched; stop and report on any hit:
 
 ## 逐条判据执行路线（C1–C5）与冻结长输入记录
 
-### C1 执行路线（先红后绿与新版 Git / 节点路径最小修复）
+### C1 执行路线（custody 先红后绿与静态哈希同步）
 
 - 判据：C1
-- 执行角色：builder（先仅改 3 份测试跑首红，再改 `src/core/fixed-layout.ts:3210` 与测试归一化逻辑跑转绿）
+- 执行角色：builder（先在 `S_CI_R1` 未改 `tests/fixed-layout-custody.test.ts` 前跑首红，再同步两处静态 SHA-256 跑转绿）
 - 工具：文件编辑、`node --test`
 - 工作目录：`${PF_CI_WORKTREE:?}`
-- 输入：`src/core/fixed-layout.ts`、`tests/fixed-layout.test.ts`、`tests/agent-runs.test.ts`、`tests/role-view-wiring.test.ts`
-- 精确命令或发现方法：先仅写入 3 项新回归用例跑 `node --test tests/fixed-layout.test.ts tests/agent-runs.test.ts tests/role-view-wiring.test.ts` 落仓首红日志（exit 1）→ 实施最小修复后重跑同命令落仓转绿日志（exit 0）
+- 输入：`tests/fixed-layout-custody.test.ts`、`src/core/fixed-layout.ts`（SHA `d6534bf6...`）、`tests/fixed-layout.test.ts`（SHA `55c8de45...`）
+- 精确命令或发现方法：未改 custody 前跑 `node --test tests/fixed-layout-custody.test.ts` 落仓首红日志（exit 1，2 fail）→ 仅更新 `HISTORICAL_TEST_SHA256` 与 `MIGRATED_TEST_SHA256` 后跑 `node --test tests/fixed-layout.test.ts tests/fixed-layout-custody.test.ts tests/agent-runs.test.ts tests/role-view-wiring.test.ts` 落仓转绿日志（exit 0）；同时汇入 Phase 1 先红后绿原件
 - 预期退出码：首红 exit 1；修复后 exit 0
-- 关键输出：首红明确命中 `GIT_PROBE_FAILED !== NOT_A_REPOSITORY` 与 `5ad57265... !== 0dbb9585...`，修复后 3 份测试全绿零失败
+- 关键输出：首红命中 2 条 SHA 失配，转绿后 4 份测试全绿零失败
 - 证据路径：`docs/engineering/evidence/PF-CI-REPAIR-02/C1-red-green-and-portability.md`
-- 失败时如何记/停：若发现需改 `allowed_paths` 之外文件立即停报 lead
+- 失败时如何记/停：如发现需改任何其它文件或 SHA 再次变化立即停报 lead
 
-### C2 执行路线（`ci.yml`、`package.json` 覆盖率范围与 `RUNBOOK.md` 同步）
+### C2 执行路线（`ci.yml`、`package.json` 与 `RUNBOOK.md` 核对）
 
 - 判据：C2
 - 执行角色：builder
-- 工具：文件编辑、`git diff`
+- 工具：`git diff`
 - 工作目录：`${PF_CI_WORKTREE:?}`
-- 输入：`.github/workflows/ci.yml`、`package.json`、`docs/RUNBOOK.md`
-- 精确命令或发现方法：编辑后运行 `git diff "${PF_CI_S_OID:?}" -- .github/workflows/ci.yml package.json docs/RUNBOOK.md`
+- 输入：`a561b5fc` 与当前工作树
+- 精确命令或发现方法：`git diff a561b5fcf509dc3b0b2b52840907a01df9f4ccf3 -- .github/workflows/ci.yml package.json docs/RUNBOOK.md`
 - 预期退出码：exit 0
-- 关键输出：`macos-latest`、`timeout-minutes: 30`、`fetch-depth: 0`、`workflow_dispatch:`、`--test-coverage-include='src/**'`、`88/68/94` 阈值未变、`RUNBOOK.md` 第 7/9 节同步准确
+- 关键输出：`macos-latest`、`timeout-minutes: 30`、`fetch-depth: 0`、`workflow_dispatch:`、`--test-coverage-include='src/**'`、`88/68/94` 阈值零下降、`RUNBOOK.md` 第 7/9 节同步准确
 - 证据路径：`docs/engineering/evidence/PF-CI-REPAIR-02/C2-ci-workflow-and-coverage-config.md`
-- 失败时如何记/停：配置语法或范围有误立即修正
+- 失败时如何记/停：配置偏离合同立即修正
 
-### C3 执行路线（离线 workflow 等价命令与独占 `npm run test:coverage`）
+### C3 执行路线（离线 workflow 等价命令与 OP-008 独占 `npm run test:coverage`）
 
 - 判据：C3
-- 执行角色：builder（经 lead 授时独占）
+- 执行角色：builder（获 lead 独占授时后）
 - 工具：`npm`、`ps`、`git`
 - 工作目录：`${PF_CI_WORKTREE:?}`
-- 输入：修改后的工作树
+- 输入：完成 C1 的工作树
 - 精确命令或发现方法：`npm run typecheck` → OP-008 pre `ps` 采样 + 独占 `/usr/bin/time -p npm run test:coverage`（周期 mid 采样）+ post `ps` 采样 → `npm run docs:check` → `npm run build` → `ls -la dist/build-info.json` 与 `git status --porcelain`（须为空）
 - 预期退出码：全部 exit 0
 - 关键输出：`all files` 实测 `line >= 88%`、`branch >= 68%`、`functions >= 94%` 且 0 fail、报表不含 `scripts/` 与 `/tmp/`；`docs:check` 与 `build` exit 0 且工作树 clean
@@ -270,7 +264,7 @@ Confirm each line is untouched; stop and report on any hit:
 ### C4 执行路线（干净树 OP-008 独占完整 `npm run check`）
 
 - 判据：C4
-- 执行角色：builder（经 lead 授时独占）
+- 执行角色：builder（获 lead 独占授时后）
 - 工具：`npm`、`ps`、`git`
 - 工作目录：`${PF_CI_WORKTREE:?}`
 - 输入：通过 C3 的工作树
@@ -280,16 +274,16 @@ Confirm each line is untouched; stop and report on any hit:
 - 证据路径：`docs/engineering/evidence/PF-CI-REPAIR-02/C4-exclusive-full-check.md`
 - 失败时如何记/停：遇并发等独占重跑；遇真实失败停修并原样留证
 
-### C5 执行路线（极窄写集、机械自检与本地交付提交）
+### C5 执行路线（10 类写集、机械自检与本地交付提交）
 
 - 判据：C5
 - 执行角色：builder
 - 工具：`git`、`node src/cli.ts`
 - 工作目录：`${PF_CI_WORKTREE:?}`
-- 输入：lead 绑定的 `${PF_CI_S_OID:?}` 与十节回执
-- 精确命令或发现方法：`git diff --check "${PF_CI_S_OID:?}"`、`git -c core.quotePath=false diff --name-status --no-renames "${PF_CI_S_OID:?}"`、`node src/cli.ts task validate --task=docs/engineering/tasks/PF-CI-REPAIR-02.task.json --json`、`node src/cli.ts task preflight --task=docs/engineering/tasks/PF-CI-REPAIR-02.task.json --json`、`node src/cli.ts receipt check --task=docs/engineering/tasks/PF-CI-REPAIR-02.task.json --receipt=docs/engineering/tasks/交付-PF-CI-REPAIR-02.md --json`、`node src/cli.ts delivery check --task=docs/engineering/tasks/PF-CI-REPAIR-02.task.json --receipt=docs/engineering/tasks/交付-PF-CI-REPAIR-02.md --base="${PF_CI_S_OID:?}" --json`；全通后于交付分支本地提交 `D_CI`
+- 输入：lead 绑定的 `${PF_CI_S_R1_OID:?}` 与十节回执
+- 精确命令或发现方法：`git diff --check "${PF_CI_S_R1_OID:?}"`、`git -c core.quotePath=false diff --name-status --no-renames "${PF_CI_S_R1_OID:?}"`、`node src/cli.ts task validate --task=docs/engineering/tasks/PF-CI-REPAIR-02.task.json --json`、`node src/cli.ts task preflight --task=docs/engineering/tasks/PF-CI-REPAIR-02.task.json --json`、`node src/cli.ts receipt check --task=docs/engineering/tasks/PF-CI-REPAIR-02.task.json --receipt=docs/engineering/tasks/交付-PF-CI-REPAIR-02.md --json`、`node src/cli.ts delivery check --task=docs/engineering/tasks/PF-CI-REPAIR-02.task.json --receipt=docs/engineering/tasks/交付-PF-CI-REPAIR-02.md --base="${PF_CI_S_R1_OID:?}" --json`；全通后于 `pf-ci-repair-02` 本地提交 `D_CI`
 - 预期退出码：全部 exit 0
-- 关键输出：仅 9 类允许路径、0 error（含 DOC-01）、回执 `READY_FOR_REVIEW` 与提交 OID
+- 关键输出：双段写集严格落于 10 类允许路径、0 error（含 DOC-01）、回执 `READY_FOR_REVIEW` 与提交 OID
 - 证据路径：`docs/engineering/evidence/PF-CI-REPAIR-02/C5-scope-and-delivery.md`
 - 失败时如何记/停：有越界路径或机械自检报错立即修正
 
@@ -300,7 +294,7 @@ Confirm each line is untouched; stop and report on any hit:
 ## Delivery
 
 - Receipt: docs/engineering/tasks/交付-PF-CI-REPAIR-02.md
-- Hand off: commit locally on the CI repair delivery branch (`requireCommit=true`), do not merge to main, do not run gate or push; status must be `READY_FOR_REVIEW`
-- Check return: run and require passing `delivery check` / `check-return` against the lead-frozen baseline `${PF_CI_S_OID:?}`
+- Hand off: commit locally on branch `pf-ci-repair-02` (`requireCommit=true`), do not merge to main, do not run gate or push; status must be `READY_FOR_REVIEW`
+- Check return: run and require passing `delivery check` / `check-return` against the lead-frozen v2 baseline `${PF_CI_S_R1_OID:?}` (receipt `## 变更文件` lists all actual files changed across Phase 1 `a561b5fc..a21708f7` + Phase 2 `S_CI_R1..D_CI`, including `docs/RUNBOOK.md` and `tests/fixed-layout-custody.test.ts`)
 - Post-merge real CI closure (lead responsibility): after independent audit acceptance and `flow push`, lead MUST verify the real GitHub Actions `ci.yml` run via `gh run view <run-id>` until `conclusion: success`; if remote CI still fails, open a minimal rework package instead of closing early
 - Report back: delivery commit `D_CI` OID, changed files, exact commands and exit codes, actual `src/**` coverage numbers, unverified items (real GitHub Actions run + online `deps:check`), deviations
