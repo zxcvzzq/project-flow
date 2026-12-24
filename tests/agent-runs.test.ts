@@ -476,7 +476,7 @@ test('PF-EFF-04-FIX C1: a corrupt repository (bogus .git gitdir, empty .git dir)
     // a .git file whose gitdir target does not exist: git errors with
     // "not a git repository: <path>" (no "parent directories" wording) -> probe failure
     writeFileSync(join(dir, '.git'), 'gitdir: /nonexistent/repo/.git\n');
-    assertProbeFailure(core, dir, () => core.runnerLedgerPaths(dir, { env: { FLOW_HOME: dir } }), /not a git repository: \/nonexistent/);
+    assertProbeFailure(core, dir, () => core.runnerLedgerPaths(dir, { env: { FLOW_HOME: dir } }), /not a git repository: \/nonexistent|gitfile does not point to a valid repository/);
     // an empty .git dir: git answers the canonical "not a repository (or any of the parent
     // directories)" message, but the visible .git entry means a corrupt/permission-deprived
     // repository attempt, never a genuine scratch dir
@@ -490,6 +490,24 @@ test('PF-EFF-04-FIX C1: a corrupt repository (bogus .git gitdir, empty .git dir)
     });
     assert.equal(existsSync(join(dir2, 'docs')), false);
   });
+});
+
+test('PF-CI-REPAIR-02: Git >=2.45 gitfile fatal from a fake git shim fails closed with zero ledger writes', async (t) => {
+  const core = await import('../src/core/agent-runs.ts');
+  const { dir, env } = await gitProject(t);
+  const bin = fakeGitBin(t, [
+    '#!/bin/sh',
+    `echo "fatal: gitfile does not point to a valid repository: ${dir}/.git" >&2`,
+    'exit 128',
+    '',
+  ].join('\n'));
+  withPath(`${bin}:${process.env.PATH}`, () => {
+    assertProbeFailure(core, dir, () => core.runnerLedgerPaths(dir, { env }), /gitfile does not point to a valid repository/);
+    assertProbeFailure(core, dir, () => core.readAgentRunRecords(dir, false, { env }), /gitfile does not point to a valid repository/);
+  });
+  assert.equal(existsSync(join(dir, 'docs', 'engineering', 'evidence', 'agent-runs.jsonl')), false);
+  assert.equal(existsSync(join(dir, 'docs', 'engineering', 'evidence', 'quota.jsonl')), false);
+  assert.equal(existsSync(join(env.FLOW_HOME ?? '', 'runner-ledger')), false);
 });
 
 test('PF-EFF-04-FIX C2: a genuine non-git scratch directory still resolves to the legacy in-worktree paths', async () => {

@@ -1,0 +1,23 @@
+ M docs/engineering/evidence/PF-CI-REPAIR-02/logs/C5-delivery-check.exitcode
+ M docs/engineering/evidence/PF-CI-REPAIR-02/logs/C5-delivery-check.json
+ M docs/engineering/evidence/PF-CI-REPAIR-02/logs/C5-delivery-check.stderr
+ M docs/engineering/evidence/PF-CI-REPAIR-02/logs/C5-diff-check.stderr
+ M docs/engineering/evidence/PF-CI-REPAIR-02/logs/C5-diff-check.txt
+ M docs/engineering/evidence/PF-CI-REPAIR-02/logs/C5-receipt-check.stderr
+ M docs/engineering/evidence/PF-CI-REPAIR-02/logs/C5-task-preflight.stderr
+ M docs/engineering/evidence/PF-CI-REPAIR-02/logs/C5-task-validate.json
+ M docs/engineering/evidence/PF-CI-REPAIR-02/logs/C5-task-validate.stderr
+ M "docs/engineering/tasks/\344\272\244\344\273\230-PF-CI-REPAIR-02.md"
+?? docs/engineering/evidence/PF-CI-REPAIR-02/C4-exclusive-full-check.md
+?? docs/engineering/evidence/PF-CI-REPAIR-02/logs/C4-full-check-mid.ps.txt
+?? docs/engineering/evidence/PF-CI-REPAIR-02/logs/C4-full-check-post.full.ps.txt
+?? docs/engineering/evidence/PF-CI-REPAIR-02/logs/C4-full-check-post.ps.txt
+?? docs/engineering/evidence/PF-CI-REPAIR-02/logs/C4-full-check-pre.full.ps.txt
+?? docs/engineering/evidence/PF-CI-REPAIR-02/logs/C4-full-check-pre.ps.txt
+?? docs/engineering/evidence/PF-CI-REPAIR-02/logs/C4-full-check-ps-summary.txt
+?? docs/engineering/evidence/PF-CI-REPAIR-02/logs/C4-full-check.commit.txt
+?? docs/engineering/evidence/PF-CI-REPAIR-02/logs/C4-full-check.exitcode
+?? docs/engineering/evidence/PF-CI-REPAIR-02/logs/C4-full-check.log
+?? docs/engineering/evidence/PF-CI-REPAIR-02/logs/C4-full-check.meta.txt
+?? docs/engineering/evidence/PF-CI-REPAIR-02/logs/C4-sampling.sh
+?? docs/engineering/evidence/PF-CI-REPAIR-02/logs/C5-git-status-before-commit.txt

@@ -33,6 +33,13 @@ function sha256(value: string | Buffer): string {
   return createHash('sha256').update(value).digest('hex');
 }
 
+/** Mirror shellQuote from src/commands/run.ts for the rendered node executable path. */
+function normalizeDryRunExecPath(stdout: string, execPath: string): string {
+  const rendered = /^[\w./:=@+-]+$/.test(execPath) ? execPath : `'${execPath.replaceAll("'", `'\\''`)}'`;
+  assert.ok(stdout.includes(rendered), `dry-run preview must render the node executable path ${rendered}`);
+  return stdout.replaceAll(rendered, '/usr/local/bin/node');
+}
+
 function tempDir(t: { after: (fn: () => void) => void }, prefix = 'flow-roleview-'): string {
   const dir = mkdtempSync(join(tmpdir(), prefix));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
@@ -485,8 +492,24 @@ test('C5: default run (no new flags) and explicit full match the pre-change dry-
   }, null, 2)}\n`, 'utf8');
   const base = cli(['run', '--task=tests/fixtures/brief/valid.json', `--models=${modelsPath}`, '--profile=probe', '--dry-run']);
   assert.equal(base.status, 0, base.stderr);
-  assert.equal(sha256(base.stdout), BASELINE_RUN_DRY_RUN_SHA256);
+  assert.equal(sha256(normalizeDryRunExecPath(base.stdout, process.execPath)), BASELINE_RUN_DRY_RUN_SHA256);
   const explicit = cli(['run', '--task=tests/fixtures/brief/valid.json', `--models=${modelsPath}`, '--profile=probe', '--dry-run', '--prompt-format=full']);
   assert.equal(explicit.status, 0, explicit.stderr);
   assert.equal(explicit.stdout, base.stdout);
+});
+
+test('C5: hostedtoolcache node path reproduces the CI hash then normalizes to the baseline', (t) => {
+  const dir = tempDir(t);
+  const modelsPath = join(dir, 'models.json');
+  const ciNode = '/opt/hostedtoolcache/node/24.24.0/x64/bin/node';
+  writeFileSync(modelsPath, `${JSON.stringify({
+    schemaVersion: 1,
+    executors: { fake: { command: [ciNode, '-e', 'process.exit(0)'] } },
+    models: { m: { executor: 'fake', model: 'm' } },
+    profiles: { probe: { prefer: ['m'] } },
+  }, null, 2)}\n`, 'utf8');
+  const result = cli(['run', '--task=tests/fixtures/brief/valid.json', `--models=${modelsPath}`, '--profile=probe', '--dry-run']);
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(sha256(result.stdout), '5ad57265095f9816c0e433a693b0423b4ce8e957c3d321c7fdfdc4461c66ac72');
+  assert.equal(sha256(normalizeDryRunExecPath(result.stdout, ciNode)), BASELINE_RUN_DRY_RUN_SHA256);
 });

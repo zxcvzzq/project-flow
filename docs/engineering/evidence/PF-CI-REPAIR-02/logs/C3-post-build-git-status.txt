@@ -1,0 +1,17 @@
+== dist/build-info.json ==
+-rw-r--r--@ 1 zhuzhaoqi  staff  187 Dec 25 01:48 dist/build-info.json
+{
+  "name": "project-flow",
+  "version": "0.1.0",
+  "commit": "33bb404c4c55351ec875d81d45cbb6e36f82bb20",
+  "dirty": true,
+  "builtAt": "2026-12-24T17:48:59.123Z",
+  "node": "v24.14.1"
+}
+
+== git check-ignore ==
+.gitignore:2:dist/	dist/build-info.json
+ignored_exit=0
+== git status --porcelain ==
+ M tests/fixed-layout-custody.test.ts
+?? docs/engineering/evidence/PF-CI-REPAIR-02/
