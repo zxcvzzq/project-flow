@@ -1,0 +1,294 @@
+{
+  "id": "PF-TASK-PANEL-V2-01",
+  "title": "PF 任务面板升级：进度默认前置、当前阶段口径、可信采纳与开工信号、脱敏修正及统一设计规范 CSS 重写",
+  "plan_version": 1,
+  "preparation_status": "prepared",
+  "depends_on_steps": [],
+  "role": "builder",
+  "owner": "builder-task-panel-v2-01",
+  "reviewer": "lead",
+  "risk": "L2",
+  "review_level": "L2",
+  "read_only": false,
+  "repo": {
+    "path": "/Applications/My_everything/dsh/project-flow",
+    "branch": "main",
+    "head": "a779647123f40052b034c78adc4ef287ac2bbb3b",
+    "tree": "9898c40fc6dfb06592eda50844a87dc7029a9332"
+  },
+  "objective": "按已定案设计合同 docs/engineering/plans/next-phase-20261224/PANEL-V2-DESIGN.md 逐项落地负责人对「PF 任务面板」的 8 条修改：① Tab 顺序改为「进度」在前且默认显示进度，挂载时独立异步非阻塞加载，进度失败绝不阻塞路由配置 Tab；② client.js 进度面板默认且唯一使用当前阶段 reviewScope='plan'，彻底删除审核范围下拉中的「全部历史」选项及任何可切换到 all 的前端入口，永远只请求 /progress?reviewScope=plan&reviewLimit=5（Host 端点与 progress-service 缺省 plan，CLI 保留 --review-scope=all|plan 兼容既有调用；开启新阶段自动切清旧审核单与旧未采纳回执，无计划时诚实显示未知不回退全历史）；③ 修复 src/core/progress.ts 未采纳审计回执判定 bug，以三条严格可核实规则（A 直接已裁决审核单含 CHANGES_REQUESTED/BLOCKED、B 已裁决审核或决策单正文显式引用审计回执/完整任务 ID、C 覆盖目标全部已被 lead 接受）消除误报，严禁仅凭审计单方 ACCEPTED 伪造已采纳；④ 最近审核单与未采纳审计回执均按可证明日期倒序截断至最近 5 条（附 unadoptedTotalCount），补齐时间、清爽任务标题 displayTitle 与角色信息；⑤ 修复 progress-service.js 路径脱敏前边界不再把 src/core/scheduler.ts 毁成 src[path]，并新增纯函数 formatDisplayTitle 去除内部源码路径括号；⑥ 建立三源只读观测 + 显式开工登记（合并读仓内与 PF-EFF-04 外部 agent-runs.jsonl、新增 $FLOW_HOME/active-runs/ 与 flow task active start|stop|list、支持可选 --sched-state-dir 与 --now TTL 过期降级），绝不伪造 agent-runs.jsonl、不污染 git 工作树、不改 scheduler MVP-1 源码；⑦ 建立集中式 --pf-* Design Tokens（兼容 DSH 深浅色回退、4 级字号、4px 间距网格、语义色徽标、等高双列 KPI + 紧凑状态药丸条 + 统一卡片行）并全面重写 client.js CSS，同时零改动路由保存/预览/撤回语义；⑧ 全仓插件可见标题统一更新为「PF 任务面板」（en: PF Task Panel），保留插件 ID 与路由前缀不变。全部测试离线，不重启真实 DSH。",
+  "dependencies": [
+    "前序冻结：lead 审签 docs/engineering/plans/next-phase-20261224/PANEL-V2-DESIGN.md 与本对正式任务包/书（含成对独立只读审计 PF-TASK-PANEL-V2-01-AUD）并提交单一冻结 setup 提交 S。",
+    "开工前必须核对 lead 派工绑定的 PF_SETUP_OID（S 完整 40 位 OID）与独立干净工作树绝对路径 PF_WORKTREE；缺绑定或工作树非 clean 立即停报 BLOCKED。",
+    "严格保护边界：绝不修改 scheduler MVP-1 任何已冻结源码/测试/合同/证据，绝不修改 dsh-pf-route-config/src/{service,routing}.js 或既有路由测试，绝不扩大 progress-service.js 的 7 键子进程环境变量白名单。",
+    "停止点：若发现必须改动 allowed_paths 之外的文件（如 src/core/agent-runs.ts、src/core/scheduler*.ts、dsh-pf-route-config/src/service.js 或 package.json）立即停报 lead，严禁自行扩权。"
+  ],
+  "required_reading": [
+    {
+      "path": "AGENTS.md",
+      "section": "角色边界、写集纪律、禁止伪造 agent-runs.jsonl、经验闭环与硬规则"
+    },
+    {
+      "path": "skills/project-flow-builder/SKILL.md",
+      "section": "builder 施工、证据落仓、十节回执与机械自检流程"
+    },
+    {
+      "path": "docs/engineering/plans/next-phase-20261224/PANEL-V2-DESIGN.md",
+      "section": "全文：8 条需求根因与定案决策、阶段切换、Rules A/B/C 采纳口径、formatDisplayTitle、三源开工信号、Design Tokens 与 CSS 规范"
+    },
+    {
+      "path": "src/core/progress.ts",
+      "section": "projectProgress、unadoptedAuditReceipts、reviews.recent 与任务状态机（修改入口）"
+    },
+    {
+      "path": "src/commands/progress.ts",
+      "section": "buildProgressReport、loadProject、CLI 参数与只读边界（修改入口）"
+    },
+    {
+      "path": "src/core/agent-runs.ts",
+      "section": "runnerLedgerPaths 与 parseAgentRunLedgerText（只读复用 PF-EFF-04 外部账本路径，严禁修改）"
+    },
+    {
+      "path": "src/core/home.ts",
+      "section": "resolveFlowHome 与 FlowHomeError（直接复用，严禁修改）"
+    },
+    {
+      "path": "dsh-pf-route-config/src/progress-service.js",
+      "section": "redactAbsolutePaths、projectProgressForPanel、buildChildEnv 与 createProgressService（修改入口）"
+    },
+    {
+      "path": "dsh-pf-route-config/client.js",
+      "section": "PfProgressTabView、PfRouteConfigPanel、locale 与 CSS_TEXT（修改入口；严禁改写路由保存/撤回语义）"
+    }
+  ],
+  "allowed_paths": [
+    "src/core/active-runs.ts",
+    "src/commands/active-runs.ts",
+    "src/core/progress.ts",
+    "src/commands/progress.ts",
+    "src/cli.ts",
+    "tests/active-runs.test.ts",
+    "tests/progress.test.ts",
+    "dsh-pf-route-config/src/progress-service.js",
+    "dsh-pf-route-config/index.js",
+    "dsh-pf-route-config/client.js",
+    "dsh-pf-route-config/locale/zh.json",
+    "dsh-pf-route-config/locale/en.json",
+    "dsh-pf-route-config/README.md",
+    "dsh-pf-route-config/docs/DETAIL.md",
+    "dsh-pf-route-config/test/bundle.test.mjs",
+    "dsh-pf-route-config/test/progress-service.test.mjs",
+    "dsh-pf-route-config/test/host-progress-endpoint.test.mjs",
+    "docs/engineering/evidence/PF-TASK-PANEL-V2-01/**",
+    "docs/engineering/tasks/交付-PF-TASK-PANEL-V2-01.md"
+  ],
+  "forbidden_paths": [
+    ".git/**",
+    ".worktrees/**",
+    "src/core/scheduler.ts",
+    "src/core/scheduler-router.ts",
+    "src/core/scheduler-store.ts",
+    "src/core/scheduler-bridge.ts",
+    "src/commands/scheduler-exec.ts",
+    "src/commands/scheduler.ts",
+    "tests/scheduler-core.test.ts",
+    "tests/scheduler-store.test.ts",
+    "tests/scheduler-bridge.test.ts",
+    "tests/scheduler-e2e.test.ts",
+    "src/core/agent-runs.ts",
+    "src/core/home.ts",
+    "src/core/lock.ts",
+    "src/core/atomic.ts",
+    "src/core/task-package.ts",
+    "src/core/frontmatter.ts",
+    "src/core/receipt.ts",
+    "src/core/project-status.ts",
+    "src/commands/task.ts",
+    "src/commands/run.ts",
+    "src/commands/dispatch.ts",
+    "src/commands/brief.ts",
+    "src/commands/delivery-check.ts",
+    "src/commands/task-preflight.ts",
+    "src/tools/**",
+    "tests/cli.test.ts",
+    "tests/json-contract.test.ts",
+    "tests/cli-automation-wiring.test.ts",
+    "tests/agent-runs.test.ts",
+    "dsh-pf-route-config/src/service.js",
+    "dsh-pf-route-config/src/routing.js",
+    "dsh-pf-route-config/package.json",
+    "dsh-pf-route-config/cordis.patch.yml",
+    "dsh-pf-route-config/icon.svg",
+    "dsh-pf-route-config/test/routing.test.mjs",
+    "dsh-pf-route-config/test/service.test.mjs",
+    "plugin/**",
+    "skills/**",
+    "scripts/**",
+    "package.json",
+    "package-lock.json",
+    "tsconfig.json",
+    "tsconfig.build.json",
+    ".flow.json",
+    "gate.json",
+    "models.json",
+    "models.example.json",
+    "README.md",
+    "docs/DESIGN.md",
+    "docs/kit/**",
+    "docs/engineering/plans/**",
+    "docs/engineering/review/**",
+    "docs/engineering/ledger/**",
+    "docs/engineering/experience/**",
+    "docs/engineering/audit/**",
+    "docs/engineering/evidence/PF-SCHED-CORE-01/**",
+    "docs/engineering/evidence/PF-SCHED-STORE-01/**",
+    "docs/engineering/evidence/PF-SCHED-BRIDGE-01/**",
+    "docs/engineering/evidence/PF-SCHED-CLI-01/**",
+    "docs/engineering/evidence/PF-SCHED-MVP1-AUD/**",
+    "docs/engineering/tasks/PF-TASK-PANEL-V2-01.task.json",
+    "docs/engineering/tasks/任务书-PF-TASK-PANEL-V2-01.md",
+    "docs/engineering/tasks/PF-TASK-PANEL-V2-01-AUD.task.json",
+    "docs/engineering/tasks/任务书-PF-TASK-PANEL-V2-01-AUD.md",
+    "docs/engineering/tasks/交付-PF-TASK-PANEL-V2-01-AUD.md",
+    "docs/engineering/evidence/PF-TASK-PANEL-V2-01-AUD/**"
+  ],
+  "criteria": [
+    {
+      "id": "C1",
+      "statement": "核心进度数据口径升级（src/core/progress.ts & src/commands/progress.ts，覆盖诉求 #2/#3/#4/#5）。实现并导出 formatDisplayTitle(rawTitle, taskId)（仅剥离含源码路径/代码文件后缀的技术括号尾巴，保留普通中文说明括号与 raw title 兼容字段）；实现严格可核实的三规则采纳判定（Rule A 直接已裁决 审查-*.md 含 CHANGES_REQUESTED/BLOCKED；Rule B docs/engineering/review/*.md 已裁决文档正文非代码块显式引用 交付-<id>.md 或完整任务 ID；Rule C 审计任务 depends_on_steps 全部目标已有 lead 接受的审核/决策单；绝不凭审计单方 ACCEPTED 伪造采纳；passRate 仍仅计 审查-*.md 不受非标准决策单污染）；unadoptedAuditReceipts 按可证明日期倒序截断至 reviewLimit（默认 5）并新增 date、dateSource、title、displayTitle、role、inPlanScope 与 reviews.unadoptedTotalCount / unadoptedOrderNote；reviews.recent 增补 title、displayTitle、role、taskStatus；保持 CLI 默认 --review-scope=all 向后兼容、--review-scope=plan 在新阶段切清旧项并在 plan.state==='unknown' 时显式返回未知不回退全历史。",
+      "evidence": "docs/engineering/evidence/PF-TASK-PANEL-V2-01/C1-progress-core-and-adoption.md"
+    },
+    {
+      "id": "C2",
+      "statement": "可信三源开工/运行中信号与显式 CLI（src/core/active-runs.ts、src/commands/active-runs.ts、src/cli.ts、src/commands/progress.ts，覆盖诉求 #6）。新增 $FLOW_HOME/active-runs/<projectKey>.jsonl 存储模块与 flow task active <start|stop|list>（经 src/cli.ts runTaskCommand 最小注册，既有命令零改动）：start 强制校验 <ID>.task.json 存在、非空 --session 与合法 TTL（默认 120、上限 480 分钟），使用 withLock + 原子写入绝不污染 git 工作树、绝不写 agent-runs.jsonl；flow progress 严格保持只读，聚合三源活跃运行（1 仓内+PF-EFF-04 外部 agent-runs.jsonl 合并去重；2 $FLOW_HOME/active-runs/ 显式标记；3 可选 --sched-state-dir 只读扫描 claims/*.claim.json）并在任务投影增补 activeRunSource、activeRunStartedAt、activeRunSessionRef；收到回执/审查单自动退出 in_progress；新增可选 --now=<ISO> 用于 TTL 过期降级并报 active_run_expired，省略 --now 时保持 100% 字节确定性零壁钟漂移。",
+      "evidence": "docs/engineering/evidence/PF-TASK-PANEL-V2-01/C2-active-runs-and-start-signal.md"
+    },
+    {
+      "id": "C3",
+      "statement": "Host 进度服务与端点升级（dsh-pf-route-config/src/progress-service.js & index.js，覆盖诉求 #2/#4/#5/#6）。index.js 与 progress-service.js 缺省 reviewScope 均改为 'plan'（仍支持显式 all|plan 与 reviewLimit=1..20）；修复 progress-service.js 的 redactAbsolutePaths 前边界，确保 /Users/... 与盘符绝对路径 100% 脱敏为 [path] 而相对路径 src/core/scheduler.ts 绝不再变成 src[path]；projectProgressForPanel 白名单投影增补 displayTitle、activeRunSource、activeRunStartedAt、reviews.recent 的 title/displayTitle/role/taskStatus、reviews.unadoptedAuditReceipts 的 date/title/displayTitle/role/inPlanScope 与 unadoptedTotalCount；runProgress 透传 --now=${new Date(now()).toISOString()} 与经安全校验的可选 PF_PROGRESS_SCHED_STATE_DIR（不安全返回 503 PROGRESS_SCHED_DIR_UNSAFE）；严守封闭 7 键 buildChildEnv()（含 ELECTRON_RUN_AS_NODE:'1'）零扩大、shell:false、只读零写盘与既有 7 个路由端点/鉴权零改动。",
+      "evidence": "docs/engineering/evidence/PF-TASK-PANEL-V2-01/C3-host-service-and-redaction.md"
+    },
+    {
+      "id": "C4",
+      "statement": "Dock 面板重构、统一 Design Tokens CSS 重写与标题同步（dsh-pf-route-config/client.js、locale/{zh,en}.json、README.md、docs/DETAIL.md，覆盖诉求 #1/#2/#4/#5/#7/#8）。标题全链路统一为「PF 任务面板」（en: PF Task Panel），保留插件 ID pf-route-config 与路由前缀 /pf-route-config 不变；Tab 顺序改为「进度」在前且默认 activeTab='progress'，挂载时并行非阻塞触发 loadProgress() 与 loadState()（进度失败绝不阻塞路由配置 Tab，折叠头成功时展示进度摘要且错误不覆盖路由摘要，零定时器/零浏览器存储）；client.js 进度 Tab 默认且唯一固定使用当前阶段 reviewScope='plan'，彻底删除审核范围下拉中的「全部历史」选项（含 scopeAll/All reviews/handleScopeChange 及任何可切到 all 的前端路径），永远只请求 /progress?reviewScope=plan&reviewLimit=5；未采纳审计回执与最近审核单均展示最近 5 条（含总计提示、可证明日期或“时间未知”、语义状态药丸与清爽 displayTitle）；按 PANEL-V2-DESIGN.md §5 在 .pf-rc-root 集中定义完整 --pf-* Design Tokens（深浅色 --dsw-* 回退、4 级字号+tabular-nums、4px 间距网格、5 语义色系、焦点/悬停/禁用态），全面重写 CSS_TEXT 实现等高双列 KPI + 紧凑状态药丸条 + 统一卡片行，彻底移除刺眼全红未采纳外框；路由配置 Tab 共享同一 Token 体系且预览/保存/取消/撤回/内存令牌/Escape 语义零回归；同步 README.md 与 docs/DETAIL.md 满足 DOC-01。",
+      "evidence": "docs/engineering/evidence/PF-TASK-PANEL-V2-01/C4-panel-ui-css-and-docs.md"
+    },
+    {
+      "id": "C5",
+      "statement": "先红后绿、离线全覆盖测试、插件 5 套回归与干净树 OP-008 独占全量门禁。在 tests/active-runs.test.ts（>=12 test）、tests/progress.test.ts、dsh-pf-route-config/test/{bundle,progress-service,host-progress-endpoint}.test.mjs 中覆盖全部 8 条需求的正反例与静态/行为守卫（锁定新标题、进度 Tab 前置默认、client.js 零「全部历史」/All reviews/scopeAll/reviewScope=all 入口且唯一请求 /progress?reviewScope=plan&reviewLimit=5、--pf- tokens 存在、无裸红框、无定时器/存储、4 既有 JS 零 child_process、src/core/scheduler.ts 不变 src[path] 且 /Users/... 仍脱敏、不凭单方 ACCEPTED 伪造已采纳、active-runs 零污染 git 工作树）；留存先红（exit 1）→ 转绿（exit 0）原件日志；跑通全部插件 5 套测试、5 份 JS node --check、定向根仓测试（progress/active-runs/cli/json-contract/cli-automation-wiring/agent-runs）、npm run typecheck、npm run docs:check；经 lead 授时独占后按 OP-008 做 pre/mid/post ps 采样确认零外部并发，在干净树运行完整 /usr/bin/time -p npm run check 真实 exit 0（0 fail）。",
+      "evidence": "docs/engineering/evidence/PF-TASK-PANEL-V2-01/C5-tests-and-full-check.md"
+    },
+    {
+      "id": "C6",
+      "statement": "极窄写集、机械自检、十节回执与 READY_FOR_REVIEW 本地交付提交。相对 ${PF_SETUP_OID:?} 的 git -c core.quotePath=false diff --name-status --no-renames 严格仅含本任务 allowed_paths 19 类路径，scheduler* 文件与 dsh-pf-route-config/src/{service,routing}.js 零字节改动，无新依赖/二进制/符号链接，git diff --check ${PF_SETUP_OID:?} exit 0；实跑 task validate、task preflight、receipt check 与 delivery check --base=${PF_SETUP_OID:?} --json（核 DOC-01 两份插件文档）全 exit 0；十节回执在 ## 未验证 如实注明“真实 DSH 宿主重启后的视觉观感与浏览器点击联调留待 lead 合入后实测”，含自决/人工复核/经验检查，状态仅标 READY_FOR_REVIEW，独立分支本地提交 D，不碰 main/gate/push。",
+      "evidence": "docs/engineering/evidence/PF-TASK-PANEL-V2-01/C6-scope-and-delivery.md"
+    }
+  ],
+  "non_goals": [
+    "不修改 scheduler MVP-1 任何源码、测试、合同或审计证据（src/core/scheduler*.ts、src/commands/scheduler*.ts、tests/scheduler-*.test.ts）。",
+    "不修改路由保存/预览/撤回核心逻辑与 CST patch（dsh-pf-route-config/src/{service,routing}.js、test/{routing,service}.test.mjs）。",
+    "不伪造 agent-runs.jsonl 行、不靠未跟踪文件猜测运行状态、不凭审计单方 ACCEPTED 伪造 lead 采纳、不扩大 buildChildEnv 7 键白名单、不在面板 UI 保留「全部历史」或任何切换到 reviewScope=all 的入口。",
+    "不新增第三方依赖、不加定时器/轮询/浏览器存储、不重启真实 DSH 宿主或执行真机 UI 点击验证（由 lead 合并后执行）、不碰 main/gate/push。"
+  ],
+  "estimate": {
+    "minutes": 120,
+    "extensionMinutes": 45,
+    "basis": "贯通 progress 核心口径修复 + active-runs 显式开工标记与三源聚合 + Host 脱敏修复与投影 + client.js Tab 重排与全套 Design Tokens CSS 重写 + 全量离线测试与独占 check。",
+    "confidence": "high"
+  },
+  "delivery": {
+    "requireCommit": true,
+    "checkReturn": true,
+    "base": "HEAD"
+  },
+  "output_schema": {
+    "sections": [
+      "一句话结果",
+      "变更文件",
+      "逐条判据结论",
+      "验证证据",
+      "未验证",
+      "自决记录",
+      "需要人工复核",
+      "需要决定",
+      "经验系统交付检查",
+      "本次发现"
+    ],
+    "receipt": "docs/engineering/tasks/交付-PF-TASK-PANEL-V2-01.md",
+    "format": "delivery_receipt",
+    "status_values": [
+      "READY_FOR_REVIEW",
+      "DONE_WITH_UNVERIFIED",
+      "BLOCKED"
+    ],
+    "max_words": 3800
+  },
+  "experience": {
+    "note": "2026-12-24 在仓库根只读执行三源 `lesson suggest --include-kit`（builder + src/core/progress.ts + 兼容；builder + dsh-pf-route-config/client.js + 测试；均 exit 0）：operator.state=ok（entries=12），project 命中 L-001，kit.state=unavailable（/Applications/My_everything/dsh/多Agent动态并行工程启动包/06-通用经验 不存在，未检索，不称无匹配）。选入 OP-002、OP-008、L-001；拒绝 OP-003、OP-009、OP-012。",
+    "candidates": [
+      {
+        "id": "OP-002",
+        "rule": "新增非阻断 warning 前先枚举 stderr 消费者（透传层、“无警告”夹具、空 stderr 断言），给夹具补“显式无”内容再落实现；不要把“不改退出码”当成“无兼容成本”。",
+        "why": "flow progress 与新增 flow task active 在 --json 模式下必须保持 stdout 单行 JSON 与 stderr 严格空，避免破坏 Host JSON.parse 与 json-contract 测试。",
+        "hit": "operator; tag 兼容",
+        "evidence": "operator ledger OP-002；2026-12-24 `lesson suggest --include-kit --role=builder --path=src/core/progress.ts --tag=兼容 --limit=6 --json`"
+      },
+      {
+        "id": "L-001",
+        "rule": "跨入口复用判定时，先加“同一份无记录输入分别跑两个入口”的一致性测试，再考虑抽共享纯函数；只复制条件分支必须可见、可测、可回收。",
+        "why": "unadoptedAuditReceipts 的采纳判定必须与任务完成度的 targets_lead_reviewed 保持单一纯函数一致性，formatDisplayTitle 与路径脱敏也需用一致的离线用例锁定。",
+        "hit": "project; tag 测试",
+        "evidence": "project ledger L-001；2026-12-24 `lesson suggest --include-kit --role=builder --path=dsh-pf-route-config/client.js --tag=测试 --limit=6 --json`"
+      },
+      {
+        "id": "OP-008",
+        "rule": "全量测试门禁必须在独占且无重复进程的负载环境下运行；每次只保留一个全量 check 进程，其余会话先等待或分时复跑，失败时先核对并发进程再归因代码",
+        "why": "须在 lead 授时独占后执行最终 npm run check 并完整保存 pre/mid/post ps 采样原件。",
+        "hit": "operator; tag 测试",
+        "evidence": "operator ledger OP-008；2026-12-24 `lesson suggest --include-kit --role=builder --path=dsh-pf-route-config/client.js --tag=测试 --limit=6 --json`"
+      }
+    ],
+    "rejected": [
+      {
+        "id": "OP-003",
+        "reason": "git hooks 安装路径经验；本任务不操作 git hooks。"
+      },
+      {
+        "id": "OP-009",
+        "reason": "封存临时锁删除顺序经验；active-runs 复用既有 withLock，不涉及封存 manifest 清单。"
+      },
+      {
+        "id": "OP-012",
+        "reason": "预算 reserve/begin/settle 接线经验；本任务不触碰预算账本。"
+      }
+    ]
+  },
+  "doc_impact": {
+    "update": [
+      "dsh-pf-route-config/README.md",
+      "dsh-pf-route-config/docs/DETAIL.md"
+    ],
+    "note": "同步更新两份插件文档的「PF 任务面板」标题、默认进度 Tab、仅当前阶段口径（无全历史入口）、最近 5 条丰富展示、脱敏口径与 flow task active 说明（对应 DOC-01）；设计合同 docs/engineering/plans/next-phase-20261224/PANEL-V2-DESIGN.md 由 lead 冻结于 setup S，不修改根仓 README.md 或 docs/DESIGN.md。"
+  },
+  "decision": {
+    "needs": "lead",
+    "blocking": true,
+    "question": "是否审签 PANEL-V2-DESIGN.md 与本对正式任务（PF-TASK-PANEL-V2-01 + PF-TASK-PANEL-V2-01-AUD），待 scheduler MVP-1 审计收口后冻结 setup S 并派工？",
+    "options": [
+      "A（审签迁入冻结 S 后按单一强耦合 builder 实施，交付 D 后派独立只读审计，采纳合并后由 lead 重启 DSH 验真实 UI）",
+      "B（调整 8 项中的某项口径或视觉规范后再签收）"
+    ],
+    "recommendation": "A：8 条诉求位于同一数据→投影→UI 链路，单 builder 一次性贯通无接口漂移，且与 scheduler MVP-1 写集完全隔离。",
+    "consequence": "签收仅授权离线实现与交付 READY_FOR_REVIEW，不替代独立审计、真实 DSH 重启视觉验收、gate 或 push。"
+  },
+  "authoring": {
+    "seat": "agy neon xhigh",
+    "output_ref": "agy-neon-xhigh/PF-TASK-PANEL-V2-01/v1",
+    "content_sha256": "4450bc9d3b14d3b4f51d362d95b2aff287c8449bace4fa4dfad8d84421e6440c",
+    "waiver": {
+      "approval_ref": "owner-session-2026-12-23-planner-agy-neon-xhigh (负责人2026-12-23会话指示改用 agy neon xhigh 做 planner)",
+      "reason": "负责人 2026-12-23 在会话中明确指示：『之后planner 没有astra了，用agy的neon xhigh做planner吧』。本任务包与任务书由 agy neon xhigh 实际起草，不冒充 Astra，亦不替代 lead 审签、独立审计或 gate。",
+      "substitute": "agy neon xhigh"
+    }
+  }
+}
