@@ -1,0 +1,34 @@
+diff --git a/tests/fixed-layout-custody.test.ts b/tests/fixed-layout-custody.test.ts
+index 7fcddcc..9fbe00b 100644
+--- a/tests/fixed-layout-custody.test.ts
++++ b/tests/fixed-layout-custody.test.ts
+@@ -737,15 +737,18 @@ const HISTORICAL_03_TASK_SHA256 = '948a172c44c8f958d19c82d9b854bcf260ea2c63097d6
+ const HISTORICAL_03_BOOK_SHA256 = '731fab5736fa716d92afb1c5c28bb1860383536774a66bf9f61a54062d2a19f2';
+ const HISTORICAL_01_MANIFEST_PATH = 'docs/engineering/evidence/PF-LAYOUT-01/manifest.json';
+ const HISTORICAL_02_MANIFEST_PATH = 'docs/engineering/evidence/PF-LAYOUT-02/manifest.json';
+-// Reviewed historical digests of the two test inputs migrated by PF-CI-REPAIR-01.
++// Reviewed historical digests of the two test inputs migrated by PF-CI-REPAIR-01,
++// plus src/core/fixed-layout.ts whose PF-CI-REPAIR-02 one-line fix joins the migration set.
+ const HISTORICAL_TEST_SHA256: Readonly<Record<string, string>> = Object.freeze({
++  'src/core/fixed-layout.ts': '53540ad74681f0c57a12309ef2864b8e311ed2cecc3b55f57a0ab3265cf4340a',
+   'tests/fixed-layout.test.ts': '8e271525de24c51847e76001c96b2c6e60a0f0c829d47152bc526cee70cd5ac1',
+   'tests/fixed-layout-init.test.ts': 'b047936964ce30d14dcbeae297c0ca34daa08b47f9e34dec3a561f619d9bc6ea',
+ });
+-// Reviewed new SHA-256 bindings for the migrated 01/02 tests inside private V' only.
++// Reviewed new SHA-256 bindings for the migrated 01/02 tests and the PF-CI-REPAIR-02 source fix inside private V' only.
+ // Never refreshed dynamically from the candidate file at runtime.
+ const MIGRATED_TEST_SHA256: Readonly<Record<string, string>> = Object.freeze({
+-  'tests/fixed-layout.test.ts': 'd6b24a1a9c54da02bd2596b1e1305efb9a30a200f4af902ab6c185a32060e153',
++  'src/core/fixed-layout.ts': 'd6534bf6010664475ce718399a685d12976d1e8a0792c10cb3df7b2de6aa6c2e',
++  'tests/fixed-layout.test.ts': '55c8de458876fc2d0b8456b17bf8ca96de116382110b76c2aa9667e89b9f9612',
+   'tests/fixed-layout-init.test.ts': 'd6c8aab7520778dcafb80ed81d69d9a1d82823ba1a07bbe3b87090affcbc3365',
+ });
+ 
+@@ -1121,6 +1124,7 @@ test('C1: planning-source originals match recorded SHA-256 and the task package
+     sourceSha256: Record<string, string>;
+   };
+   assert.equal(m01.finalSourceDigests['tests/fixed-layout.test.ts'], HISTORICAL_TEST_SHA256['tests/fixed-layout.test.ts']);
++  assert.equal(m01.finalSourceDigests['src/core/fixed-layout.ts'], HISTORICAL_TEST_SHA256['src/core/fixed-layout.ts']);
+   assert.equal(m02.sourceSha256['tests/fixed-layout-init.test.ts'], HISTORICAL_TEST_SHA256['tests/fixed-layout-init.test.ts']);
+ 
+   const inRepo = pkg.planning_source.inputs.filter((item) => !item.name.startsWith('/'));

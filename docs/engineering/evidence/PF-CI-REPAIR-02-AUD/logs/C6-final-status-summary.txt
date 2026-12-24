@@ -1,0 +1,2 @@
+status_paths 109 outside_allowed 0 []
+receipt_present true

@@ -1,0 +1,1 @@
+cmd: node src/cli.ts delivery check --task=docs/engineering/tasks/PF-CI-REPAIR-02.task.json --receipt=docs/engineering/tasks/交付-PF-CI-REPAIR-02.md --base=33bb404c4c55351ec875d81d45cbb6e36f82bb20 --json

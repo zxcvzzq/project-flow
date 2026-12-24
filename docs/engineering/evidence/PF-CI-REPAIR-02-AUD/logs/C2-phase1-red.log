@@ -1,0 +1,93 @@
+✔ runs: a missing ledger exits 0, explains on stderr and returns an empty --json result (582.818583ms)
+✔ runs: newest first by time, equal timestamps reversed file order; human fields complete (552.24375ms)
+✔ runs: --task/--role filter exactly, can combine, and a miss exits 0 (1392.265417ms)
+✔ runs: --limit truncates records but total keeps the filtered count; default is 20 (803.299667ms)
+✔ runs: bad lines count as invalid with a warning; valid records are projected onto AgentRunEntry (546.532791ms)
+✔ runs: invalid --limit and empty filter values exit 2 with usage and no stack trace (1582.662ms)
+✔ runs: a missing directory and unknown flags exit 2; --dir defaults to the current directory (822.321125ms)
+✔ PF-EFF-04: non-git projects resolve to the legacy in-worktree paths (27.416416ms)
+✔ PF-EFF-04: readAgentRunRecords merges legacy in-repo rows with external rows (94.220875ms)
+✔ PF-EFF-04: invalid FLOW_HOME on a git project throws instead of silently dropping rows (75.585584ms)
+✔ PF-EFF-04: an unreadable external ledger throws and never hides the failure (87.109333ms)
+✔ PF-EFF-04: runs CLI on a git project lists legacy and external rows together (358.866708ms)
+✔ PF-EFF-04-FIX C1: git exiting 128 with a non-not-a-repository message fails closed, no in-worktree ledger (339.166292ms)
+✔ PF-EFF-04-FIX C1: an unexpected git exit code surfaces the code and stderr (262.024541ms)
+✔ PF-EFF-04-FIX C1: git missing from PATH fails closed (spawn ENOENT is not "non-git") (72.866375ms)
+✔ PF-EFF-04-FIX C1: a non-executable git binary (EACCES) fails closed (85.706417ms)
+✔ PF-EFF-04-FIX C1: a git probe that exceeds its timeout fails closed (~5s by design) (10085.922291ms)
+✔ PF-EFF-04-FIX C1: a corrupt repository (bogus .git gitdir, empty .git dir) fails closed instead of claiming non-git (37.381875ms)
+✔ PF-CI-REPAIR-02: Git >=2.45 gitfile fatal from a fake git shim fails closed with zero ledger writes (378.311209ms)
+✔ PF-EFF-04-FIX C2: a genuine non-git scratch directory still resolves to the legacy in-worktree paths (10.110708ms)
+✔ PF-EFF-04-FIX C2: a normal git worktree still resolves to the external per-project ledger (68.534125ms)
+✔ PF-EFF-04-FIX2 C1: an emptied ancestor .git (real corruption) fails closed from a subdirectory, both readers (105.759833ms)
+✔ PF-EFF-04-FIX2 C1: an unreadable ancestor .git (chmod 000) fails closed from a subdirectory (96.860625ms)
+✔ PF-EFF-04-FIX2 C1: a fake git shim reproducing the canonical message fails closed while an ancestor .git is visible (295.433333ms)
+✔ PF-EFF-04-FIX2 C1: a nested subdirectory of a genuine non-git scratch tree keeps the legacy in-worktree paths (10.335375ms)
+✔ PF-EFF-04-FIX2 C1: a subdirectory of a healthy repository still resolves to the external ledger (103.532833ms)
+✔ PF-EFF-04-FIX3 C1: a symlink alias into a corrupt clone root fails closed on both readers (104.891458ms)
+✔ PF-EFF-04-FIX3 C1: a corrupt .git visible only on the logical side of an alias still fails closed (97.725458ms)
+✔ PF-EFF-04-FIX3 C2: a healthy repository subdirectory reached through a symlink keeps the external partition (101.570459ms)
+✔ PF-EFF-04-FIX3 C2: a genuine non-git directory reached through a symlink keeps the legacy in-worktree paths (8.27725ms)
+✔ PF-RUN-FACTS-01 C1: temp clone with two worktrees, two runs (one two-candidate); key-by-key readback and legacy v1 compatibility (1005.600417ms)
+✔ PF-RUN-FACTS-01 C2: an interrupted process leaves only the started row; read models report partial, never completed (1187.736791ms)
+✔ PF-RUN-FACTS-01 C2: an unwritable agent-run ledger produces explicit write diagnostics and no fabricated row (382.492792ms)
+✔ PF-RUN-FACTS-01 repair: CLI collapses exact attempts within one ledger without rewriting it (266.403083ms)
+✔ PF-RUN-FACTS-01 repair-0805: public JSON exposes conflicting physical source lines in either input order (2025.376125ms)
+✔ PF-TOKEN-01: synthetic local Codex observation is carried by run and runs without changing the public envelope (1072.425417ms)
+✔ C1 registry: 122 original rows, policy/role validation, 92 resolvable / 30 describe-only, copies and contract (3.393917ms)
+✔ C2 positive paths: all 92 resolvable rows round-trip, stable repeats, boundaries and required examples (8.192083ms)
+✔ C3 generator negatives: raw invalid names, types, ranges, reserved slots and describe-only refusals (1.667167ms)
+✔ C3 classifier negatives: raw checks before normalization, boundaries, reserved names and mismatch (0.536709ms)
+✔ C3 matched directory negatives without trailing slash preserve invalid reasons (0.262709ms)
+✔ C4 real temp non-bare Git: four start positions, linked worktree identity and existing APIs (2445.07025ms)
+✖ C5 real failures and controllable probe doubles fail closed and name a stage and reason (156.553666ms)
+✔ C6 isolation: pure import/locator leave trees, git metadata, sentinels and directories byte-identical (1281.072625ms)
+✔ C7 independent temp restore: removing only this slice leaves baseline S byte-identical (10102.984792ms)
+✔ C1/C2: flow help discovers role-view and the opt-in prompt flags; role-view help is offline (818.056667ms)
+✔ C2: role-view compile writes exact core view bytes; --json has key fields; check passes (545.482833ms)
+✔ C2: role-view exit codes, --json failures, no partial out, overwrite refusal and tampered view drift (1849.697834ms)
+✔ C3/C5: dispatch full prompt matches the pre-change baseline byte-for-byte; invalid flags fail (1894.689125ms)
+✔ C3: dispatch role-view prompt equals compileRoleView bytes on stdout and --out (538.223875ms)
+✔ C3: dispatch role-view rejects task/book/role/identity mismatches before writing or overwriting --out (2651.819917ms)
+✔ C4: run role-view sends the exact view bytes on fake stdin and succeeds (397.546625ms)
+✔ C4: run role-view --dry-run validates and previews role-view with zero process or ledger writes (341.96175ms)
+✔ C4: run role-view bad mode/missing contract/mismatch/legacy stop at exit 2 before attempt or ledger (1899.795083ms)
+✔ C4: --managed rejects --prompt-format/--exec-contract before accepting a job (246.811625ms)
+✔ C5: default run (no new flags) and explicit full match the pre-change dry-run bytes (513.282542ms)
+✔ C5: hostedtoolcache node path reproduces the CI hash then normalizes to the baseline (285.259208ms)
+ℹ tests 57
+ℹ suites 0
+ℹ pass 56
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 25254.596917
+
+✖ failing tests:
+
+test at tests/fixed-layout.test.ts:657:1
+✖ C5 real failures and controllable probe doubles fail closed and name a stage and reason (156.553666ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'GIT_PROBE_FAILED'
+  - 'NOT_A_REPOSITORY'
+  
+      at TestContext.<anonymous> (file:///private/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/pf-ci-aud-c2-phase1-repo.xNbPUO/tests/fixed-layout.test.ts:698:10)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'GIT_PROBE_FAILED',
+    expected: 'NOT_A_REPOSITORY',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+real 25.30
+user 41.09
+sys 16.98

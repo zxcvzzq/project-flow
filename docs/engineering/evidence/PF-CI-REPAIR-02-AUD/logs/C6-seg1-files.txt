@@ -1,0 +1,7 @@
+M	.github/workflows/ci.yml
+M	docs/RUNBOOK.md
+M	package.json
+M	src/core/fixed-layout.ts
+M	tests/agent-runs.test.ts
+M	tests/fixed-layout.test.ts
+M	tests/role-view-wiring.test.ts

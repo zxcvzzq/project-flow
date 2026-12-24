@@ -1,0 +1,4 @@
+cmd: (cd D_CI && /usr/bin/time -p npm run typecheck)
+cmd: (cd D_CI && /usr/bin/time -p npm run docs:check)
+cmd: git archive D_CI | tar -x -C $TMP; ln -s D_CI/node_modules $TMP/node_modules; cd $TMP && /usr/bin/time -p npm run build
+retry: link archive copy node_modules -> main worktree node_modules (same lockfile); cd $TMP && /usr/bin/time -p npm run build

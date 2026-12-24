@@ -1,0 +1,5 @@
+A	docs/engineering/plans/next-phase-20261224/CI-REPAIR-02-SCOPE-AMENDMENT.md
+M	docs/engineering/tasks/PF-CI-REPAIR-02-AUD.task.json
+M	docs/engineering/tasks/PF-CI-REPAIR-02.task.json
+M	"docs/engineering/tasks/\344\273\273\345\212\241\344\271\246-PF-CI-REPAIR-02-AUD.md"
+M	"docs/engineering/tasks/\344\273\273\345\212\241\344\271\246-PF-CI-REPAIR-02.md"

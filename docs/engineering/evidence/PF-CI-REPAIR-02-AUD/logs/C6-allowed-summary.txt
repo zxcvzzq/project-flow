@@ -1,0 +1,14 @@
+union_files 96
+outside_allowed 0 []
+by_allowed_category {
+  ".github/workflows/ci.yml": 1,
+  "docs/RUNBOOK.md": 1,
+  "package.json": 1,
+  "src/core/fixed-layout.ts": 1,
+  "tests/agent-runs.test.ts": 1,
+  "tests/fixed-layout.test.ts": 1,
+  "tests/role-view-wiring.test.ts": 1,
+  "docs/engineering/evidence/PF-CI-REPAIR-02/**": 87,
+  "docs/engineering/tasks/交付-PF-CI-REPAIR-02.md": 1,
+  "tests/fixed-layout-custody.test.ts": 1
+}

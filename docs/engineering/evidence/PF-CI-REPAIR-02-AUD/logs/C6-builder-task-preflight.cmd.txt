@@ -1,0 +1,1 @@
+cmd: node src/cli.ts task preflight --task=docs/engineering/tasks/PF-CI-REPAIR-02.task.json --json

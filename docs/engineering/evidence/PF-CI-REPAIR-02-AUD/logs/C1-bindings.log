@@ -1,0 +1,45 @@
+
+$ git -C /Applications/My_everything/dsh/project-flow rev-parse HEAD HEAD^{tree}
+6edf316629f298c1388ba80108428ede0d45e8e9
+851897a1e3bd25138711352ef63f7a4d8ca8e0b2
+[exit=0]
+
+$ git -C /Applications/My_everything/dsh/project-flow/.worktrees/pf-ci-repair-02-aud rev-parse HEAD HEAD^{tree}
+287c96e36469e09ea7728f60385ced54155257b1
+9a550ea40fbd36dddf92873430c1f695402f1ee8
+[exit=0]
+
+$ git -C /Applications/My_everything/dsh/project-flow/.worktrees/pf-ci-repair-02-aud status --porcelain=v1
+[exit=0]
+
+$ git -C /Applications/My_everything/dsh/project-flow/.worktrees/pf-ci-repair-02-aud rev-parse --show-toplevel
+/Applications/My_everything/dsh/project-flow/.worktrees/pf-ci-repair-02-aud
+[exit=0]
+
+$ git -C /Applications/My_everything/dsh/project-flow rev-parse a561b5fcf509dc3b0b2b52840907a01df9f4ccf3 a21708f7016e2d4a8c4efa23a0ffeb14c2fe6e83 33bb404c4c55351ec875d81d45cbb6e36f82bb20 287c96e36469e09ea7728f60385ced54155257b1
+a561b5fcf509dc3b0b2b52840907a01df9f4ccf3
+a21708f7016e2d4a8c4efa23a0ffeb14c2fe6e83
+33bb404c4c55351ec875d81d45cbb6e36f82bb20
+287c96e36469e09ea7728f60385ced54155257b1
+[exit=0]
+merge-base --is-ancestor a561b5fcf509dc3b0b2b52840907a01df9f4ccf3 a21708f7016e2d4a8c4efa23a0ffeb14c2fe6e83
+[exit=0]
+merge-base --is-ancestor a21708f7016e2d4a8c4efa23a0ffeb14c2fe6e83 33bb404c4c55351ec875d81d45cbb6e36f82bb20
+[exit=0]
+merge-base --is-ancestor 33bb404c4c55351ec875d81d45cbb6e36f82bb20 287c96e36469e09ea7728f60385ced54155257b1
+[exit=0]
+merge-base --is-ancestor D_CI main (expect nonzero: not merged)
+[exit=1]
+
+$ git -C /Applications/My_everything/dsh/project-flow branch -a --contains 287c96e36469e09ea7728f60385ced54155257b1
++ pf-ci-repair-02
+[exit=0]
+
+$ git -C /Applications/My_everything/dsh/project-flow log --format=%H %P %s --ancestry-path a561b5fcf509dc3b0b2b52840907a01df9f4ccf3..287c96e36469e09ea7728f60385ced54155257b1
+287c96e36469e09ea7728f60385ced54155257b1 9cce6d47f3f3cee012bc0ce894072570195fe087 fix(ci): PF-CI-REPAIR-02 finalize evidence and receipt after exclusive full check
+9cce6d47f3f3cee012bc0ce894072570195fe087 33bb404c4c55351ec875d81d45cbb6e36f82bb20 fix(ci): PF-CI-REPAIR-02 v2 candidate (custody hash sync, evidence, receipt; pre-fullcheck)
+33bb404c4c55351ec875d81d45cbb6e36f82bb20 a21708f7016e2d4a8c4efa23a0ffeb14c2fe6e83 chore(pf): amend CI repair scope for custody digest migration
+a21708f7016e2d4a8c4efa23a0ffeb14c2fe6e83 a561b5fcf509dc3b0b2b52840907a01df9f4ccf3 fix(ci): PF-CI-REPAIR-02 static candidate (pre-test)
+[exit=0]
+protected diff:
+diff_exit=0 bytes=       0
