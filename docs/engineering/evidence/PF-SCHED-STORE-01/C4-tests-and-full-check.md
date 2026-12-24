@@ -1,0 +1,60 @@
+# C4 — 多进程并发测试、先红后绿与 OP-008 独占全量门禁
+
+- 任务：PF-SCHED-STORE-01（builder）
+- 测试文件：`tests/scheduler-store.test.ts`（37 个独立 `test(...)`，无外部网络/模型/依赖）
+- 冻结基线：`a4d4fd12587f3dc79acca049d9c86b40494d1a41`
+
+## 1. 先红（模块未实现，测试已落盘）
+
+原件：`docs/engineering/evidence/PF-SCHED-STORE-01/red-before.log`
+
+```
+# date: 2026-12-24T13:54:54Z
+# command: node --test tests/scheduler-store.test.ts
+Error [ERR_MODULE_NOT_FOUND]: Cannot find module '.../src/core/scheduler-store.ts'
+✖ tests/scheduler-store.test.ts
+ℹ tests 1 / pass 0 / fail 1
+exit code: 1
+```
+
+## 2. 后绿（同一测试文件，补上实现后）
+
+原件：`docs/engineering/evidence/PF-SCHED-STORE-01/green-scheduler-store.log`、`green-targeted.log`
+
+```bash
+$ node --test tests/scheduler-store.test.ts
+ℹ tests 37
+ℹ pass 37
+ℹ fail 0
+exit code: 0
+
+$ node --test tests/scheduler-store.test.ts tests/lock.test.ts tests/atomic.test.ts tests/job-journal.test.ts
+ℹ tests 73
+ℹ pass 73
+ℹ fail 0
+exit code: 0
+
+$ npm run typecheck
+exit code: 0   # typecheck.log
+
+$ npm run docs:check
+文档校验通过（启动包 v4.6，工具 0.1.0）。
+exit code: 0   # docs-check.log
+```
+
+测试覆盖（按判据）：
+
+- C1：18 个 test（初始化/重复初始化/未初始化 open、追加顺序、canonical payload 幂等不重写、EVENT_CONFLICT、CAS_CONFLICT、截断尾行/中间损坏/seq 断号行号定位、损坏后 append 零写入、原子快照/升级单无 `.tmp-` 残留、非法输入、LOCK_BUSY）。
+- C2：7 个 test（0o600 租约文件与字段、重复 claim LEASE_CONFLICT、错 token renew/release 拒绝、正确 token 延长/删除、list 排序、inspect 死 PID/过期/两者与纯观测不删文件）。
+- C3：11 个 test（0o600 O_EXCL 建锁、live/异 UID/未满 300s 争夺、死 PID 同 UID 满 300s 回收并记录 reclaimedStale、损坏锁拒绝且不删、外部测试进程探测拒绝、错 token 释放拒绝、inspect 三态、**双子进程文件屏障真实互斥争用**）。
+- C4：2 个 test（**6 个子进程文件屏障同时 appendEvent，同一 expectedStateVersion=0：恰 1 胜者 appended、5 个 CAS_CONFLICT、账本 1 行且 readEvents 零损坏**；`scheduler-store.ts` 零交叉导入守卫，仅允许 node 内置 + lock.ts/atomic.ts/job-journal.ts）。
+
+## 3. 定向回归（含相邻只读模块）
+
+`green-targeted.log`：`node --test tests/scheduler-store.test.ts tests/lock.test.ts tests/atomic.test.ts tests/job-journal.test.ts` → 73 tests / 73 pass / 0 fail，exit 0。未改 `lock.ts` / `atomic.ts` / `job-journal.ts`。
+
+## 4. OP-008 独占全量门禁（`/usr/bin/time -p npm run check`）
+
+按 lead 派工绑定的 OP-008 串行协调：实现、定向测试、typecheck、docs:check、写集检查后先提交候选 D，向 lead 发送 `READY_FOR_FULLCHECK PF-SCHED-STORE-01 D=<sha>` 并停等；收到 `RUN_FULLCHECK PF-SCHED-STORE-01` 后再独占执行一次全量 check，pre/mid/post `ps` 采样与日志在本文件后续段落及 `full-check.log` / `ps-pre.txt` / `ps-mid.txt` / `ps-post.txt` 落仓。
+
+状态：待 lead 授权（候选 D 已提交后更新本节）。
