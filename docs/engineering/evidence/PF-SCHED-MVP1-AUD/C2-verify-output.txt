@@ -1,0 +1,153 @@
+[imports] src/core/scheduler.ts :: import { createHash } from 'node:crypto'; | import { classifyPathDeclaration, matchPathDeclaration, normalizePath } from './glob.ts'; | import type { PathDeclarationKind } from './glob.ts';
+[imports] src/core/scheduler-router.ts :: import { DEFAULT_AUTH_PATTERNS, DEFAULT_QUOTA_PATTERNS, classifyFailure } from './models.ts'; | import { decide } from './run-continue.ts'; | import type { ContinueDecision, RunContinueState, RunObservation } from './run-continue.ts'; | import { SCHED_ESCALATION_KIND, SchedulerCoreError } from './scheduler.ts'; | import type {
+{
+  "pass": 29,
+  "fail": 0,
+  "checks": [
+    {
+      "id": "C2-static-src/core/scheduler.ts",
+      "ok": true,
+      "detail": "forbidden tokens=[] badImports=0"
+    },
+    {
+      "id": "C2-static-src/core/scheduler-router.ts",
+      "ok": true,
+      "detail": "forbidden tokens=[] badImports=0"
+    },
+    {
+      "id": "C2-init-exit",
+      "ok": true,
+      "detail": "exit=0 stderr="
+    },
+    {
+      "id": "C2-init-5-exit",
+      "ok": true,
+      "detail": "exit=0"
+    },
+    {
+      "id": "C2-enqueue-missing-approvalRef",
+      "ok": true,
+      "detail": "exit=2 error={\"code\":\"INVALID_ARGUMENTS\",\"message\":\"invalid enqueue manifest: approvalRef must be a non-empty string\",\"path\":\"/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/pf-aud-c2-base-iKYaeP/m-no-approval.json\"}"
+    },
+    {
+      "id": "C2-enqueue-missing-approvalRef-nowrite",
+      "ok": true,
+      "detail": "state unchanged"
+    },
+    {
+      "id": "C2-enqueue-plan-sha-mismatch",
+      "ok": true,
+      "detail": "exit=1 failed=[\"approval_and_plan_hash:PLAN_HASH_MISMATCH\"]"
+    },
+    {
+      "id": "C2-enqueue-plan-sha-nowrite",
+      "ok": true,
+      "detail": "state unchanged"
+    },
+    {
+      "id": "C2-enqueue-missing-audit-pair-empty",
+      "ok": true,
+      "detail": "exit=2 error={\"code\":\"INVALID_ARGUMENTS\",\"message\":\"invalid enqueue manifest: auditPairs must not be empty\",\"path\":\"/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/pf-aud-c2-base-iKYaeP/m-no-audit-pair.json\"}"
+    },
+    {
+      "id": "C2-enqueue-missing-audit-pair-nowrite",
+      "ok": true,
+      "detail": "state unchanged"
+    },
+    {
+      "id": "C2-enqueue-partial-audit-pair",
+      "ok": true,
+      "detail": "exit=1 failed=[\"audit_pair_coverage:UNCOVERED_AUDIT_TARGET\",\"audit_pair_coverage:UNCOVERED_AUDIT_TARGET\"]"
+    },
+    {
+      "id": "C2-enqueue-partial-audit-pair-nowrite",
+      "ok": true,
+      "detail": "state unchanged"
+    },
+    {
+      "id": "C2-enqueue-dryrun",
+      "ok": true,
+      "detail": "exit=0 state unchanged"
+    },
+    {
+      "id": "C2-enqueue-real",
+      "ok": true,
+      "detail": "exit=0 stateVersion=2 conflicts=[\"B1~B3\"]"
+    },
+    {
+      "id": "C2-enqueue-conflict-edge-b1-b3",
+      "ok": true,
+      "detail": "edges=[{\"taskA\":\"B1\",\"taskB\":\"B3\",\"overlappingRules\":[{\"pathA\":\"src/b1.ts\",\"pathB\":\"src/b1.ts\",\"reason\":\"overlaps at witness path \\\"src/b1.ts\\\" (exact x exact)\"}]}]"
+    },
+    {
+      "id": "C2-replay-byte-identical",
+      "ok": true,
+      "detail": "stateVersion=2 sha256=0ea9a0e41641cc61ffe79de295ed0b3fdd5de4fe5b399d97998795cf6d013f7f"
+    },
+    {
+      "id": "C2-status-equals-replay",
+      "ok": true,
+      "detail": "status=2 replay=2"
+    },
+    {
+      "id": "C2-detectWriteSetConflicts",
+      "ok": true,
+      "detail": "[\"B1~B3\"]"
+    },
+    {
+      "id": "C2-select-initial",
+      "ok": true,
+      "detail": "selected=[\"B1\",\"B2\"]"
+    },
+    {
+      "id": "C2-select-after-B1",
+      "ok": true,
+      "detail": "selected=[\"B2\"]"
+    },
+    {
+      "id": "C2-B3-blocked-writeset",
+      "ok": true,
+      "detail": "error=WRITE_SET_CONFLICT"
+    },
+    {
+      "id": "C2-select-after-B1-B2-cap2",
+      "ok": true,
+      "detail": "selected=[]"
+    },
+    {
+      "id": "C2-default-maxParallel=2",
+      "ok": true,
+      "detail": "value=2"
+    },
+    {
+      "id": "C2-cap4-accepted-5-rejected",
+      "ok": true,
+      "detail": "fourOk=true fiveErr=INVALID_CONFIG"
+    },
+    {
+      "id": "C2-select-cap4",
+      "ok": true,
+      "detail": "selected=[\"B1\",\"B2\",\"B3\",\"B4\"]"
+    },
+    {
+      "id": "C2-enqueue-cycle-created-or-rejected",
+      "ok": true,
+      "detail": "init_exit=0 init_error=undefined"
+    },
+    {
+      "id": "C2-enqueue-cycle",
+      "ok": true,
+      "detail": "exit=2 error={\"code\":\"DAG_CYCLE\",\"message\":\"task dependency graph contains a cycle\"}"
+    },
+    {
+      "id": "C2-enqueue-wildcard-created-or-rejected",
+      "ok": true,
+      "detail": "init_exit=0 init_error=undefined"
+    },
+    {
+      "id": "C2-enqueue-middle-wildcard",
+      "ok": true,
+      "detail": "exit=1 error={\"code\":\"ENQUEUE_GATE_REJECTED\",\"message\":\"enqueue preflight checks failed: task_preflight:UNSUPPORTED_PATH_DECLARATION unsupported path declaration `src/*/mid.ts`: middle wildcards such as `tool*.ts` or `src/*.ts` are never matched; use an exact path, `<dir>/**`, `<dir>/*` or a trailing `*`\"} failed=[\"task_preflight:UNSUPPORTED_PATH_DECLARATION\"]"
+    }
+  ]
+}

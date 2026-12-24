@@ -1,0 +1,72 @@
+[allowed CORE] ["src/core/scheduler.ts","src/core/scheduler-router.ts","tests/scheduler-core.test.ts","docs/engineering/evidence/PF-SCHED-CORE-01/**","docs/engineering/tasks/交付-PF-SCHED-CORE-01.md"]
+[allowed STORE] ["src/core/scheduler-store.ts","tests/scheduler-store.test.ts","docs/engineering/evidence/PF-SCHED-STORE-01/**","docs/engineering/tasks/交付-PF-SCHED-STORE-01.md"]
+[allowed BRIDGE] ["src/core/scheduler-bridge.ts","src/commands/scheduler-exec.ts","tests/scheduler-bridge.test.ts","docs/engineering/evidence/PF-SCHED-BRIDGE-01/**","docs/engineering/tasks/交付-PF-SCHED-BRIDGE-01.md"]
+[allowed CLI] ["src/commands/scheduler.ts","src/cli.ts","tests/scheduler-e2e.test.ts","docs/engineering/evidence/PF-SCHED-CLI-01/**","docs/engineering/tasks/交付-PF-SCHED-CLI-01.md"]
+[counts] {"total":119,"source":["src/cli.ts","src/commands/scheduler-exec.ts","src/commands/scheduler.ts","src/core/scheduler-bridge.ts","src/core/scheduler-router.ts","src/core/scheduler-store.ts","src/core/scheduler.ts"],"tests":["tests/scheduler-bridge.test.ts","tests/scheduler-core.test.ts","tests/scheduler-e2e.test.ts","tests/scheduler-store.test.ts"],"receipts":["docs/engineering/tasks/交付-PF-SCHED-BRIDGE-01.md","docs/engineering/tasks/交付-PF-SCHED-CLI-01.md","docs/engineering/tasks/交付-PF-SCHED-CORE-01.md","docs/engineering/tasks/交付-PF-SCHED-STORE-01.md"],"evidenceCount":104,"mods":["src/cli.ts"]}
+[mode-mismatch sample] []
+{
+  "pass": 12,
+  "fail": 0,
+  "checks": [
+    {
+      "id": "C7-all-changes-within-builder-allowed-paths-union",
+      "ok": true,
+      "detail": "outside=[]"
+    },
+    {
+      "id": "C7-exactly-6-source-4-tests",
+      "ok": true,
+      "detail": "newSource=6 modSource=1 tests=4"
+    },
+    {
+      "id": "C7-only-existing-modified-is-src-cli-ts",
+      "ok": true,
+      "detail": "[{\"st\":\"M\",\"path\":\"src/cli.ts\",\"owners\":[\"CLI\"]}]"
+    },
+    {
+      "id": "C7-exactly-4-builder-receipts-and-evidence-dirs",
+      "ok": true,
+      "detail": "receipts=[\"docs/engineering/tasks/交付-PF-SCHED-BRIDGE-01.md\",\"docs/engineering/tasks/交付-PF-SCHED-CLI-01.md\",\"docs/engineering/tasks/交付-PF-SCHED-CORE-01.md\",\"docs/engineering/tasks/交付-PF-SCHED-STORE-01.md\"] evidence=104"
+    },
+    {
+      "id": "C7-protected-files-untouched",
+      "ok": true,
+      "detail": "touched=[]"
+    },
+    {
+      "id": "C7-package-json-and-contract-blob-identical",
+      "ok": true,
+      "detail": "packageSame=true contractSame=true"
+    },
+    {
+      "id": "C7-raw-diff-only-regular-100644-files",
+      "ok": true,
+      "detail": "bad=[] rawCount=119"
+    },
+    {
+      "id": "C7-no-new-binary-blob",
+      "ok": true,
+      "detail": "nul=[]"
+    },
+    {
+      "id": "C7-no-symlinks",
+      "ok": true,
+      "detail": "no 120000 modes"
+    },
+    {
+      "id": "C7-git-diff-check-exit-0",
+      "ok": true,
+      "detail": "exit=0 stdout=\"\" stderr=\"\""
+    },
+    {
+      "id": "C7-no-new-dependencies",
+      "ok": true,
+      "detail": "package.json blob identical"
+    },
+    {
+      "id": "C7-worktree-clean-at-D",
+      "ok": true,
+      "detail": "HEAD=9b7e38ba45578124ebeb9ab78c8fc3c6b24c77df"
+    }
+  ]
+}

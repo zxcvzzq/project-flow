@@ -1,0 +1,165 @@
+[tick-dry] {"exit":0,"keys":["schemaVersion","ok","command","activePolls","dryRun","batchStatus","actions","dispatched","escalated","outboxPaths","stateVersion","summary"],"dispatched":0,"dryRun":true}
+[claimed-dry] {"tick":0,"dispatched":1,"recoverDry":1,"recoveredQuarantined":1}
+[escalations] [{"id":"esc-batch-c5-A1-lead_adoption_required-9","taskId":"A1","trigger":"lead_adoption_required","target":"lead"},{"id":"esc-batch-c5-B1-lead_adoption_required-11","taskId":"B1","trigger":"lead_adoption_required","target":"lead"}]
+[json-purity] {"init":0,"enqueue":0,"status":0,"tick":0,"tick-dry-run":0,"feedback":0,"feedback-audit":0,"escalate":0,"recover":0,"cancel":0}
+{
+  "pass": 31,
+  "fail": 0,
+  "checks": [
+    {
+      "id": "C5-fixture-init-json-clean",
+      "ok": true,
+      "detail": "exit=0"
+    },
+    {
+      "id": "C5-zero-write-fresh-all-four",
+      "ok": true,
+      "detail": "stateEqual=true repoEqual=true"
+    },
+    {
+      "id": "C5-zero-write-fresh-exits",
+      "ok": true,
+      "detail": "status=0 enqueueDry=0 tickDry=0 recoverDry=0"
+    },
+    {
+      "id": "C5-dryrun-activePolls-zero",
+      "ok": true,
+      "detail": "all activePolls 0"
+    },
+    {
+      "id": "C5-fixture-enqueue-json-clean",
+      "ok": true,
+      "detail": "exit=0"
+    },
+    {
+      "id": "C5-zero-write-enqueued-three",
+      "ok": true,
+      "detail": "stateEqual=true repoEqual=true"
+    },
+    {
+      "id": "C5-zero-write-enqueued-exits",
+      "ok": true,
+      "detail": "status=0 tickDry=0 recoverDry=0"
+    },
+    {
+      "id": "C5-zero-write-claimed-three",
+      "ok": true,
+      "detail": "stateEqual=true repoEqual=true"
+    },
+    {
+      "id": "C5-zero-write-claimed-exits",
+      "ok": true,
+      "detail": "status=0 tickDry=0 recoverDry=0 recoverReclaimed=1"
+    },
+    {
+      "id": "C5-json-init",
+      "ok": true,
+      "detail": "exit=0 stdoutLines=1 stderr=\"\" errCode="
+    },
+    {
+      "id": "C5-json-enqueue",
+      "ok": true,
+      "detail": "exit=0 stdoutLines=1 stderr=\"\" errCode="
+    },
+    {
+      "id": "C5-json-status",
+      "ok": true,
+      "detail": "exit=0 stdoutLines=1 stderr=\"\" errCode="
+    },
+    {
+      "id": "C5-json-tick",
+      "ok": true,
+      "detail": "exit=0 stdoutLines=1 stderr=\"\" errCode="
+    },
+    {
+      "id": "C5-json-tick-dry-run",
+      "ok": true,
+      "detail": "exit=0 stdoutLines=1 stderr=\"\" errCode="
+    },
+    {
+      "id": "C5-json-feedback",
+      "ok": true,
+      "detail": "exit=0 stdoutLines=1 stderr=\"\" errCode=recorded"
+    },
+    {
+      "id": "C5-json-feedback-audit",
+      "ok": true,
+      "detail": "exit=0 stdoutLines=1 stderr=\"\" errCode=recorded"
+    },
+    {
+      "id": "C5-json-escalate",
+      "ok": true,
+      "detail": "exit=0 stdoutLines=1 stderr=\"\" errCode="
+    },
+    {
+      "id": "C5-json-recover",
+      "ok": true,
+      "detail": "exit=0 stdoutLines=1 stderr=\"\" errCode="
+    },
+    {
+      "id": "C5-json-cancel",
+      "ok": true,
+      "detail": "exit=0 stdoutLines=1 stderr=\"\" errCode="
+    },
+    {
+      "id": "C5-all-eight-commands-covered",
+      "ok": true,
+      "detail": "covered=init,enqueue,tick,feedback,status,escalate,recover,cancel"
+    },
+    {
+      "id": "C5-json-enqueue-dry-after-enqueued",
+      "ok": true,
+      "detail": "exit=1 error=\"ENQUEUE_GATE_REJECTED\""
+    },
+    {
+      "id": "C5-arg-error-init",
+      "ok": true,
+      "detail": "exit=2 ok=false code=MISSING_REQUIRED_FLAG stderr=\"\""
+    },
+    {
+      "id": "C5-arg-error-enqueue",
+      "ok": true,
+      "detail": "exit=2 ok=false code=MISSING_REQUIRED_FLAG stderr=\"\""
+    },
+    {
+      "id": "C5-arg-error-tick",
+      "ok": true,
+      "detail": "exit=2 ok=false code=MISSING_REQUIRED_FLAG stderr=\"\""
+    },
+    {
+      "id": "C5-arg-error-feedback",
+      "ok": true,
+      "detail": "exit=2 ok=false code=MISSING_REQUIRED_FLAG stderr=\"\""
+    },
+    {
+      "id": "C5-arg-error-status",
+      "ok": true,
+      "detail": "exit=2 ok=false code=MISSING_REQUIRED_FLAG stderr=\"\""
+    },
+    {
+      "id": "C5-arg-error-escalate",
+      "ok": true,
+      "detail": "exit=2 ok=false code=MISSING_REQUIRED_FLAG stderr=\"\""
+    },
+    {
+      "id": "C5-arg-error-recover",
+      "ok": true,
+      "detail": "exit=2 ok=false code=MISSING_REQUIRED_FLAG stderr=\"\""
+    },
+    {
+      "id": "C5-arg-error-cancel",
+      "ok": true,
+      "detail": "exit=2 ok=false code=MISSING_REQUIRED_FLAG stderr=\"\""
+    },
+    {
+      "id": "C5-arg-error-unknown-flag",
+      "ok": true,
+      "detail": "exit=2 error={\"code\":\"INVALID_ARGUMENTS\",\"message\":\"unknown flag: --bogus\"}"
+    },
+    {
+      "id": "C5-arg-error-invalid-json",
+      "ok": true,
+      "detail": "exit=2 error={\"code\":\"INVALID_JSON\",\"message\":\"enqueue manifest is not valid JSON: Expected property name or '}' in JSON at position 1 (line 1 column 2)\",\"path\":\"/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/pf-aud-c5-KOsAjA/broken.json\"}"
+    }
+  ]
+}

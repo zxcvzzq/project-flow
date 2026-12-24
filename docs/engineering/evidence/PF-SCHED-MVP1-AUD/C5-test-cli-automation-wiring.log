@@ -1,0 +1,39 @@
+✔ C2 help: flow help lists all five automation entry points and keeps legacy usage lines (237.49225ms)
+✔ C2 help: flow help delivery prints the delivery usage (239.337708ms)
+✔ C2 help: flow help contract prints the contract usage (242.419292ms)
+✔ C2 help: flow help receipt prints the receipt usage (236.108208ms)
+✔ C2 help: flow task preflight --help and its aliases exit 0 without writing (706.5365ms)
+✔ C2 help: flow evidence manifest --help and its aliases exit 0 without writing (1185.530792ms)
+✔ C2 chain A: flow contract compile then check both exit 0 (764.836917ms)
+✔ C2 chain A: flow role-view compile accepts the flow contract compiled output (675.773625ms)
+✔ C2 chain A: flow dispatch --prompt-format=role-view prompt bytes equal the role view file (927.695292ms)
+✔ C2 chain B: flow task preflight passes a frozen read-only script check without executing it (362.702583ms)
+✔ C2 chain B: flow receipt skeleton writes the deterministic 待填 skeleton (348.440583ms)
+✔ C2 chain B: filled and committed receipt passes flow receipt check (620.783709ms)
+✔ C2 chain B: flow delivery check --base=<S> exits 0 on the committed receipt and reports all four steps (758.785458ms)
+✔ C2 manifest: create is byte-identical across two runs and verify exits 0 (715.748083ms)
+✔ C2 manifest: a tampered file makes verify exit 1 with SHA256_MISMATCH (476.347125ms)
+✔ C2 manifest: a deleted file makes verify exit 1 with MISSING_FILE (475.278833ms)
+✔ C2 manifest: an extra file makes verify exit 1 with EXTRA_FILE (477.023583ms)
+✔ C2 negative: flow delivery check exits 2 on usage input and exit 1 on a mechanical failure (1228.694625ms)
+✔ C2 negative: flow task preflight exits 2 on input error and exit 1 on a frozen sha mismatch (826.559875ms)
+✔ C2 negative: flow evidence manifest exits 2 on a missing subcommand (464.376792ms)
+✔ C2 negative: flow contract exits 2 on usage input and exit 1 on a tampered contract (1218.329667ms)
+✔ C2 negative: flow receipt exits 2 on overwrite refusal and exit 1 on placeholders (1182.984417ms)
+✔ C2/L-001: flow delivery check equals standalone task validate, receipt helper, check-return and git (1441.666333ms)
+✔ C2/L-001: flow contract compile bytes and check findings equal node src/tools/exec-contract.ts (1073.579625ms)
+✔ C2/L-001: flow receipt skeleton bytes and check findings equal node src/tools/receipt-helper.ts (788.33275ms)
+✔ C3/OP-002: flow version --json keeps the existing schemaVersion 1 object (233.193541ms)
+✔ C3/OP-002: flow brief output and warnings on the existing fixture match the pre-wiring baseline (234.329625ms)
+✔ C3/OP-002: flow dispatch default full prompt and warnings match the pre-wiring baseline (475.556583ms)
+✔ C3/OP-002: flow task new then task validate keep their JSON contract (638.286625ms)
+✔ C3/OP-002: flow evidence add/list/verify keep the existing JSON envelopes (705.164125ms)
+✔ C3/OP-002: flow check-return keeps its exit 0 JSON report for the committed receipt (727.036666ms)
+ℹ tests 31
+ℹ suites 0
+ℹ pass 31
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 20905.562875

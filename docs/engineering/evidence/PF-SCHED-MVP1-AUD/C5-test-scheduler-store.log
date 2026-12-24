@@ -1,0 +1,45 @@
+✔ C1 exports schema version, stale threshold and all 11 stable error codes (0.742292ms)
+✔ C1 initSchedulerStore writes meta.json and the optional initial event (4.790834ms)
+✔ C1 initSchedulerStore without initialEvent creates an empty openable journal (2.468667ms)
+✔ C1 initSchedulerStore twice rejects with STATE_DIR_ALREADY_EXISTS and preserves files (2.214042ms)
+✔ C1 initSchedulerStore rejects a directory that already has only sched-events.jsonl (1.012959ms)
+✔ C1 openSchedulerStore on a non-initialized directory throws STATE_DIR_NOT_INITIALIZED (0.738ms)
+✔ C1 appendEvent appends sequential events with seq === stateVersion and single-line JSON (13.253166ms)
+✔ C1 appendEvent with the same eventId and canonical payload is idempotent and does not rewrite (7.669125ms)
+✔ C1 appendEvent with the same eventId and a different payload throws EVENT_CONFLICT (10.985ms)
+✔ C1 appendEvent with a stale expectedStateVersion throws CAS_CONFLICT without writing (8.076959ms)
+✔ C1 readEvents reports a truncated tail line with its exact 1-based lineNumber (5.258083ms)
+✔ C1 readEvents reports a corrupt interior JSON line with its exact lineNumber (13.086334ms)
+✔ C1 readEvents reports a seq discontinuity with the offending lineNumber (13.774208ms)
+✔ C1 appendEvent refuses to write into a corrupt journal and leaves bytes unchanged (7.544084ms)
+✔ C1 writeStateSnapshot writes an atomic JSON cache that can be overwritten (2.758458ms)
+✔ C1 writeEscalationFile writes atomically and rejects path traversal ids (2.845875ms)
+✔ C1 appendEvent rejects invalid store inputs with INVALID_STORE_INPUT (2.011083ms)
+✔ C1 a fresh journal lock held by a live process maps to LOCK_BUSY (2007.970416ms)
+✔ C2 claimTaskLease writes a 0o600 claim file and listClaimLeases returns it (7.526916ms)
+✔ C2 claimTaskLease on an already leased task throws LEASE_CONFLICT and keeps the first lease (4.182375ms)
+✔ C2 renewTaskLease rejects a wrong token and extends the expiry for the right token (4.1465ms)
+✔ C2 releaseTaskLease only deletes with the matching token (3.516291ms)
+✔ C2 inspectStaleClaims classifies dead, expired and both while never touching leases (6.315708ms)
+✔ C2 claim, renew and release validate inputs and missing leases (2.771125ms)
+✔ C2 listClaimLeases sorts by taskId and ignores foreign files (4.576125ms)
+✔ C3 acquireFullCheckSlot creates a 0o600 lock, inspect reports it and release removes it (7.481ms)
+✔ C3 a live same-UID lock is contended even when old (2.210334ms)
+✔ C3 a dead lock from a different UID is contended and never reclaimed (1.485917ms)
+✔ C3 a dead same-UID lock younger than 300s is contended and untouched (1.292125ms)
+✔ C3 a dead same-UID lock aged >= 300s is reclaimed once and recorded in reclaimedStale (6.728042ms)
+✔ C3 a corrupt lock throws FULL_CHECK_LOCK_CORRUPT and is never deleted (1.8885ms)
+✔ C3 active external test processes are rejected before a lock file is created (5.041042ms)
+✔ C3 releaseFullCheckSlot refuses a wrong token and preserves the lock (4.752083ms)
+✔ C3 inspectFullCheckSlot reports missing, valid and corrupt locks (2.204625ms)
+✔ C3 two real child processes race for the full-check slot: exactly one acquires it (732.211875ms)
+✔ C4 real multi-process appendEvent CAS race has one winner, N-1 CAS_CONFLICT and zero corruption (389.733584ms)
+✔ C4 scheduler-store.ts imports only node builtins and the three allowed local helpers (0.792291ms)
+ℹ tests 37
+ℹ suites 0
+ℹ pass 37
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3404.158375

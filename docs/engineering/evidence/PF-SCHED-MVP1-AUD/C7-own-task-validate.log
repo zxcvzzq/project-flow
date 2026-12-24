@@ -1,0 +1,5 @@
+# command: node src/cli.ts task validate --task=docs/engineering/tasks/PF-SCHED-MVP1-AUD.task.json --json
+exit=0
+{"schemaVersion":1,"ok":true,"taskPath":"docs/engineering/tasks/PF-SCHED-MVP1-AUD.task.json","id":"PF-SCHED-MVP1-AUD","role":"auditor","head":"a5f12d422b028b76a0eae96b81f78a85c0332093","base":"a779647123f40052b034c78adc4ef287ac2bbb3b","errors":[],"warnings":[]}
+
+stderr:

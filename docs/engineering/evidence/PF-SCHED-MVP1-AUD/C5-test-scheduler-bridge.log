@@ -1,0 +1,39 @@
+✔ C1: validateDispatchEnvelope accepts a complete builder envelope and rejects audit readOnly=false (1.24225ms)
+✔ C1: validateDispatchEnvelope rejects bad protocol, commit OID and prompt digest (0.136458ms)
+✔ C1: parseBridgeAck checks sync outcome, async sessionRef and dispatchId consistency (0.306333ms)
+✔ C1: parseDispatchOutcome truncates oversized snippets to 4096 UTF-8 bytes (0.233417ms)
+✔ C1: assertBridgeCommandSafe refuses host-port probes but allows ordinary commands (0.223917ms)
+✔ C1: writeManualBridgeOutbox writes an atomic outbox file with its digest and no agent-runs ledger (1.402458ms)
+✔ C1: runBridgeCommand fail-closed blocked when no bridge command is named (0.17675ms)
+✔ C1: runBridgeCommand reads FLOW_SCHED_BRIDGE_CMD env and returns a sync outcome (53.559ms)
+✔ C1: runBridgeCommand supports async acceptance with a session ref (50.450583ms)
+✔ C1: runBridgeCommand rejects malformed JSON, multi-line output and mismatched dispatchId (150.196708ms)
+✔ C1: forbidden port bridge command throws before any child script runs (0.783083ms)
+✔ C1: a bridge process exiting non-zero is BRIDGE_EXEC_FAILED, never a fake success (48.918833ms)
+✔ C2: assertAllAuditorsReadOnly rejects a writable auditor/reviewer candidate without estimate (1.638375ms)
+✔ C2: assertAllAuditorsReadOnly accepts all-readOnly pools, role mapping and profile overrides (1.1565ms)
+✔ C2: prepareBuilderWorktree creates a detached worktree at setupCommit without moving main HEAD (150.711667ms)
+✔ C2: prepareAuditorReadOnlyClone makes an independent clone at targetCommit with a snapshot baseline (159.886333ms)
+✔ C2: verifyAuditorReadOnlyClone detects tampering and HEAD movement, accepts allowed writes and a valid conclusion (203.042792ms)
+✔ C2: verifyAuditorReadOnlyClone reports a missing or malformed review conclusion (123.642917ms)
+✔ C2: runPostBuilderMechanicalCheck rejects a non-descendant commit and a dirty worktree, and invokes delivery check (359.490375ms)
+✔ C3: runEnqueuePreflightChecks passes all five checks for a consistent plan and audit pair (133.734125ms)
+✔ C3: runEnqueuePreflightChecks rejects a plan hash mismatch and uncovered plan refs (159.219667ms)
+✔ C3: runEnqueuePreflightChecks rejects a writable auditor, missing depends_on target and drifted task files (254.628083ms)
+✔ C3: executeScheduledDispatch dry-run has zero worktree, budget, process or outbox side effects (10.389875ms)
+✔ C3: executeScheduledDispatch manual-bridge writes prompt and outbox and never writes agent-runs.jsonl (63.241917ms)
+✔ C3: executeScheduledDispatch bridge-command returns a completed sync outcome (111.658708ms)
+✔ C3: executeScheduledDispatch budget reserve denial starts no process and writes no prompt/outbox (17.64575ms)
+✔ C3: executeScheduledDispatch settles worst-case when the backend throws after reserve (16.6255ms)
+✔ C3: executeScheduledDispatch cli-run-task switches candidates on quota and stops on auth (237.504292ms)
+✔ C3: executeScheduledDispatch blocks writable auditor pools before any synthetic executor call (0.835ms)
+✔ C3: executeScheduledDispatch passes a controlled synthetic-fixture outcome, and refuses a missing runner (0.383208ms)
+✔ C4: Wave 1C modules never import Wave 1A/1B scheduler modules (0.556125ms)
+ℹ tests 31
+ℹ suites 0
+ℹ pass 31
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2503.558709
