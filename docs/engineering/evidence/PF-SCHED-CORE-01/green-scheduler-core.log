@@ -1,0 +1,63 @@
+# PF-SCHED-CORE-01 targeted scheduler-core green after implementation
+# observed_at_utc: 2026-12-24T13:59:00Z
+# head: a4d4fd12587f3dc79acca049d9c86b40494d1a41
+# command: node --test tests/scheduler-core.test.ts
+✔ C1 constants and default scheduler config are the frozen defaults (1.204166ms)
+✔ C1 normalizeSchedulerConfig accepts legal bounds and rejects out-of-range values (0.387208ms)
+✔ C1 parseEnqueueManifest accepts a valid manifest and normalizes paths (0.427209ms)
+✔ C1 parseEnqueueManifest rejects malformed hashes, paths, ids and pairs (0.259959ms)
+✔ C1 validateBatchGraphAndCoverage accepts a valid DAG and returns deterministic order (0.407541ms)
+✔ C1 validateBatchGraphAndCoverage rejects cycles, dangling edges, uncovered targets and writable auditors (0.265208ms)
+✔ C1 createInitialSchedulerState returns an empty initialized state with activePolls fixed to zero (0.110542ms)
+✔ C1 batch_enqueued validates the manifest, graph and coverage and records conflicts (2.173208ms)
+✔ C1 reducer runs the full happy path through mechanical pass, audit and lead adoption (1.52875ms)
+✔ C1 reducer rejects seq/stateVersion gaps and conflicting duplicate event ids, and is idempotent for identical duplicates (0.508667ms)
+✔ C1 reducer rejects illegal transitions such as audit_delivered directly to completed (0.804958ms)
+✔ C1 reducer is immutable, deep-freeze safe and leaves its input byte-identical (0.290875ms)
+✔ C1 replaySchedulerEvents reproduces identical bytes and matches sequential apply (0.738166ms)
+✔ C1 mechanical_check_failed returns to the original builder and escalates after the retry cap (0.475083ms)
+✔ C1 auth, redline, resume, transient, claim revoke and quarantine events keep pure state invariants (0.391667ms)
+✔ C1 quota_exhausted records exhausted models and switches only when a next model is provided (0.186792ms)
+✔ C1 escalation resolution validates open escalations, clears exhausted models, and rejects unknown ids (0.425708ms)
+✔ C1 escalation resolutions map every action to a deterministic task and batch outcome (0.624708ms)
+✔ C1 task_cancelled and batch_cancelled close tasks without touching completed work (0.182ms)
+✔ C2 exact and exact overlap only when paths are equal (0.056875ms)
+✔ C2 exact paths intersect recursive, children and suffix declarations via the shared matcher (0.230375ms)
+✔ C2 recursive declarations overlap exactly when one base is an ancestor of the other (0.158042ms)
+✔ C2 children, suffix and cross-form overlap combinations are exact (0.323666ms)
+✔ C2 pathsMayOverlap is symmetric for every supported pair and reasons are non-empty (1.489375ms)
+✔ C2 unsupported declarations throw UNSUPPORTED_PATH_DECLARATION naming the rule (0.212375ms)
+✔ C2 detectWriteSetConflicts returns deterministic lexicographic edges and ignores auditors (0.246666ms)
+✔ C2 selectNextClaimableTasks honours maxParallelBuilders and taskOrder (0.970375ms)
+✔ C2 selectNextClaimableTasks excludes write-set conflicts with running and same-round tasks (0.688625ms)
+✔ C2 selectNextClaimableTasks enforces auditor readiness on all targets and mechanical preflight (0.484167ms)
+✔ C2 builder waits for a completed dependency while the auditor waits for all targets (0.484375ms)
+✔ C2 task_claimed rejects over-cap claims and inactive batches (0.299459ms)
+✔ C3 classifyDispatchFeedback covers redline, budget and scope priority ahead of failure text (0.340375ms)
+✔ C3 classifyDispatchFeedback reuses models.classifyFailure for auth over quota and quota (0.338167ms)
+✔ C3 classifyDispatchFeedback uses run-continue decide for truncation and reproduces its decision (0.874542ms)
+✔ C3 classifyDispatchFeedback maps timeout, auditor conclusions, mechanical failures and delivered ok (0.576958ms)
+✔ C3 route redline and budget violation enforce lead isolation and user budget pause (0.318917ms)
+✔ C3 route scope, auth and quota switch or escalate without ever switching models on auth (0.149792ms)
+✔ C3 route quota skips exhausted models and escalates only when the pool is empty (0.187417ms)
+✔ C3 route output_truncated resumes only on continue_same_session and otherwise escalates lead (0.213875ms)
+✔ C3 route transient retries respect maxTransientRetries and escalate when exhausted (0.509667ms)
+✔ C3 route audit_accepted only reaches awaiting_lead_adoption with a lead adoption escalation (0.327542ms)
+✔ C3 route audit changes requested always escalates planner until maxReworkRounds forces lead (0.288041ms)
+✔ C3 route audit_blocked escalates lead with an audit_blocked escalation (0.254ms)
+✔ C3 route mechanical_check_failed returns to the original builder and escalates at the retry cap (0.456167ms)
+✔ C3 route builder_delivered_ok routes to the auditor that covers the delivered target (0.218083ms)
+✔ C3 buildEscalationPacket is deterministic, clones evidence, and validateEscalationResolution rejects invalid input (0.789875ms)
+✔ C1 auditor_started, process_reaped, worktree_frozen and resume_pending selection are deterministic (0.597458ms)
+✔ C1 adopt_and_close resolution completes the adopted task and builder completion cannot bypass mechanical preflight (0.540459ms)
+✔ C4 scheduler modules import the shared pure decision modules and no forbidden IO or sibling modules (0.952208ms)
+✔ C4 scheduler modules are pure functions over frozen inputs with no wall-clock or environment reads (0.664584ms)
+ℹ tests 50
+ℹ suites 0
+ℹ pass 50
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 151.611667
+EXIT:0

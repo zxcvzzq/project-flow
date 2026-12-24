@@ -1,0 +1,29 @@
+# staged scope relative to setup a4d4fd12587f3dc79acca049d9c86b40494d1a41
+# command: git -c core.quotePath=false diff --cached --name-status --no-renames a4d4fd12587f3dc79acca049d9c86b40494d1a41
+A	docs/engineering/evidence/PF-SCHED-CORE-01/C1-state-machine.md
+A	docs/engineering/evidence/PF-SCHED-CORE-01/C2-writeset-conflicts.md
+A	docs/engineering/evidence/PF-SCHED-CORE-01/C3-feedback-router.md
+A	docs/engineering/evidence/PF-SCHED-CORE-01/C4-tests-and-full-check.md
+A	docs/engineering/evidence/PF-SCHED-CORE-01/C5-scope-and-delivery.md
+A	docs/engineering/evidence/PF-SCHED-CORE-01/check-return.log
+A	docs/engineering/evidence/PF-SCHED-CORE-01/delivery-check.log
+A	docs/engineering/evidence/PF-SCHED-CORE-01/docs-check.log
+A	docs/engineering/evidence/PF-SCHED-CORE-01/full-check-meta.txt
+A	docs/engineering/evidence/PF-SCHED-CORE-01/full-check-mid.ps.txt
+A	docs/engineering/evidence/PF-SCHED-CORE-01/full-check-post.ps.txt
+A	docs/engineering/evidence/PF-SCHED-CORE-01/full-check-pre.ps.txt
+A	docs/engineering/evidence/PF-SCHED-CORE-01/full-check.log
+A	docs/engineering/evidence/PF-SCHED-CORE-01/green-scheduler-core.log
+A	docs/engineering/evidence/PF-SCHED-CORE-01/receipt-check.log
+A	docs/engineering/evidence/PF-SCHED-CORE-01/red-scheduler-core.log
+A	docs/engineering/evidence/PF-SCHED-CORE-01/scope-diff.log
+A	docs/engineering/evidence/PF-SCHED-CORE-01/targeted-tests.log
+A	docs/engineering/evidence/PF-SCHED-CORE-01/task-preflight.log
+A	docs/engineering/evidence/PF-SCHED-CORE-01/task-validate.log
+A	docs/engineering/evidence/PF-SCHED-CORE-01/typecheck.log
+A	docs/engineering/tasks/交付-PF-SCHED-CORE-01.md
+A	src/core/scheduler-router.ts
+A	src/core/scheduler.ts
+A	tests/scheduler-core.test.ts
+# command: git diff --check --cached a4d4fd12587f3dc79acca049d9c86b40494d1a41
+DIFF_CHECK_EXIT:0

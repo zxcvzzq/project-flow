@@ -1,0 +1,4 @@
+# check-return
+# command: node src/cli.ts check-return --task=docs/engineering/tasks/PF-SCHED-CORE-01.task.json --receipt=docs/engineering/tasks/交付-PF-SCHED-CORE-01.md --base=a4d4fd12587f3dc79acca049d9c86b40494d1a41 --json
+{"schemaVersion":1,"ok":true,"summary":{"errors":0,"warnings":1},"findings":[{"rule":"CR-12","severity":"warning","message":"declared in ## 变更文件 but not actually changed: `docs/engineering/tasks/交付-PF-SCHED-CORE-01.md`","hint":"Remove that path from ## 变更文件, or confirm whether --base points at the intended starting point","path":"docs/engineering/tasks/交付-PF-SCHED-CORE-01.md","line":43}]}
+EXIT:0
