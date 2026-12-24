@@ -58,8 +58,8 @@ verified_against: a4d4fd12587f3dc79acca049d9c86b40494d1a41
 - **C1 — 满足**：`src/core/scheduler-bridge.ts` 导出合同规定的常量/错误类/五个函数；auditor/reviewer `readOnly!==true` 抛 `INVALID_ENVELOPE`；8787/8812 复用 `FORBIDDEN_HOST_PORTS` 抛 `FORBIDDEN_BRIDGE_PORT`；未命名 bridge fail-closed 返回 `blocked` + `failureKind:bridge_blocked`；sync/async 单行 JSON 校验 dispatchId 并截断片段 <=4096B；manual outbox 原子落盘且不写 agent-runs.jsonl。详见 C1 证据。
 - **C2 — 满足**：`src/commands/scheduler-exec.ts` 导出 `assertAllAuditorsReadOnly`（检查 auditor/reviewer 全部候选且不依赖 estimate）、`prepareBuilderWorktree`（detach worktree 不动主仓）、`prepareAuditorReadOnlyClone`（独立 `--no-hardlinks` clone + `checkout --detach` + snapshot 基线）、`verifyAuditorReadOnlyClone`（重采 diffSnapshots/HEAD/parseReviewConclusion）、`runPostBuilderMechanicalCheck`（严格后代 + worktree clean + 真实 `runDeliveryCheck`）。详见 C2 证据。
 - **C3 — 满足**：`runEnqueuePreflightChecks` 真实复用 plan 字节 sha256、extractTaskRefsFromPlanText、parsePlannerIntakeSnapshot/projectPlannerIntake、git 提交存在性与 task/book 漂移、validateTaskFile/preflightTaskPackage、只读审计对覆盖，且无 stdout 噪声；`executeScheduledDispatch` dry-run 零副作用，预算严格 resolve→reserve→exec→finally settle（拒绝不启动、异常 `completed:false` 无 usage 最坏结算），四个后端分发清晰（cli-run-task 复用 buildDispatchPrompt+runTask；bridge-command 复用 runBridgeCommand；manual-bridge 复用 writeManualBridgeOutbox；synthetic-fixture 需显式 runner）。详见 C3 证据。
-- **C4 — 满足（全量待授权回填）**：新增 `tests/scheduler-bridge.test.ts` 31 个独立离线测试全部通过；先红 exit 1 → 后绿 exit 0 原件在 logs；定向回归 208/208 exit 0；typecheck exit 0；docs:check exit 0；OP-008 独占全量待 lead 发 `RUN_FULLCHECK` 后执行并回填真实 exit、ps 采样与日志（当前不声称已跑全量）。详见 C4 证据。
-- **C5 — 满足（最终提交回填）**：仅改 allowed_paths 的 5 类路径，无新依赖/二进制/符号链接；`git diff --check <setup>` exit 0；task validate、task preflight、receipt check、delivery check、check-return 均按基线 `a4d4fd12587f3dc79acca049d9c86b40494d1a41` 实跑；最终仅在本地分支提交，不 push、不碰 main/gate。详见 C5 证据与 logs。
+- **C4 — 满足**：新增 `tests/scheduler-bridge.test.ts` 31 个独立离线测试全部通过；先红 exit 1 → 后绿 exit 0 原件在 logs；定向回归 208/208 exit 0；typecheck exit 0；docs:check exit 0；收到 lead 的 RUN_FULLCHECK 授权后做 pre/mid/post ps 采样并独占完整 `/usr/bin/time -p npm run check` 一次，真实 exit 0、2726/2726 pass（real 353.48s）。详见 C4 证据。
+- **C5 — 满足**：仅改 allowed_paths 的 5 类路径，无新依赖/二进制/符号链接；`git diff --check <setup>` exit 0；task validate、task preflight、receipt check、delivery check、check-return 均按基线 `a4d4fd12587f3dc79acca049d9c86b40494d1a41` 实跑 exit 0；最终仅在本地分支提交，不 push、不碰 main/gate。详见 C5 证据与 logs。
 
 ## 验证证据
 
@@ -69,13 +69,12 @@ verified_against: a4d4fd12587f3dc79acca049d9c86b40494d1a41
 - `npm run typecheck` → exit 0（`logs/typecheck.txt/.exit`）；`npm run docs:check` → exit 0（`logs/docs-check.txt/.exit`）。
 - `task validate`、`task preflight` → exit 0（`logs/task-validate.*`、`logs/task-preflight.*`）。
 - 预算/后台/只读门/预检/克隆等覆盖见 C1–C3 证据文件中所列测试；所有测试均系统临时目录 + 临时 git 仓 + 本地 Node mock，零网络/真实模型。
-- OP-008 全量：已按 lead 要求先发 READY_FOR_FULLCHECK 停等，收到授权后独占跑 `/usr/bin/time -p npm run check` 并落 pre/mid/post ps 采样；真实结果回填 `logs/full-check.*` 与 `logs/ps-*.txt`，本候选时点尚未执行全量。
+- OP-008 全量（已执行）：先发 READY_FOR_FULLCHECK 停等，收到 `RUN_FULLCHECK` 授权后独占跑一次 `/usr/bin/time -p npm run check` → 真实 exit 0；tests 2726 / pass 2726 / fail 0（duration_ms 352435.864，real 353.48s）；pre/mid/post `ps` 采样见 `logs/ps-*.txt`（pre 0、mid 仅本任务 12 个自身进程、post 0）。日志 `logs/full-check.txt`、`logs/full-check.exit`（0）。
 
 ## 未验证
 
 - 未调用真实模型、网络、真实 DSH 宿主；不探测 8787/8812 端口；这些按合同由离线 mock 替身覆盖，真实外部执行器联通不在本任务范围。
-- OP-008 独占完整 `npm run check` 尚未执行：候选回执阶段等待 lead 的 `RUN_FULLCHECK` 授权；授权后真实 exit/日志/ps 采样回填 C4 证据与 logs，若失败则如实记录并停报，不声称通过。
-- 独立审查、gate 结论、审计评分不属于 builder 自检，未在本回执作任何结论。
+- 独立审查、gate 结论、审计评分未由本 builder 执行或声称；需 lead 按流程独立审查与 gate。
 
 ## 自决记录
 

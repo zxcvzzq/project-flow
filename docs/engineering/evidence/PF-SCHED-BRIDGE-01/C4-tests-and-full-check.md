@@ -26,5 +26,6 @@
 
 ## OP-008 独占全量门禁
 
-- 候选提交后先向 lead 发送 `READY_FOR_FULLCHECK PF-SCHED-BRIDGE-01 D=<sha>`，未收到 `RUN_FULLCHECK` 前未运行 `npm run check`。
-- 收到授权后执行 pre/mid/post `ps` 采样确认无其它 check/test 并发，再独占运行完整 `/usr/bin/time -p npm run check`；真实 exit 与日志/SHA 由最终回填（`logs/full-check.txt`、`logs/full-check.exit`、`logs/ps-pre.txt`、`logs/ps-mid.txt`、`logs/ps-post.txt`）。
+- 候选 D `75a8d32e0748b79bf8bc971653fc08a700d92452`（tree `9278e0cf295ccc0e46dbddb57fd1283bf6b2122e`）提交后向 lead 发送 `READY_FOR_FULLCHECK PF-SCHED-BRIDGE-01 D=75a8d32e0748b79bf8bc971653fc08a700d92452`，停等；收到 `RUN_FULLCHECK` 授权后独占执行一次。
+- pre/mid/post `ps` 采样：pre 匹配 check/test 进程 0；mid 仅本任务自身进程树（`/usr/bin/time -p npm run check` → `npm test` → `node --test tests/...` 全部文件，12 个匹配进程）；post 匹配 0。原件 `logs/ps-pre.txt`、`logs/ps-mid.txt`、`logs/ps-post.txt`。
+- 命令：`/usr/bin/time -p npm run check`（独占完整运行一次）→ **exit 0**；tests 2726 / pass 2726 / fail 0 / cancelled 0 / skipped 0 / todo 0；duration_ms 352435.864；real 353.48s。日志：`logs/full-check.txt`、`logs/full-check.exit`（内容 `0`）。

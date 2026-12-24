@@ -9,8 +9,13 @@ A	docs/engineering/evidence/PF-SCHED-BRIDGE-01/logs/delivery-check.exit
 A	docs/engineering/evidence/PF-SCHED-BRIDGE-01/logs/delivery-check.txt
 A	docs/engineering/evidence/PF-SCHED-BRIDGE-01/logs/docs-check.exit
 A	docs/engineering/evidence/PF-SCHED-BRIDGE-01/logs/docs-check.txt
+A	docs/engineering/evidence/PF-SCHED-BRIDGE-01/logs/full-check.exit
+A	docs/engineering/evidence/PF-SCHED-BRIDGE-01/logs/full-check.txt
 A	docs/engineering/evidence/PF-SCHED-BRIDGE-01/logs/green-targeted.exit
 A	docs/engineering/evidence/PF-SCHED-BRIDGE-01/logs/green-targeted.txt
+A	docs/engineering/evidence/PF-SCHED-BRIDGE-01/logs/ps-mid.txt
+A	docs/engineering/evidence/PF-SCHED-BRIDGE-01/logs/ps-post.txt
+A	docs/engineering/evidence/PF-SCHED-BRIDGE-01/logs/ps-pre.txt
 A	docs/engineering/evidence/PF-SCHED-BRIDGE-01/logs/receipt-check.exit
 A	docs/engineering/evidence/PF-SCHED-BRIDGE-01/logs/receipt-check.txt
 A	docs/engineering/evidence/PF-SCHED-BRIDGE-01/logs/red-targeted.exit
