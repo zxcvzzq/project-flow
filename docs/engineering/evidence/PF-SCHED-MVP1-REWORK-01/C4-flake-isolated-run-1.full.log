@@ -1,0 +1,12 @@
+# command: node --test --test-name-pattern="C7 R3 low-level HTTPS callback boundary" tests/deepseek-calibration-gate.test.ts
+# started: 2026-12-25T00:06:22+0800
+# exit: 0
+✔ C7 R3 low-level HTTPS callback boundary accepts transparent representations, refuses unsupported before parsing (940.091ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1072.614833
