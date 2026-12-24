@@ -1,0 +1,5 @@
+== C4 full check OP-008 ps audit (ppid-chain from root 33636) ==
+samples= 30 rows= 328 roots= [33636] unowned_pids= 0
+owned_commands=
+distinct_owned_commands_sample= 72
+pre_body= [] post_body= []
