@@ -1,0 +1,48 @@
+# C2 independent red/green reproduction
+utc=2026-12-24T17:49:20Z node=v24.14.1 cwd=/Applications/My_everything/dsh/project-flow
+bindings: S_REWORK=5f1676725415ed9d54f6550181d23e00f00ba1c3 D_REWORK=4a769767ef20b8539389814c2dbcc68f080429b2 worktree=/Applications/My_everything/dsh/project-flow/.worktrees/pf-task-panel-v2-01-rework-01-aud
+RED dir (system tmpdir): /tmp/pf-aud-rw-red.Y1u7LW
+--- export S_REWORK with git archive
+red_repo_files=6189
+old_src_sha256=53fb4bea19790b0e4e2e1213e18f6d5aec4aaaf7937045a1c13966204c8a34b8
+S_src_sha256=53fb4bea19790b0e4e2e1213e18f6d5aec4aaaf7937045a1c13966204c8a34b8
+--- copy ONLY the D_REWORK new test file into the S_REWORK export
+new_test_sha256=0765b1b6e95b04724acd2b3cf1224060b14c6d8e3d9f891e17badf4e69d16169
+D_test_sha256=0765b1b6e95b04724acd2b3cf1224060b14c6d8e3d9f891e17badf4e69d16169
+assert_only_new_test_and_old_src: src='53fb4bea19790b0e4e2e1213e18f6d5aec4aaaf7937045a1c13966204c8a34b8'
+--- RED command (cwd=temp export): node --test dsh-pf-route-config/test/progress-service.test.mjs
+RED_EXIT_CODE=1
+--- red summary lines
+ℹ tests 37
+ℹ pass 34
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+--- clean D worktree before green
+pre_green_HEAD=4a769767ef20b8539389814c2dbcc68f080429b2
+pre_green_tree=42c69988329871950f3de75422f820dd53a57852
+pre_green_status_entries=0
+green_test_sha256=0765b1b6e95b04724acd2b3cf1224060b14c6d8e3d9f891e17badf4e69d16169
+green_src_sha256=3f46c38f0c499fbe0e03d5ead5838b1387b4154f5a4b546bf6ee071ec38ac931
+--- GREEN command (cwd=clean D_REWORK worktree): node --test dsh-pf-route-config/test/progress-service.test.mjs
+GREEN_EXIT_CODE=0
+--- green summary lines
+ℹ tests 37
+ℹ pass 37
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+--- clean D worktree after green
+post_green_HEAD=4a769767ef20b8539389814c2dbcc68f080429b2
+post_green_tree=42c69988329871950f3de75422f820dd53a57852
+post_green_status_entries=0
+--- red failing test lines (head)
+29:✖ V2/F-01: spaced POSIX absolute paths in brackets and quotes are fully redacted with delimiters kept (1.003583ms)
+30:✖ V2/F-01: unquoted spaced absolute paths redact fully without swallowing punctuation, prose, or relative paths (0.489458ms)
+31:✖ V2/F-01: spaced-path redaction covers titles, display titles, review and audit titles, and diagnostics (0.292ms)
+47:✖ failing tests:
+50:✖ V2/F-01: spaced POSIX absolute paths in brackets and quotes are fully redacted with delimiters kept (1.003583ms)
+84:✖ V2/F-01: unquoted spaced absolute paths redact fully without swallowing punctuation, prose, or relative paths (0.489458ms)
+121:✖ V2/F-01: spaced-path redaction covers titles, display titles, review and audit titles, and diagnostics (0.292ms)

@@ -1,0 +1,41 @@
+# C3 independent read-only probe (authored by auditor, not copied from builder tests)
+module=/Applications/My_everything/dsh/project-flow/.worktrees/pf-task-panel-v2-01-rework-01-aud/dsh-pf-route-config/src/progress-service.js node=v24.14.1
+PASS 1 F-01 original exact :: "（[path]）"
+PASS 1 F-01 no NEXT.app / app.asar suffix
+PASS 2 delimiter 半角括号 :: "([path])"
+PASS 2 delimiter 双引号 :: "\"[path]\""
+PASS 2 delimiter 单引号 :: "'[path]'"
+PASS 2 delimiter 反引号 :: "`[path]`"
+PASS 2 delimiter 全角括号末段空格 :: "（[path]）"
+PASS 3 unquoted asar comma :: "failed at [path], retry"
+PASS 3 unquoted chinese prose :: "修复 [path] 与 src/core/scheduler.ts"
+PASS 3 unquoted english prose :: "see [path] and src/core/scheduler.ts"
+PASS 3 unquoted CJK full stop :: "路径 [path]。请检查"
+PASS 3 prefix equals :: "entry=[path] ok"
+PASS 3 long prose suffix stays :: "failed at [path] zzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"
+PASS 4 rel scheduler :: "src/core/scheduler.ts"
+PASS 4 rel client :: "dsh-pf-route-config/client.js"
+PASS 4 rel docs json :: "docs/engineering/tasks/T1.task.json"
+PASS 4 no swallow after absolute :: "see [path] and src/core/scheduler.ts"
+PASS 4 windows drive :: "[path] and src/core/scheduler.ts"
+PASS 4 no src[path]
+OBSERVE windows spaced path => "[path] Folder\\app.ts"
+PASS 6 title projection :: "修复 [path] 与 src/core/scheduler.ts"
+PASS 6 displayTitle projection :: "（[path]）"
+PASS 6 review title projection :: "审查 [path]"
+PASS 6 review displayTitle projection :: "审查 '[path]'"
+PASS 6 no leak in serialized view
+PASS 7 pathological slashes-only-10000 max_ms=0.026
+PASS 7 pathological spaces-only-10000 max_ms=0.098
+PASS 7 pathological a-spaces-10000 max_ms=0.171
+PASS 7 pathological space-slash-repeat-10000 max_ms=0.095
+PASS 7 pathological slash-a-space-x max_ms=0.091
+PASS 7 pathological a-space-repeat max_ms=0.055
+PASS 7 pathological slash-a-run-10000 max_ms=0.053
+PASS 8 service projection F-01 :: "（[path]）"
+OBSERVE service args=["/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/pf-aud-c3-7lwYjU/project/cli.mjs","progress","--dir=/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/pf-aud-c3-7lwYjU/project","--review-scope=plan","--review-limit=5","--now=2026-12-24T17:00:00.000Z","--json"]
+OBSERVE service env keys=["ELECTRON_RUN_AS_NODE","GIT_OPTIONAL_LOCKS","GIT_TERMINAL_PROMPT","HOME","LANG","PATH"]
+PASS 8 service env allowlist subset of 7 + ELECTRON_RUN_AS_NODE=1
+PASS 8 service failure stderr redacted :: "flow progress exited with code 1. fatal at [path] NEXT, stop"
+PASS 8 service thrown error redacted keeps relative path :: "flow progress could not be executed: runner failed at [path] and src/core/scheduler.ts"
+ALL_PROBES_PASSED count=35

@@ -1,0 +1,30 @@
+# C5 OP-008 exclusive full check
+utc_start=2026-12-24T17:50:28Z host=Bookie.local driver_pid=5980
+HEAD=4a769767ef20b8539389814c2dbcc68f080429b2
+tree=42c69988329871950f3de75422f820dd53a57852
+pre_status_entries=0
+node=v24.14.1 npm=11.11.0 cwd=/Applications/My_everything/dsh/project-flow/.worktrees/pf-task-panel-v2-01-rework-01-aud
+sampler_pid=5996
+utc_end=2026-12-24T17:57:31Z
+check_exit=0 pre_sample_rc=0 post_sample_rc=0
+post_HEAD=4a769767ef20b8539389814c2dbcc68f080429b2
+post_tree=42c69988329871950f3de75422f820dd53a57852
+post_status_entries=0
+mid_sample_count=40
+outside_total=0
+inside_total=428
+--- full check summary
+ℹ tests 2863
+ℹ pass 2863
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 420635.712292
+real 421.67
+user 1733.76
+sys 530.10
+FULL_CHECK_EXIT=0

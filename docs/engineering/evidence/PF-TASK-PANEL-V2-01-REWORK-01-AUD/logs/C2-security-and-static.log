@@ -1,0 +1,44 @@
+# C2 static review: source diff size + retained security boundary
+utc=2026-12-24T17:47:42Z
+--- unified=0 diff of progress-service.js (only hunk expected)
+diff --git a/dsh-pf-route-config/src/progress-service.js b/dsh-pf-route-config/src/progress-service.js
+index 16082e0..7e23b01 100644
+--- a/dsh-pf-route-config/src/progress-service.js
++++ b/dsh-pf-route-config/src/progress-service.js
+@@ -191 +191 @@ function redactAbsolutePaths(value) {
+-    .replace(/(^|[\s(\uFF08[\{"'`:：=,])((?:\/[A-Za-z0-9._-]+)+)/g, '$1[path]')
++    .replace(/(^|[\s(\uFF08[\{"'`:：=,])\/(?:[^\s,;:"'`()（）\[\]{}<>，。；：！？、|]+(?:[ \t]+(?=[^\s,;:"'`()（）\[\]{}<>，。；：！？、|]*(?:[\/]|[)）"'`]))[^\s,;:"'`()（）\[\]{}<>，。；：！？、|]+)*)/g, '$1[path]')
+--- changed line counts
+1	1	dsh-pf-route-config/src/progress-service.js
+--- D security-boundary markers (from git show D)
+9:import { execFile } from 'node:child_process';
+510:        shell: false,
+534:  const env = { ELECTRON_RUN_AS_NODE: '1', GIT_OPTIONAL_LOCKS: '0', GIT_TERMINAL_PROMPT: '0' };
+535:  for (const key of ['PATH', 'HOME', 'LANG', 'LC_ALL']) {
+--- buildChildEnv (D lines 533-539)
+function buildChildEnv() {
+  const env = { ELECTRON_RUN_AS_NODE: '1', GIT_OPTIONAL_LOCKS: '0', GIT_TERMINAL_PROMPT: '0' };
+  for (const key of ['PATH', 'HOME', 'LANG', 'LC_ALL']) {
+    if (typeof process.env[key] === 'string') env[key] = process.env[key];
+  }
+  return env;
+}
+--- async defaultExecRunner (D lines 504-531)
+function defaultExecRunner(nodeBin, args, opts) {
+  return new Promise((resolve) => {
+    execFile(
+      nodeBin,
+      args,
+      {
+        shell: false,
+        timeout: opts.timeout,
+        maxBuffer: opts.maxBuffer,
+        windowsHide: opts.windowsHide !== false,
+        encoding: 'utf8',
+        env: opts.env,
+      },
+--- write APIs / ctx.tools / sync child_process (expected none)
+(no matches)
+--- test-side diff only additions (no removed lines)
+removed_test_lines=0
+--- existing assertions preservation (S 372 lines vs D 372+92 lines: prefix hash check after insertion offset is in diff; no - lines above proves no deletion)

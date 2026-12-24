@@ -1,0 +1,92 @@
+# C1 binding & boundary — independent audit commands
+utc=2026-12-24T17:45:57Z host=Bookie.local pwd=/Applications/My_everything/dsh/project-flow
+node=v24.14.1 npm=11.11.0 git=git version 2.34.0
+--- lead dispatch bindings (first dispatch) and revised baseline
+D_OID=4a769767ef20b8539389814c2dbcc68f080429b2
+D_TREE=42c69988329871950f3de75422f820dd53a57852
+S_OID=5f1676725415ed9d54f6550181d23e00f00ba1c3
+WORKTREE=/Applications/My_everything/dsh/project-flow/.worktrees/pf-task-panel-v2-01-rework-01-aud
+INITIAL_AUD_SETUP_OID=b66927cdb8db8ce783fd1455323e8d4b60eb2607 (main at dispatch; audit task package absent at this commit)
+REVISED_AUD_SETUP_OID=3f2f8522b8ae550f96ee8d48b94f60bf9229a25f (lead commit 3f2f852: adds S_REWORK 5 setup files to main)
+AUD_SETUP_TREE_EXPECTED=87fc0b71499e003bc97657b054b733480f1d60af
+D_PANEL=23d79f4dcfab5394bcf5f565a7cd1905dfe3c486
+--- object identity
+commit
+commit
+D_TREE_ACTUAL=42c69988329871950f3de75422f820dd53a57852
+S_TREE_ACTUAL=2698297ebe9811dde4ba9cbbdabe522b485dc833
+--- main revision, tree and audit setup files
+main_HEAD=3f2f8522b8ae550f96ee8d48b94f60bf9229a25f
+main_tree=87fc0b71499e003bc97657b054b733480f1d60af
+docs/engineering/plans/next-phase-20261224/PANEL-REWORK-01-SCOPE.md
+docs/engineering/tasks/PF-TASK-PANEL-V2-01-REWORK-01-AUD.task.json
+docs/engineering/tasks/PF-TASK-PANEL-V2-01-REWORK-01.task.json
+audit_task_package_main_equals_D=yes
+rework_task_package_main_equals_D=yes
+--- worktree HEAD/tree/status
+worktree_HEAD=4a769767ef20b8539389814c2dbcc68f080429b2
+worktree_tree=42c69988329871950f3de75422f820dd53a57852
+worktree_detached_exit=1
+worktree_status_entries=0
+--- main does not contain D_REWORK
+D_is_ancestor_of_main_exit=1
+merge_base_main_D=00253a705f4f28a06f9212d241ee5809f871a442
+--- ancestry chain D_PANEL -> S -> D
+23d79f4dcfab5394bcf5f565a7cd1905dfe3c486 1ca2f170141d5fbfba0aa46e17c2ca12bb621d97 docs(pf): record panel V2 full check, receipt, and delivery evidence
+5f1676725415ed9d54f6550181d23e00f00ba1c3 23d79f4dcfab5394bcf5f565a7cd1905dfe3c486 chore(pf): freeze panel V2 F-01 path-redaction rework task pair
+4a769767ef20b8539389814c2dbcc68f080429b2 5864fba233398ce4163024e1bb4d156ff70d57f8 docs(pf): complete panel rework v2-01 F-01 delivery evidence and receipt (PF-TASK-PANEL-V2-01-REWORK-01)
+DPANEL_to_S_exit=0
+S_to_D_exit=0
+--- commits D_PANEL..S and S..D
+5f16767 chore(pf): freeze panel V2 F-01 path-redaction rework task pair
+4a76976 docs(pf): complete panel rework v2-01 F-01 delivery evidence and receipt (PF-TASK-PANEL-V2-01-REWORK-01)
+5864fba PF-TASK-PANEL-V2-01-REWORK-01: redact spaced POSIX absolute paths (F-01)
+--- protected paths diff S..D (must be empty)
+protected_diff_entries=0
+--- full name-status S..D
+A	docs/engineering/evidence/PF-TASK-PANEL-V2-01-REWORK-01/C1-code-and-test.diff
+A	docs/engineering/evidence/PF-TASK-PANEL-V2-01-REWORK-01/C1-green-fixed-implementation.log
+A	docs/engineering/evidence/PF-TASK-PANEL-V2-01-REWORK-01/C1-red-green-and-redaction-fix.md
+A	docs/engineering/evidence/PF-TASK-PANEL-V2-01-REWORK-01/C1-red-old-implementation.log
+A	docs/engineering/evidence/PF-TASK-PANEL-V2-01-REWORK-01/C2-f01-focused-tests.log
+A	docs/engineering/evidence/PF-TASK-PANEL-V2-01-REWORK-01/C2-spaced-path-and-boundary-tests.md
+A	docs/engineering/evidence/PF-TASK-PANEL-V2-01-REWORK-01/C3-docs-check.log
+A	docs/engineering/evidence/PF-TASK-PANEL-V2-01-REWORK-01/C3-node-check.log
+A	docs/engineering/evidence/PF-TASK-PANEL-V2-01-REWORK-01/C3-plugin-and-root-regressions.md
+A	docs/engineering/evidence/PF-TASK-PANEL-V2-01-REWORK-01/C3-plugin-five-suites.log
+A	docs/engineering/evidence/PF-TASK-PANEL-V2-01-REWORK-01/C3-root-targeted-tests.log
+A	docs/engineering/evidence/PF-TASK-PANEL-V2-01-REWORK-01/C3-typecheck.log
+A	docs/engineering/evidence/PF-TASK-PANEL-V2-01-REWORK-01/C4-OP008-mid-01-ps.log
+A	docs/engineering/evidence/PF-TASK-PANEL-V2-01-REWORK-01/C4-OP008-mid-02-ps.log
+A	docs/engineering/evidence/PF-TASK-PANEL-V2-01-REWORK-01/C4-OP008-mid-03-ps.log
+A	docs/engineering/evidence/PF-TASK-PANEL-V2-01-REWORK-01/C4-OP008-mid-04-ps.log
+A	docs/engineering/evidence/PF-TASK-PANEL-V2-01-REWORK-01/C4-OP008-mid-05-ps.log
+A	docs/engineering/evidence/PF-TASK-PANEL-V2-01-REWORK-01/C4-OP008-mid-06-ps.log
+A	docs/engineering/evidence/PF-TASK-PANEL-V2-01-REWORK-01/C4-OP008-mid-07-ps.log
+A	docs/engineering/evidence/PF-TASK-PANEL-V2-01-REWORK-01/C4-OP008-mid-08-ps.log
+A	docs/engineering/evidence/PF-TASK-PANEL-V2-01-REWORK-01/C4-OP008-mid-09-ps.log
+A	docs/engineering/evidence/PF-TASK-PANEL-V2-01-REWORK-01/C4-OP008-mid-10-ps.log
+A	docs/engineering/evidence/PF-TASK-PANEL-V2-01-REWORK-01/C4-OP008-mid-11-ps.log
+A	docs/engineering/evidence/PF-TASK-PANEL-V2-01-REWORK-01/C4-OP008-mid-12-ps.log
+A	docs/engineering/evidence/PF-TASK-PANEL-V2-01-REWORK-01/C4-OP008-mid-13-ps.log
+A	docs/engineering/evidence/PF-TASK-PANEL-V2-01-REWORK-01/C4-OP008-mid-14-ps.log
+A	docs/engineering/evidence/PF-TASK-PANEL-V2-01-REWORK-01/C4-OP008-mid-15-ps.log
+A	docs/engineering/evidence/PF-TASK-PANEL-V2-01-REWORK-01/C4-OP008-mid-16-ps.log
+A	docs/engineering/evidence/PF-TASK-PANEL-V2-01-REWORK-01/C4-OP008-mid-17-ps.log
+A	docs/engineering/evidence/PF-TASK-PANEL-V2-01-REWORK-01/C4-OP008-mid-18-ps.log
+A	docs/engineering/evidence/PF-TASK-PANEL-V2-01-REWORK-01/C4-OP008-mid-19-ps.log
+A	docs/engineering/evidence/PF-TASK-PANEL-V2-01-REWORK-01/C4-OP008-mid-20-ps.log
+A	docs/engineering/evidence/PF-TASK-PANEL-V2-01-REWORK-01/C4-OP008-mid-21-ps.log
+A	docs/engineering/evidence/PF-TASK-PANEL-V2-01-REWORK-01/C4-OP008-post-ps.log
+A	docs/engineering/evidence/PF-TASK-PANEL-V2-01-REWORK-01/C4-OP008-pre-ps.log
+A	docs/engineering/evidence/PF-TASK-PANEL-V2-01-REWORK-01/C4-OP008-sampler.sh
+A	docs/engineering/evidence/PF-TASK-PANEL-V2-01-REWORK-01/C4-OP008-summary.log
+A	docs/engineering/evidence/PF-TASK-PANEL-V2-01-REWORK-01/C4-exclusive-full-check.md
+A	docs/engineering/evidence/PF-TASK-PANEL-V2-01-REWORK-01/C4-full-check.log
+A	docs/engineering/evidence/PF-TASK-PANEL-V2-01-REWORK-01/C5-scope-and-delivery.md
+A	docs/engineering/tasks/交付-PF-TASK-PANEL-V2-01-REWORK-01.md
+M	dsh-pf-route-config/src/progress-service.js
+M	dsh-pf-route-config/test/progress-service.test.mjs
+--- diff --summary (mode changes/symlinks)
+ create mode 100755 docs/engineering/evidence/PF-TASK-PANEL-V2-01-REWORK-01/C4-OP008-sampler.sh
+ create mode 100644 docs/engineering/tasks/交付-PF-TASK-PANEL-V2-01-REWORK-01.md

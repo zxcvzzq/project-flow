@@ -1,0 +1,142 @@
+✔ inspectProgressConfig: missing or empty projectDir returns PROGRESS_DIR_MISSING (4.704417ms)
+✔ inspectProgressConfig: missing or empty cliEntry returns PROGRESS_CLI_MISSING (1.987375ms)
+✔ inspectProgressConfig: relative paths are rejected as unsafe (4.148666ms)
+✔ inspectProgressConfig: projectDir symlink and non-system ancestor symlink are rejected (4.49975ms)
+✔ inspectProgressConfig: group/world-writable or non-directory projectDir is rejected (1.979ms)
+✔ inspectProgressConfig: cliEntry basename, type, symlink and writable checks are enforced (5.206292ms)
+✔ inspectProgressConfig: valid config is accepted and normalized (1.654209ms)
+✔ projectProgressForPanel: known 6/6 report keeps counts, percent, asOfShort and fetchedAt (1.202958ms)
+✔ projectProgressForPanel: parallel nextParallel, current/next/upcoming stay whitelisted and complete (0.268666ms)
+✔ projectProgressForPanel: changes_requested status and plan unknown are projected honestly with nulls (0.429875ms)
+✔ projectProgressForPanel: passRate partial and unknown keep null percent and full breakdown (0.23925ms)
+✔ projectProgressForPanel: unadopted receipts and recent review shape drop raw-only fields (0.162542ms)
+✔ projectProgressForPanel: absolute paths and over-limit arrays are stripped (3.087167ms)
+✔ createProgressService: missing config returns 503 and never invokes the runner (0.247667ms)
+✔ createProgressService: default execFile args, timeout, maxBuffer and explicit env are exact (2.207708ms)
+✔ createProgressService: runner receives ELECTRON_RUN_AS_NODE=1 and a closed child-only env (1.06025ms)
+✔ createProgressService: real default execFile runner enables Electron Node mode and leaks no host sentinel (40.411625ms)
+✔ createProgressService: re-asserts owner same-origin auth before running the CLI (1.231583ms)
+✔ createProgressService: invalid reviewScope or reviewLimit returns 400 without invoking the runner (0.681625ms)
+✔ createProgressService: in-flight calls with the same scope/limit share one runner invocation (1.553834ms)
+✔ createProgressService: different scope/limit is not coalesced (1.436666ms)
+✔ createProgressService: CLI non-zero exit maps to 502 with absolute paths redacted and truncated (1.298333ms)
+✔ createProgressService: timeout maps to 504 PROGRESS_TIMEOUT (0.924667ms)
+✔ createProgressService: bad JSON and wrong report schema map to 502 PROGRESS_INVALID_OUTPUT (1.485792ms)
+✔ createProgressService: real default execFile runner parses argv and does not leak the absolute dir (37.066417ms)
+✔ createProgressService: real execFile timeout kills a slow CLI and returns 504 (205.662625ms)
+✔ integration: real node src/cli.ts progress --json on a temp git repo returns a projection and writes zero bytes (556.409209ms)
+✔ V2: redactAbsolutePaths masks absolute POSIX and drive paths but never mangles relative source paths (0.42425ms)
+✖ V2/F-01: spaced POSIX absolute paths in brackets and quotes are fully redacted with delimiters kept (1.003583ms)
+✖ V2/F-01: unquoted spaced absolute paths redact fully without swallowing punctuation, prose, or relative paths (0.489458ms)
+✖ V2/F-01: spaced-path redaction covers titles, display titles, review and audit titles, and diagnostics (0.292ms)
+✔ V2/F-01: spaced-path redaction completes linearly on pathological whitespace and slash input (0.335292ms)
+✔ V2: formatDisplayTitle fallback mirrors core title cleaning and is exported (0.898667ms)
+✔ V2: projectProgressForPanel falls back to formatDisplayTitle when displayTitle is absent (0.271042ms)
+✔ V2: createProgressService defaults reviewScope to plan and reviewLimit to 5 (1.381083ms)
+✔ V2: optional scheduler state dir is validated; valid adds --sched-state-dir, unsafe returns 503 without runner (1.375667ms)
+✔ V2: sample projection exposes unadoptedTotalCount and enriched role/task status without raw-only fields (0.106042ms)
+ℹ tests 37
+ℹ suites 0
+ℹ pass 34
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 972.972625
+
+✖ failing tests:
+
+test at dsh-pf-route-config/test/progress-service.test.mjs:887:1
+✖ V2/F-01: spaced POSIX absolute paths in brackets and quotes are fully redacted with delimiters kept (1.003583ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+  +   '（[path] NEXT.app/Contents/Resources/app.asar）',
+  +   '([path] NEXT.app/Contents/MacOS/DSH NEXT)',
+  +   '"[path] NEXT.app/Contents/MacOS/DSH NEXT"',
+  +   "'[path] Projects/App V2/index.js'",
+  +   '`[path] Support/DSH NEXT/cfg.json`'
+  -   '（[path]）',
+  -   '([path])',
+  -   '"[path]"',
+  -   "'[path]'",
+  -   '`[path]`'
+    ]
+  
+      at TestContext.<anonymous> (file:///private/tmp/pf-aud-rw-red.Y1u7LW/dsh-pf-route-config/test/progress-service.test.mjs:898:10)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ '（[path] NEXT.app/Contents/Resources/app.asar）', '([path] NEXT.app/Contents/MacOS/DSH NEXT)', '"[path] NEXT.app/Contents/MacOS/DSH NEXT"', "'[path] Projects/App V2/index.js'", '`[path] Support/DSH NEXT/cfg.json`' ],
+    expected: [ '（[path]）', '([path])', '"[path]"', "'[path]'", '`[path]`' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at dsh-pf-route-config/test/progress-service.test.mjs:906:1
+✖ V2/F-01: unquoted spaced absolute paths redact fully without swallowing punctuation, prose, or relative paths (0.489458ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+  +   'failed at [path] NEXT.app/Contents/Resources/app.asar, retry',
+  +   '路径 [path] Projects/app/src/cli.ts。请检查',
+  +   '修复 [path] App/src/cli.ts 与 src/core/scheduler.ts',
+  +   'see [path] Folder/file.ts and src/core/scheduler.ts',
+  -   'failed at [path], retry',
+  -   '路径 [path]。请检查',
+  -   '修复 [path] 与 src/core/scheduler.ts',
+      'see [path] and src/core/scheduler.ts',
+  -   'see [path] and src/core/scheduler.ts',
+      'failed at [path] xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx',
+      '[path] and src/core/scheduler.ts',
+      'src/core/scheduler.ts',
+      'dsh-pf-route-config/client.js',
+      'docs/engineering/tasks/T1.task.json'
+  
+      at TestContext.<anonymous> (file:///private/tmp/pf-aud-rw-red.Y1u7LW/dsh-pf-route-config/test/progress-service.test.mjs:923:10)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'failed at [path] NEXT.app/Contents/Resources/app.asar, retry', '路径 [path] Projects/app/src/cli.ts。请检查', '修复 [path] App/src/cli.ts 与 src/core/scheduler.ts', 'see [path] Folder/file.ts and src/core/scheduler.ts', 'see [path] and src/core/scheduler.ts', 'failed at [path] xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx', '[path] and src/core/scheduler.ts', 'src/core/scheduler.ts', 'dsh-pf-route-config/client.js', 'docs/engineering/tasks/T1.task.json' ],
+    expected: [ 'failed at [path], retry', '路径 [path]。请检查', '修复 [path] 与 src/core/scheduler.ts', 'see [path] and src/core/scheduler.ts', 'see [path] and src/core/scheduler.ts', 'failed at [path] xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx', '[path] and src/core/scheduler.ts', 'src/core/scheduler.ts', 'dsh-pf-route-config/client.js', 'docs/engineering/tasks/T1.task.json' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at dsh-pf-route-config/test/progress-service.test.mjs:938:1
+✖ V2/F-01: spaced-path redaction covers titles, display titles, review and audit titles, and diagnostics (0.292ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + '修复 [path] App/src/cli.ts 与 src/core/scheduler.ts'
+  - '修复 [path] 与 src/core/scheduler.ts'
+  
+      at TestContext.<anonymous> (file:///private/tmp/pf-aud-rw-red.Y1u7LW/dsh-pf-route-config/test/progress-service.test.mjs:950:10)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '修复 [path] App/src/cli.ts 与 src/core/scheduler.ts',
+    expected: '修复 [path] 与 src/core/scheduler.ts',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

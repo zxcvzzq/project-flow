@@ -1,0 +1,24 @@
+node_check index.js exit=0
+node_check client.js exit=0
+node_check src/progress-service.js exit=0
+node_check src/routing.js exit=0
+node_check src/service.js exit=0
+plugin_five exit=0
+plugin_five ℹ tests 80
+plugin_five ℹ pass 80
+plugin_five ℹ fail 0
+plugin_five ℹ cancelled 0
+plugin_five ℹ skipped 0
+plugin_five ℹ todo 0
+root_targeted exit=0
+root_targeted ℹ tests 60
+root_targeted ℹ pass 60
+root_targeted ℹ fail 0
+root_targeted ℹ cancelled 0
+root_targeted ℹ skipped 0
+root_targeted ℹ todo 0
+typecheck exit=0
+docs_check exit=0
+post_HEAD=4a769767ef20b8539389814c2dbcc68f080429b2
+post_tree=42c69988329871950f3de75422f820dd53a57852
+post_status_entries=0

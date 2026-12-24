@@ -1,0 +1,28 @@
+# C3 residual boundary observations (NOT acceptance assertions; recorded honestly)
+unquoted last segment spaced, then comma
+  in : "failed at /Applications/DSH NEXT.app/Contents/MacOS/DSH NEXT, retry"
+  out: "failed at [path] NEXT, retry"
+unquoted last segment spaced, end of text
+  in : "修复 /Users/alice/My App"
+  out: "修复 [path] App"
+unquoted last segment spaced, then period
+  in : "see /Users/alice/My App."
+  out: "see [path] App."
+unquoted path then ascii exclamation
+  in : "failed at /Users/alice/file.ts!"
+  out: "failed at [path]"
+URL after colon
+  in : "https://example.com/a/b"
+  out: "https:[path]"
+unquoted spaced + following prose token with slash
+  in : "see /Users/alice/My Folder/file.ts and/or src/core/scheduler.ts"
+  out: "see [path]"
+windows drive with spaced segment
+  in : "C:\\Users\\alice\\My Folder\\app.ts"
+  out: "[path] Folder\\app.ts"
+F-01 original
+  in : "（/Applications/DSH NEXT.app/Contents/Resources/app.asar）"
+  out: "（[path]）"
+quoted last segment spaced
+  in : "\"/Applications/DSH NEXT.app/Contents/MacOS/DSH NEXT\""
+  out: "\"[path]\""
