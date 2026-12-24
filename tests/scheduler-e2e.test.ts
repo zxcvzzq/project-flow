@@ -341,6 +341,32 @@ function feedbackEnv(env: Env, name: string, event: Record<string, unknown>): Cl
   return runCli(['sched', 'feedback', '--state-dir=' + env.stateDir, '--event=' + path, '--now=' + NOW, '--json']);
 }
 
+function escalateEnv(env: Env, escalationId: string, resolution: Record<string, unknown>, name: string): CliResult {
+  const resolutionPath = join(env.root, name);
+  writeJson(resolutionPath, { schemaVersion: 1, resolvedAt: NOW, ...resolution });
+  return runCli([
+    'sched', 'escalate',
+    '--state-dir=' + env.stateDir,
+    '--id=' + escalationId,
+    '--resolution=' + resolutionPath,
+    '--now=' + NOW,
+    '--json',
+  ]);
+}
+
+function statusTaskOf(status: Record<string, unknown>, taskId: string): Record<string, unknown> {
+  const task = (status.tasks as Array<Record<string, unknown>>).find((entry) => entry.id === taskId);
+  assert.ok(task !== undefined, 'expected task ' + taskId + ' in status');
+  return task;
+}
+
+function openPlannerEscalationOf(status: Record<string, unknown>): Record<string, unknown> {
+  const open = status.openEscalations as Array<Record<string, unknown>>;
+  const packet = open.find((entry) => entry.taskId === 'A1' && entry.target === 'planner' && entry.trigger === 'audit_changes_requested_needs_rework_package');
+  assert.ok(packet !== undefined, 'expected an open planner rework escalation');
+  return packet;
+}
+
 function recordsOf(env: Env): Array<Record<string, unknown>> {
   if (!existsSync(env.recordDir)) return [];
   return readdirSync(env.recordDir).sort().map((name) => readJson(join(env.recordDir, name)));
@@ -1183,6 +1209,182 @@ test('C2 audit CHANGES_REQUESTED escalates to the planner and a rework package r
   assert.equal(finalStatus.batchStatus, 'awaiting_lead_adoption');
   assert.equal((finalStatus.tasks as Array<Record<string, unknown>>).find((task) => task.id === 'A1')?.status, 'awaiting_lead_adoption');
   assert.equal((finalStatus.tasks as Array<Record<string, unknown>>).find((task) => task.id === 'A1')?.auditConclusion, 'ACCEPTED_WITH_LIMITATION');
+});
+
+test('C2/F-01 real CLI rework flow increments reworkRound 0->1->2 then caps the third CHANGES_REQUESTED at lead', () => {
+  const standard = standardDefs();
+  const env = createEnv(standard.defs, { auditPairs: standard.auditPairs });
+  initOk(env);
+  enqueueOk(env);
+  setBridgeConfig(env, { conclusions: { A1: 'CHANGES_REQUESTED' } });
+
+  const firstTick = tickEnv(env);
+  assert.equal(firstTick.status, 1, firstTick.stdout + firstTick.stderr);
+  let status = statusEnv(env).json;
+  assert.equal(statusTaskOf(status, 'A1').status, 'escalated_planner');
+  assert.equal(statusTaskOf(status, 'A1').reworkRound, 0);
+  const firstEscalation = openPlannerEscalationOf(status);
+
+  const firstResolution = {
+    code: 'supply_rework_package',
+    note: 'planner supplied rework batch 1',
+    resolvedBy: 'planner',
+    reworkBatchId: 'rework-batch-1',
+  };
+  const firstEscalate = escalateEnv(env, String(firstEscalation.escalationId), firstResolution, 'rework-1.json');
+  const firstEscalateJson = jsonOf(firstEscalate, 'escalate-rework-1');
+  assert.equal(firstEscalate.status, 0, JSON.stringify(firstEscalateJson));
+  assert.equal(firstEscalateJson.nextTaskState, 'rework_pending');
+  status = statusEnv(env).json;
+  assert.equal(statusTaskOf(status, 'A1').status, 'rework_pending');
+  assert.equal(statusTaskOf(status, 'A1').reworkRound, 1);
+  const versionAfterFirst = status.stateVersion;
+
+  const replayEscalate = escalateEnv(env, String(firstEscalation.escalationId), firstResolution, 'rework-1.json');
+  const replayEscalateJson = jsonOf(replayEscalate, 'escalate-rework-1-replay');
+  assert.equal(replayEscalate.status, 0, JSON.stringify(replayEscalateJson));
+  assert.equal(replayEscalateJson.alreadyResolved, true);
+  status = statusEnv(env).json;
+  assert.equal(status.stateVersion, versionAfterFirst);
+  assert.equal(statusTaskOf(status, 'A1').reworkRound, 1);
+
+  const secondTick = tickEnv(env);
+  assert.equal(secondTick.status, 1, secondTick.stdout + secondTick.stderr);
+  const secondTickJson = jsonOf(secondTick, 'tick-rework-2');
+  assert.deepEqual((secondTickJson.dispatched as Array<Record<string, unknown>>).map((entry) => entry.taskId), ['A1']);
+  status = statusEnv(env).json;
+  assert.equal(statusTaskOf(status, 'A1').status, 'escalated_planner');
+  assert.equal(statusTaskOf(status, 'A1').reworkRound, 1);
+  const secondEscalation = openPlannerEscalationOf(status);
+  assert.notEqual(secondEscalation.escalationId, firstEscalation.escalationId);
+
+  const secondEscalate = escalateEnv(env, String(secondEscalation.escalationId), {
+    code: 'supply_rework_package',
+    note: 'planner supplied rework batch 2',
+    resolvedBy: 'planner',
+    reworkBatchId: 'rework-batch-2',
+  }, 'rework-2.json');
+  const secondEscalateJson = jsonOf(secondEscalate, 'escalate-rework-2');
+  assert.equal(secondEscalate.status, 0, JSON.stringify(secondEscalateJson));
+  status = statusEnv(env).json;
+  assert.equal(statusTaskOf(status, 'A1').status, 'rework_pending');
+  assert.equal(statusTaskOf(status, 'A1').reworkRound, 2);
+
+  const thirdTick = tickEnv(env);
+  assert.equal(thirdTick.status, 1, thirdTick.stdout + thirdTick.stderr);
+  status = statusEnv(env).json;
+  assert.equal(statusTaskOf(status, 'A1').status, 'escalated_lead');
+  assert.equal(statusTaskOf(status, 'A1').reworkRound, 2);
+  assert.equal(statusTaskOf(status, 'A1').auditConclusion, 'CHANGES_REQUESTED');
+  const open = status.openEscalations as Array<Record<string, unknown>>;
+  assert.equal(open.filter((entry) => entry.taskId === 'A1' && entry.target === 'planner').length, 0);
+  const capped = open.find((entry) => entry.taskId === 'A1' && entry.target === 'lead');
+  assert.ok(capped !== undefined, 'expected a lead rework-cap escalation');
+  assert.equal(capped.trigger, 'rework_cap_reached');
+
+  const journal = readJournal(env);
+  assert.equal(journal.filter((event) => event.type === 'escalation_resolved').length, 2);
+  assert.equal(replayOf(env).tasks.A1?.reworkRound, 2);
+});
+
+test('C2/F-01 CLI --max-rework=0 rejects the first CHANGES_REQUESTED at the cap', () => {
+  const standard = standardDefs();
+  const env = createEnv(standard.defs, { auditPairs: standard.auditPairs });
+  const init = initEnv(env, ['--max-rework=0']);
+  const initJson = jsonOf(init, 'init-max-rework-zero');
+  assert.equal(init.status, 0, JSON.stringify(initJson));
+  assert.equal((initJson.config as Record<string, unknown>).maxReworkRounds, 0);
+  enqueueOk(env);
+  setBridgeConfig(env, { conclusions: { A1: 'CHANGES_REQUESTED' } });
+  const tick = tickEnv(env);
+  assert.equal(tick.status, 1, tick.stdout + tick.stderr);
+  const status = statusEnv(env).json;
+  assert.equal(statusTaskOf(status, 'A1').status, 'escalated_lead');
+  assert.equal(statusTaskOf(status, 'A1').reworkRound, 0);
+  const open = status.openEscalations as Array<Record<string, unknown>>;
+  assert.ok(open.some((entry) => entry.taskId === 'A1' && entry.target === 'lead' && entry.trigger === 'rework_cap_reached'));
+  assert.equal(open.filter((entry) => entry.taskId === 'A1' && entry.target === 'planner').length, 0);
+});
+
+test('C2/F-01 CLI non-supply resolutions never increment reworkRound', () => {
+  const cases: Array<[string, string]> = [
+    ['manual_override', 'admitted'],
+    ['fix_auth_and_resume', 'admitted'],
+    ['update_approval_and_plan', 'admitted'],
+    ['topup_budget_and_resume', 'admitted'],
+    ['adopt_and_close', 'completed'],
+    ['cancel_task', 'cancelled'],
+  ];
+  for (const [code, expectedStatus] of cases) {
+    const standard = standardDefs();
+    const env = createEnv(standard.defs, { auditPairs: standard.auditPairs });
+    initOk(env);
+    enqueueOk(env);
+    setBridgeConfig(env, { conclusions: { A1: 'CHANGES_REQUESTED' } });
+    const tick = tickEnv(env);
+    assert.equal(tick.status, 1, code + ': ' + tick.stdout + tick.stderr);
+    const escalation = openPlannerEscalationOf(statusEnv(env).json);
+    const escalate = escalateEnv(env, String(escalation.escalationId), {
+      code,
+      note: 'non-supply resolution ' + code,
+      resolvedBy: 'lead',
+      reworkBatchId: 'rework-batch-does-not-count',
+    }, 'resolve-' + code + '.json');
+    const escalateJson = jsonOf(escalate, 'escalate-' + code);
+    assert.equal(escalate.status, 0, code + ': ' + JSON.stringify(escalateJson));
+    const after = statusEnv(env).json;
+    assert.equal(statusTaskOf(after, 'A1').reworkRound, 0, code + ' must not increment reworkRound');
+    assert.equal(statusTaskOf(after, 'A1').status, expectedStatus, code + ' task status');
+  }
+});
+
+test('C2/F-01 CLI supply_rework_package with missing or blank reworkBatchId does not increment reworkRound', () => {
+  const standard = standardDefs();
+  const missingEnv = createEnv(standard.defs, { auditPairs: standard.auditPairs });
+  initOk(missingEnv);
+  enqueueOk(missingEnv);
+  setBridgeConfig(missingEnv, { conclusions: { A1: 'CHANGES_REQUESTED' } });
+  assert.equal(tickEnv(missingEnv).status, 1);
+  let status = statusEnv(missingEnv).json;
+  const missingEscalation = openPlannerEscalationOf(status);
+  const missingResolve = escalateEnv(missingEnv, String(missingEscalation.escalationId), {
+    code: 'supply_rework_package',
+    note: 'supply without reworkBatchId',
+    resolvedBy: 'planner',
+  }, 'rework-missing-id.json');
+  const missingResolveJson = jsonOf(missingResolve, 'escalate-missing-id');
+  assert.equal(missingResolve.status, 0, JSON.stringify(missingResolveJson));
+  status = statusEnv(missingEnv).json;
+  assert.equal(statusTaskOf(status, 'A1').status, 'rework_pending');
+  assert.equal(statusTaskOf(status, 'A1').reworkRound, 0);
+  const retryTick = tickEnv(missingEnv);
+  assert.equal(retryTick.status, 1, retryTick.stdout + retryTick.stderr);
+  status = statusEnv(missingEnv).json;
+  assert.equal(statusTaskOf(status, 'A1').status, 'escalated_planner');
+  assert.equal(statusTaskOf(status, 'A1').reworkRound, 0);
+
+  const blankEnv = createEnv(standard.defs, { auditPairs: standard.auditPairs });
+  initOk(blankEnv);
+  enqueueOk(blankEnv);
+  setBridgeConfig(blankEnv, { conclusions: { A1: 'CHANGES_REQUESTED' } });
+  assert.equal(tickEnv(blankEnv).status, 1);
+  status = statusEnv(blankEnv).json;
+  const before = status.stateVersion;
+  const blankEscalation = openPlannerEscalationOf(status);
+  const blankResolve = escalateEnv(blankEnv, String(blankEscalation.escalationId), {
+    code: 'supply_rework_package',
+    note: 'supply with blank reworkBatchId',
+    resolvedBy: 'planner',
+    reworkBatchId: '   ',
+  }, 'rework-blank-id.json');
+  assert.equal(blankResolve.status, 2, blankResolve.stdout);
+  const blankJson = jsonOf(blankResolve, 'escalate-blank-id');
+  assert.equal(blankJson.ok, false);
+  assert.equal((blankJson.error as Record<string, unknown>).code, 'INVALID_ARGUMENTS');
+  status = statusEnv(blankEnv).json;
+  assert.equal(status.stateVersion, before);
+  assert.equal(statusTaskOf(status, 'A1').status, 'escalated_planner');
+  assert.equal(statusTaskOf(status, 'A1').reworkRound, 0);
 });
 
 test('C2 scope_ambiguous: escalates to the planner without widening the task write set', () => {

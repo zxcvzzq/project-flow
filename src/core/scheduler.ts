@@ -1644,6 +1644,13 @@ export function applySchedulerEvent(state: SchedulerState, event: SchedulerEvent
       const task = requireTask(next, escalation.taskId);
       escalation.status = 'resolved';
       escalation.resolution = { ...resolution };
+      if (
+        resolution.code === 'supply_rework_package' &&
+        typeof resolution.reworkBatchId === 'string' &&
+        resolution.reworkBatchId.trim().length > 0
+      ) {
+        task.reworkRound += 1;
+      }
       task.status = outcome.nextTaskStatus;
       task.openEscalationId = null;
       if (outcome.clearExhaustedModels) task.exhaustedModels = [];

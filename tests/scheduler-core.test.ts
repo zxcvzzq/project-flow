@@ -157,8 +157,8 @@ function driveBuilderPassed(config: Parameters<typeof normalizeSchedulerConfig>[
   return step(driveBuilderDelivered(config), 'mechanical_check_passed', { taskId: 'b1' });
 }
 
-function driveAuditDelivered(): SchedulerState {
-  let s = driveBuilderPassed();
+function driveAuditDelivered(config: Parameters<typeof normalizeSchedulerConfig>[0] = {}): SchedulerState {
+  let s = driveBuilderPassed(config);
   s = step(s, 'task_claimed', { taskId: 'a1', claim: claimState('claim-a1') });
   s = step(s, 'dispatch_started', { taskId: 'a1' });
   s = step(s, 'audit_delivered', { taskId: 'a1', auditConclusion: 'ACCEPTED_WITH_LIMITATION' });
@@ -945,22 +945,151 @@ test('C3 route audit_accepted only reaches awaiting_lead_adoption with a lead ad
   assert.equal(s.tasks.a1?.status, 'audit_delivered');
 });
 
-test('C3 route audit changes requested always escalates planner until maxReworkRounds forces lead', () => {
-  const s = driveAuditDelivered();
-  const planner = routeSchedulerFeedback(s, feedback(s, { taskId: 'a1', role: 'auditor', exitCode: 0, auditConclusion: 'CHANGES_REQUESTED', auditFindings: [{ severity: 'major', message: 'fix tests' }] }));
+function auditChangesRequestedFeedback(state: SchedulerState): DispatchFeedbackInput {
+  return feedback(state, {
+    taskId: 'a1',
+    role: 'auditor',
+    exitCode: 0,
+    auditConclusion: 'CHANGES_REQUESTED',
+    auditFindings: [{ severity: 'major', message: 'fix tests' }],
+  });
+}
+
+function openPlannerReworkEscalation(state: SchedulerState): { state: SchedulerState; escalationId: string } {
+  const decision = routeSchedulerFeedback(state, auditChangesRequestedFeedback(state));
+  assert.equal(decision.routeTarget, 'planner');
+  assert.equal(decision.escalation?.trigger, 'audit_changes_requested_needs_rework_package');
+  assert.ok(decision.escalation !== null);
+  return {
+    state: step(state, 'escalation_opened', { escalation: decision.escalation }),
+    escalationId: decision.escalation.escalationId,
+  };
+}
+
+test('C2/F-01 real audit CHANGES_REQUESTED event flow increments reworkRound and reaches the cap without state forgery', () => {
+  let s = driveAuditDelivered();
+  assert.equal(s.tasks.a1?.reworkRound, 0);
+  const planner = routeSchedulerFeedback(s, auditChangesRequestedFeedback(s));
   assert.equal(planner.feedbackKind, 'audit_changes_requested_in_scope');
   assert.equal(planner.routeTarget, 'planner');
   assert.equal(planner.nextTaskStatus, 'escalated_planner');
   assert.equal(planner.escalation?.target, 'planner');
   assert.equal(planner.escalation?.trigger, 'audit_changes_requested_needs_rework_package');
   assert.ok(planner.escalation?.suggestedActions.some((action) => action.code === 'supply_rework_package'));
-  let atCap = s;
-  atCap = { ...atCap, tasks: { ...atCap.tasks, a1: { ...atCap.tasks.a1!, reworkRound: 2 } } };
-  const capped = routeSchedulerFeedback(atCap, feedback(atCap, { taskId: 'a1', role: 'auditor', exitCode: 0, auditConclusion: 'CHANGES_REQUESTED' }));
+  assert.ok(planner.escalation !== null);
+
+  const resolveSupply = (state: SchedulerState, escalationId: string, reworkBatchId: string): SchedulerState =>
+    step(state, 'escalation_resolved', {
+      escalationId,
+      resolution: {
+        code: 'supply_rework_package',
+        note: 'planner supplied a rework package ' + reworkBatchId,
+        resolvedBy: 'planner',
+        resolvedAt: AT,
+        reworkBatchId,
+      },
+    });
+  const startNextAudit = (state: SchedulerState): SchedulerState => {
+    let next = step(state, 'task_claimed', { taskId: 'a1', claim: claimState('claim-a1-round-' + String(state.stateVersion)) });
+    next = step(next, 'dispatch_started', { taskId: 'a1' });
+    return step(next, 'audit_delivered', { taskId: 'a1', auditConclusion: 'CHANGES_REQUESTED' });
+  };
+
+  s = step(s, 'escalation_opened', { escalation: planner.escalation });
+  assert.equal(s.tasks.a1?.status, 'escalated_planner');
+  assert.equal(s.tasks.a1?.reworkRound, 0);
+  s = resolveSupply(s, planner.escalation.escalationId, 'rework-batch-1');
+  assert.equal(s.tasks.a1?.status, 'rework_pending');
+  assert.equal(s.tasks.a1?.reworkRound, 1);
+
+  s = startNextAudit(s);
+  assert.equal(s.tasks.a1?.status, 'audit_delivered');
+  assert.equal(s.tasks.a1?.reworkRound, 1);
+  const second = routeSchedulerFeedback(s, auditChangesRequestedFeedback(s));
+  assert.equal(second.feedbackKind, 'audit_changes_requested_in_scope');
+  assert.equal(second.routeTarget, 'planner');
+  assert.equal(second.nextTaskStatus, 'escalated_planner');
+  assert.equal(second.escalation?.trigger, 'audit_changes_requested_needs_rework_package');
+  assert.ok(second.escalation !== null);
+  assert.notEqual(second.escalation.escalationId, planner.escalation.escalationId);
+  s = step(s, 'escalation_opened', { escalation: second.escalation });
+  s = resolveSupply(s, second.escalation.escalationId, 'rework-batch-2');
+  assert.equal(s.tasks.a1?.status, 'rework_pending');
+  assert.equal(s.tasks.a1?.reworkRound, 2);
+
+  s = startNextAudit(s);
+  const snapshot = JSON.stringify(s);
+  const capped = routeSchedulerFeedback(s, auditChangesRequestedFeedback(s));
+  assert.equal(JSON.stringify(s), snapshot, 'routing must not mutate state');
+  assert.equal(capped.feedbackKind, 'audit_changes_requested_in_scope');
   assert.equal(capped.routeTarget, 'lead');
   assert.equal(capped.nextTaskStatus, 'escalated_lead');
   assert.equal(capped.escalation?.target, 'lead');
   assert.equal(capped.escalation?.trigger, 'rework_cap_reached');
+  assert.ok(capped.escalation !== null);
+  assert.equal(s.tasks.a1?.reworkRound, 2);
+  const atCap = step(s, 'escalation_opened', { escalation: capped.escalation });
+  assert.equal(atCap.tasks.a1?.status, 'escalated_lead');
+  assert.equal(atCap.tasks.a1?.reworkRound, 2);
+});
+
+test('C2/F-01 maxReworkRounds=0 rejects the first CHANGES_REQUESTED at the cap in a real audit flow', () => {
+  const s = driveAuditDelivered({ maxReworkRounds: 0 });
+  assert.equal(s.tasks.a1?.reworkRound, 0);
+  const capped = routeSchedulerFeedback(s, auditChangesRequestedFeedback(s));
+  assert.equal(capped.routeTarget, 'lead');
+  assert.equal(capped.nextTaskStatus, 'escalated_lead');
+  assert.equal(capped.escalation?.target, 'lead');
+  assert.equal(capped.escalation?.trigger, 'rework_cap_reached');
+});
+
+test('C2/F-01 non-supply resolutions and missing or blank reworkBatchId never increment reworkRound', () => {
+  const nonSupply = ['manual_override', 'fix_auth_and_resume', 'update_approval_and_plan', 'topup_budget_and_resume', 'adopt_and_close', 'cancel_task'];
+  for (const code of nonSupply) {
+    const opened = openPlannerReworkEscalation(driveAuditDelivered());
+    const resolved = step(opened.state, 'escalation_resolved', {
+      escalationId: opened.escalationId,
+      resolution: { code, note: 'non-supply resolution', resolvedBy: 'lead', resolvedAt: AT, reworkBatchId: 'rework-batch-must-not-count' },
+    });
+    assert.equal(resolved.tasks.a1?.reworkRound, 0, code + ' must not increment reworkRound');
+  }
+  const missing = openPlannerReworkEscalation(driveAuditDelivered());
+  const missingResolved = step(missing.state, 'escalation_resolved', {
+    escalationId: missing.escalationId,
+    resolution: { code: 'supply_rework_package', note: 'supply without id', resolvedBy: 'planner', resolvedAt: AT },
+  });
+  assert.equal(missingResolved.tasks.a1?.status, 'rework_pending');
+  assert.equal(missingResolved.tasks.a1?.reworkRound, 0);
+  const blank = openPlannerReworkEscalation(driveAuditDelivered());
+  const blankResolved = step(blank.state, 'escalation_resolved', {
+    escalationId: blank.escalationId,
+    resolution: { code: 'supply_rework_package', note: 'supply with blank id', resolvedBy: 'planner', resolvedAt: AT, reworkBatchId: '   ' },
+  });
+  assert.equal(blankResolved.tasks.a1?.status, 'rework_pending');
+  assert.equal(blankResolved.tasks.a1?.reworkRound, 0);
+  const empty = openPlannerReworkEscalation(driveAuditDelivered());
+  requireCode(() => step(empty.state, 'escalation_resolved', {
+    escalationId: empty.escalationId,
+    resolution: { code: 'supply_rework_package', note: 'supply with empty id', resolvedBy: 'planner', resolvedAt: AT, reworkBatchId: '' },
+  }), 'INVALID_EVENT');
+  assert.equal(empty.state.tasks.a1?.reworkRound, 0);
+});
+
+test('C2/F-01 replaying the same escalation_resolved eventId and payload keeps reworkRound unchanged', () => {
+  const opened = openPlannerReworkEscalation(driveAuditDelivered());
+  const event = ev(opened.state.stateVersion + 1, 'escalation_resolved', {
+    escalationId: opened.escalationId,
+    resolution: { code: 'supply_rework_package', note: 'replayed resolution', resolvedBy: 'planner', resolvedAt: AT, reworkBatchId: 'rework-batch-replay' },
+  });
+  const once = applySchedulerEvent(opened.state, event);
+  assert.equal(once.tasks.a1?.reworkRound, 1);
+  assert.equal(once.tasks.a1?.status, 'rework_pending');
+  const twice = applySchedulerEvent(once, event);
+  assert.equal(twice, once);
+  assert.equal(twice.tasks.a1?.reworkRound, 1);
+  const conflicting = { ...event, payload: { ...event.payload, resolution: { ...(event.payload.resolution as Record<string, unknown>), reworkBatchId: 'different-batch' } } };
+  requireCode(() => applySchedulerEvent(once, conflicting), 'EVENT_CONFLICT');
+  assert.equal(once.tasks.a1?.reworkRound, 1);
 });
 
 test('C3 route audit_blocked escalates lead with an audit_blocked escalation', () => {
