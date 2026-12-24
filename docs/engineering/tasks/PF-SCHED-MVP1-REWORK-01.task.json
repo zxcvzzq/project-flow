@@ -1,0 +1,254 @@
+{
+  "id": "PF-SCHED-MVP1-REWORK-01",
+  "title": "离线调度器 reworkRound 递增缺陷最小返修（仅在 supply_rework_package 且 reworkBatchId 非空时递增并闭环上限）",
+  "plan_version": 1,
+  "preparation_status": "prepared",
+  "depends_on_steps": [
+    "PF-SCHED-MVP1-AUD"
+  ],
+  "role": "builder",
+  "owner": "builder-sched-mvp1-rework-01",
+  "reviewer": "lead",
+  "risk": "L2",
+  "review_level": "L2",
+  "read_only": false,
+  "repo": {
+    "path": "/Applications/My_everything/dsh/project-flow",
+    "branch": "main",
+    "head": "c344f111d55f54c3d3c664df89985491c04d46dc",
+    "tree": "1fc65b5fa9fe476c3daafbc04312dc0d6321843f"
+  },
+  "objective": "关闭调度器首轮独立只读审计 PF-SCHED-MVP1-AUD 的唯一阻断缺陷 F-01（P1）：在待返修候选提交 D_SCHED（9b7e38ba45578124ebeb9ab78c8fc3c6b24c77df）中，src/core/scheduler.ts:948 将 task.reworkRound 初始化为 0，而 case 'escalation_resolved'（1634–1655 行）及全模块从未递增 reworkRound，导致 src/core/scheduler-router.ts:489 的 maxReworkRounds=2 硬闸与 rework_cap_reached → escalated_lead 分支在真实事件流中永不可达，原单测 tests/scheduler-core.test.ts:958 靠人工改写 state 的 reworkRound=2 才覆盖上限。本返修严格按 lead 在 docs/engineering/review/审查-PF-SCHED-MVP1-AUD-2026-12-24.md 已锁定的修复语义实施极窄最小修改：仅在 src/core/scheduler.ts 的 applySchedulerEvent 处理 case 'escalation_resolved' 且同时满足 resolution.code === 'supply_rework_package' 且 resolution.reworkBatchId 为非空字符串（含 trim 后非空）时，对对应任务 task.reworkRound 递增 1；同 eventId 同 payload 重放保持严格幂等不重复递增；非 supply_rework_package 解决或缺失/空白 reworkBatchId 时绝不递增；上限检查保留在 src/core/scheduler-router.ts:489（零改动），使 maxReworkRounds=2 允许 2 轮正式返修、第 3 次 CHANGES_REQUESTED 且 reworkRound=2 转 escalated_lead/rework_cap_reached，maxReworkRounds=0 首次即拒绝返修。在 tests/scheduler-core.test.ts 与 tests/scheduler-e2e.test.ts 补充真实事件流与真实 CLI 多轮回归测试（绝不人工改 state 的 reworkRound 伪造可达性），先在未改实现上真实红（exit 1）落仓再修复转绿（exit 0），跑通全套定向/守卫回归与干净树 OP-008 独占完整 npm run check 真实 exit 0，仅交 READY_FOR_REVIEW 本地交付提交。",
+  "dependencies": [
+    "审计与裁决脉络：候选提交 D_SCHED = 9b7e38ba45578124ebeb9ab78c8fc3c6b24c77df（分支 pf-sched-mvp1-integration，tree = cb450992542801842c0bc2ec3d496ed5169d5a55，父含 S_W2 = a779647123f40052b034c78adc4ef287ac2bbb3b）经独立只读审计 PF-SCHED-MVP1-AUD 出具 CHANGES_REQUESTED（唯一阻断 F-01），lead 已于 main（c344f111d55f54c3d3c664df89985491c04d46dc）写入裁决单 docs/engineering/review/审查-PF-SCHED-MVP1-AUD-2026-12-24.md 并锁定修复语义。",
+    "lead 将从 D_SCHED（9b7e38ba45578124ebeb9ab78c8fc3c6b24c77df）切出返修 setup 分支并提交本任务包/书与成对审计任务包/书 PF-SCHED-MVP1-REWORK-01-AUD，形成冻结返修基线 S_REWORK。",
+    "开工前必须核对 lead 派工绑定的 PF_REWORK_S_OID（S_REWORK 完整 40 位 OID）与独立干净工作树绝对路径 PF_REWORK_WORKTREE；缺绑定、对象不符或工作树非 clean 立即停报 BLOCKED。",
+    "硬停止点：本返修严格限定写集为 src/core/scheduler.ts、tests/scheduler-core.test.ts、tests/scheduler-e2e.test.ts 及本包证据/回执。若实现或测试中发现必须修改 scheduler-router.ts、scheduler-store.ts、scheduler-bridge.ts、commands/scheduler.ts、src/cli.ts、SCHED-CONTRACT.md 或任何其他文件，立即停报 lead，严禁自行扩权。"
+  ],
+  "required_reading": [
+    {
+      "path": "AGENTS.md",
+      "section": "角色边界、写集、经验闭环与硬规则"
+    },
+    {
+      "path": "skills/project-flow-builder/SKILL.md",
+      "section": "builder 施工、证据、十节回执与机械自检流程"
+    },
+    {
+      "path": "docs/engineering/plans/next-phase-20261224/SCHED-CONTRACT.md",
+      "section": "调度器状态机、12 类反馈路由、maxReworkRounds=2 硬闸与纯函数约束（只读不改）"
+    },
+    {
+      "path": "src/core/scheduler.ts",
+      "section": "第 355 行 isNonEmptyString、第 948 行 reworkRound 初始化、第 1171–1226 行 resolution 校验与转移、第 1305–1319 行 eventId 幂等、第 1634–1655 行 case escalation_resolved（唯一允许修改的实现文件）"
+    },
+    {
+      "path": "src/core/scheduler-router.ts",
+      "section": "第 487–519 行 audit_changes_requested_in_scope 与 task.reworkRound >= state.config.maxReworkRounds 上限判定（只读不改）"
+    },
+    {
+      "path": "tests/scheduler-core.test.ts",
+      "section": "第 555–595 行 escalation_resolved 测试与第 948–965 行 CHANGES_REQUESTED 路由测试（唯一允许修改的单元测试文件之一）"
+    },
+    {
+      "path": "tests/scheduler-e2e.test.ts",
+      "section": "第 1130–1187 行 CHANGES_REQUESTED 与 supply_rework_package 端到端测试（唯一允许修改的 E2E 测试文件之一）"
+    },
+    {
+      "path": "docs/engineering/review/审查-PF-SCHED-MVP1-AUD-2026-12-24.md",
+      "section": "lead 已锁定的 F-01 递增与上限语义（位于 main c344f11；若 S_REWORK 未含该提交可用 git show c344f111d55f54c3d3c664df89985491c04d46dc:docs/engineering/review/审查-PF-SCHED-MVP1-AUD-2026-12-24.md 只读查看）"
+    }
+  ],
+  "allowed_paths": [
+    "src/core/scheduler.ts",
+    "tests/scheduler-core.test.ts",
+    "tests/scheduler-e2e.test.ts",
+    "docs/engineering/evidence/PF-SCHED-MVP1-REWORK-01/**",
+    "docs/engineering/tasks/交付-PF-SCHED-MVP1-REWORK-01.md"
+  ],
+  "forbidden_paths": [
+    ".git/**",
+    ".worktrees/**",
+    "src/core/scheduler-router.ts",
+    "src/core/scheduler-store.ts",
+    "src/core/scheduler-bridge.ts",
+    "src/commands/scheduler-exec.ts",
+    "src/commands/scheduler.ts",
+    "src/cli.ts",
+    "tests/scheduler-store.test.ts",
+    "tests/scheduler-bridge.test.ts",
+    "dsh-pf-route-config/**",
+    "plugin/**",
+    "skills/**",
+    "scripts/**",
+    "package.json",
+    "package-lock.json",
+    "tsconfig.json",
+    "tsconfig.build.json",
+    ".flow.json",
+    "gate.json",
+    "models.json",
+    "models.example.json",
+    "README.md",
+    "docs/DESIGN.md",
+    "docs/kit/**",
+    "docs/engineering/plans/**",
+    "docs/engineering/review/**",
+    "docs/engineering/ledger/**",
+    "docs/engineering/experience/**",
+    "docs/engineering/audit/**",
+    "docs/engineering/tasks/PF-SCHED-CORE-01.task.json",
+    "docs/engineering/tasks/任务书-PF-SCHED-CORE-01.md",
+    "docs/engineering/tasks/交付-PF-SCHED-CORE-01.md",
+    "docs/engineering/evidence/PF-SCHED-CORE-01/**",
+    "docs/engineering/tasks/PF-SCHED-STORE-01.task.json",
+    "docs/engineering/tasks/任务书-PF-SCHED-STORE-01.md",
+    "docs/engineering/tasks/交付-PF-SCHED-STORE-01.md",
+    "docs/engineering/evidence/PF-SCHED-STORE-01/**",
+    "docs/engineering/tasks/PF-SCHED-BRIDGE-01.task.json",
+    "docs/engineering/tasks/任务书-PF-SCHED-BRIDGE-01.md",
+    "docs/engineering/tasks/交付-PF-SCHED-BRIDGE-01.md",
+    "docs/engineering/evidence/PF-SCHED-BRIDGE-01/**",
+    "docs/engineering/tasks/PF-SCHED-CLI-01.task.json",
+    "docs/engineering/tasks/任务书-PF-SCHED-CLI-01.md",
+    "docs/engineering/tasks/交付-PF-SCHED-CLI-01.md",
+    "docs/engineering/evidence/PF-SCHED-CLI-01/**",
+    "docs/engineering/tasks/PF-SCHED-MVP1-AUD.task.json",
+    "docs/engineering/tasks/任务书-PF-SCHED-MVP1-AUD.md",
+    "docs/engineering/tasks/交付-PF-SCHED-MVP1-AUD.md",
+    "docs/engineering/evidence/PF-SCHED-MVP1-AUD/**",
+    "docs/engineering/tasks/PF-SCHED-MVP1-REWORK-01.task.json",
+    "docs/engineering/tasks/任务书-PF-SCHED-MVP1-REWORK-01.md",
+    "docs/engineering/tasks/PF-SCHED-MVP1-REWORK-01-AUD.task.json",
+    "docs/engineering/tasks/任务书-PF-SCHED-MVP1-REWORK-01-AUD.md",
+    "docs/engineering/tasks/交付-PF-SCHED-MVP1-REWORK-01-AUD.md",
+    "docs/engineering/evidence/PF-SCHED-MVP1-REWORK-01-AUD/**"
+  ],
+  "criteria": [
+    {
+      "id": "C1",
+      "statement": "先红后绿回归复现与 src/core/scheduler.ts 精准最小修复。先在未修改 src/core/scheduler.ts 的状态下，将真实事件流回归测试写入 tests/scheduler-core.test.ts 与 tests/scheduler-e2e.test.ts 并运行 `node --test tests/scheduler-core.test.ts tests/scheduler-e2e.test.ts`，记录旧实现上的真实首红（exit 1，原始失败输出持久落仓，证明旧实现下 reworkRound 恒为 0、真实事件流无法触发 rework_cap_reached）。随后仅在 src/core/scheduler.ts 的 applySchedulerEvent 处理 case 'escalation_resolved' 时实施最小修复：当且仅当 resolution.code === 'supply_rework_package' 且 typeof resolution.reworkBatchId === 'string' && resolution.reworkBatchId.trim().length > 0 时对对应任务执行 task.reworkRound += 1；同 eventId 同 payload 重放保持严格幂等不重复递增，非 supply_rework_package 解决或缺失/空白 reworkBatchId 绝不递增；严禁引入 IO/壁钟/定时器、严禁改动其它状态机转移或既有正常行为。修复后重跑同一测试命令取得真实 exit 0（转绿原始日志持久落仓）。",
+      "evidence": "docs/engineering/evidence/PF-SCHED-MVP1-REWORK-01/C1-red-green-and-reducer-fix.md"
+    },
+    {
+      "id": "C2",
+      "statement": "真实事件流与 CLI 多轮回归测试完整性（零人工改写 state 伪造可达性）。在 tests/scheduler-core.test.ts（reducer + router 真实事件序列，移除或替换原 958 行人工 `{ ...task, reworkRound: 2 }` 篡改，严禁任何直接改写 state.tasks[id].reworkRound 的测试伪造）与 tests/scheduler-e2e.test.ts（真实 CLI `flow sched init`/`enqueue`/`tick`/`escalate`/`feedback`/`status` 链路，离线 mock bridge）中全面覆盖：① 首轮 CHANGES_REQUESTED → escalation_opened(target:'planner') → escalation_resolved(supply_rework_package + 非空 reworkBatchId) 后 reworkRound 精确由 0 变为 1；② 连续完成 2 轮正式返修（reworkRound 0 → 1 → 2）后，第 3 次 CHANGES_REQUESTED 在不改任何内部状态的前提下路由至 routeTarget:'lead'、nextTaskStatus:'escalated_lead'、trigger:'rework_cap_reached'；③ 非 supply_rework_package 解决（至少覆盖 manual_override、fix_auth_and_resume、update_approval_and_plan、topup_budget_and_resume、adopt_and_close、cancel_task）以及 supply_rework_package 缺 reworkBatchId（undefined 或空白串）均不递增 reworkRound；④ 同一 escalation_resolved 事件重放（reducer 同 eventId 同 payload 重放，及 CLI 同参数重复 escalate）严格幂等且 reworkRound 不二次递增；⑤ maxReworkRounds=2（默认）与 maxReworkRounds=0（CLI `--max-rework=0` 与核心配置，第 1 次 CHANGES_REQUESTED 即刻触发 rework_cap_reached + escalated_lead）双边界。",
+      "evidence": "docs/engineering/evidence/PF-SCHED-MVP1-REWORK-01/C2-event-flow-and-e2e-tests.md"
+    },
+    {
+      "id": "C3",
+      "statement": "调度器全套单测、既有 15 份 CLI 守卫回归、typecheck 与 docs:check 全部 exit 0。在工作树运行调度器全套 4 份测试及 11 份核心守卫测试（`node --test tests/scheduler-core.test.ts tests/scheduler-store.test.ts tests/scheduler-bridge.test.ts tests/scheduler-e2e.test.ts tests/cli.test.ts tests/json-contract.test.ts tests/cli-automation-wiring.test.ts tests/dual-seat.test.ts tests/cli-loop.test.ts tests/planner-intake.test.ts tests/managed-job-cli.test.ts tests/managed-job-budget.test.ts tests/e1-four-entry.test.ts tests/fixed-layout-custody.test.ts tests/progress.test.ts`），以及 `npm run typecheck` 与 `npm run docs:check`，全部取得真实 exit 0，确认零回归且 `src/core/scheduler.ts` 保持纯函数零 IO 边界。",
+      "evidence": "docs/engineering/evidence/PF-SCHED-MVP1-REWORK-01/C3-directed-and-guard-regression.md"
+    },
+    {
+      "id": "C4",
+      "statement": "干净工作树 OP-008 独占完整 `npm run check` 真实 exit 0。在 C1–C3 全绿后，按 OP-008 执行 pre / mid（周期采样）/ post `ps` 进程采样，确认本机零外部并发测试进程后独占运行一次完整 `/usr/bin/time -p npm run check`，取得真实 **exit 0**（全部测试通过，零失败、零取消、零跳过），将完整全量日志与 pre/mid/post 采样日志全部持久保存至 docs/engineering/evidence/PF-SCHED-MVP1-REWORK-01/。",
+      "evidence": "docs/engineering/evidence/PF-SCHED-MVP1-REWORK-01/C4-exclusive-full-check.md"
+    },
+    {
+      "id": "C5",
+      "statement": "极窄写集、机械自检、十节回执与 READY_FOR_REVIEW 本地交付提交。相对 `${PF_REWORK_S_OID:?}` 的 `git -c core.quotePath=false diff --name-status --no-renames` 严格仅含 5 类 allowed_paths（`src/core/scheduler.ts`、`tests/scheduler-core.test.ts`、`tests/scheduler-e2e.test.ts`、本任务证据目录与本任务回执）；`scheduler-router.ts`、`scheduler-store.ts`、`scheduler-bridge.ts`、`scheduler-exec.ts`、`commands/scheduler.ts`、`src/cli.ts`、`SCHED-CONTRACT.md`、`package.json` 及全部既有证据/回执零字节改动，无新依赖/二进制/符号链接，`git diff --check ${PF_REWORK_S_OID:?}` exit 0。实跑 `task validate`、`task preflight`、`receipt check` 与 `delivery check --task=docs/engineering/tasks/PF-SCHED-MVP1-REWORK-01.task.json --receipt=docs/engineering/tasks/交付-PF-SCHED-MVP1-REWORK-01.md --base=${PF_REWORK_S_OID:?} --json` 全部 exit 0；十节回执在 `## 未验证` 如实写明“真实外部模型 API、真实网络配额、真实 DSH 宿主 subagent 联调与 OS 级沙箱未验证（离线 mock 范围）”，状态仅标 `READY_FOR_REVIEW`，在返修分支本地提交 `D_REWORK`，严禁碰 main/gate/push。",
+      "evidence": "docs/engineering/evidence/PF-SCHED-MVP1-REWORK-01/C5-scope-and-delivery.md"
+    }
+  ],
+  "non_goals": [
+    "不修改 src/core/scheduler-router.ts、src/core/scheduler-store.ts、src/core/scheduler-bridge.ts、src/commands/scheduler-exec.ts、src/commands/scheduler.ts 或 src/cli.ts。",
+    "不修改 SCHED-CONTRACT.md、package.json、README.md、dsh-pf-route-config/** 或任何既有任务/回执/审计证据，不做调度器其它行为重构。",
+    "不调用真实外部模型/网络/DSH 宿主 subagent，不新增任何依赖。",
+    "不合入 main、不跑 gate、不 push，不自称 ACCEPTED。"
+  ],
+  "estimate": {
+    "minutes": 45,
+    "extensionMinutes": 30,
+    "basis": "极窄单点 reducer 修复（src/core/scheduler.ts case escalation_resolved）+ 核心/E2E 真实事件流与多轮返修上限测试先红后绿 + 15 份守卫回归 + OP-008 独占全量 npm run check。",
+    "confidence": "high"
+  },
+  "delivery": {
+    "requireCommit": true,
+    "checkReturn": true,
+    "base": "HEAD"
+  },
+  "output_schema": {
+    "sections": [
+      "一句话结果",
+      "变更文件",
+      "逐条判据结论",
+      "验证证据",
+      "未验证",
+      "自决记录",
+      "需要人工复核",
+      "需要决定",
+      "经验系统交付检查",
+      "本次发现"
+    ],
+    "receipt": "docs/engineering/tasks/交付-PF-SCHED-MVP1-REWORK-01.md",
+    "format": "delivery_receipt",
+    "status_values": [
+      "READY_FOR_REVIEW",
+      "DONE_WITH_UNVERIFIED",
+      "BLOCKED"
+    ],
+    "max_words": 3000
+  },
+  "experience": {
+    "note": "2026-12-24 在仓库根只读执行三源 `lesson suggest --include-kit`（builder + src/core/scheduler.ts + 测试；auditor + docs/engineering/tasks + 证据；均 exit 0）：operator.state=ok（entries=12），project 命中 L-001，kit.state=unavailable（/Applications/My_everything/dsh/多Agent动态并行工程启动包/06-通用经验 不存在，未检索，不称无匹配）。选入 OP-008、L-001；拒绝 OP-003、OP-006、OP-009、OP-012。",
+    "candidates": [
+      {
+        "id": "OP-008",
+        "rule": "全量测试门禁必须在独占且无重复进程的负载环境下运行；每次只保留一个全量 check 进程，其余会话先等待或分时复跑，失败时先核对并发进程再归因代码",
+        "why": "C4 最终全量 `npm run check` 必须按 OP-008 留存 pre/mid/post `ps` 采样日志，确保零外部并发取得真实 exit 0。",
+        "hit": "operator; path ts; tag 测试",
+        "evidence": "operator ledger OP-008；2026-12-24 `lesson suggest --include-kit --role=builder --path=src/core/scheduler.ts --tag=测试 --limit=6 --json`"
+      },
+      {
+        "id": "L-001",
+        "rule": "跨入口复用判定时，先加“同一份无记录输入分别跑两个入口”的一致性测试，再考虑抽共享纯函数；只复制条件分支必须可见、可测、可回收。",
+        "why": "F-01 须同时经纯 reducer（tests/scheduler-core.test.ts）与 CLI 入口（tests/scheduler-e2e.test.ts）用真实事件流双向验证 reworkRound 递增与 maxReworkRounds 阻断完全一致。",
+        "hit": "project; tag 测试",
+        "evidence": "project ledger L-001；2026-12-24 `lesson suggest --include-kit --role=builder --path=src/core/scheduler.ts --tag=测试 --limit=6 --json`"
+      }
+    ],
+    "rejected": [
+      {
+        "id": "OP-003",
+        "reason": "linked worktree git hooks 路径经验；本返修不操作 git hooks。"
+      },
+      {
+        "id": "OP-006",
+        "reason": "doc_impact 字段设计经验；本返修不新增文档影响字段，且合同文档已冻结不改。"
+      },
+      {
+        "id": "OP-009",
+        "reason": "封存临时锁与清单删除顺序经验；本返修仅修改纯 reducer，不涉及锁文件封存。"
+      },
+      {
+        "id": "OP-012",
+        "reason": "预算 reserve/begin 生命周期经验；本返修不改动预算闸与 bridge 层。"
+      }
+    ]
+  },
+  "doc_impact": {
+    "note": "仅修复 src/core/scheduler.ts 内 reworkRound 递增缺口并补齐真实事件流回归测试；SCHED-CONTRACT.md 及主仓库文档已冻结且与本次修复语义一致，本任务不改动任何产品或合同文档，仅交付回执与证据。"
+  },
+  "decision": {
+    "needs": "lead",
+    "blocking": true,
+    "question": "是否审签 PF-SCHED-MVP1-REWORK-01 与成对审计 PF-SCHED-MVP1-REWORK-01-AUD，基于 D_SCHED（9b7e38ba45578124ebeb9ab78c8fc3c6b24c77df）切出返修 setup 分支提交形成 S_REWORK 后派工？",
+    "options": [
+      "A（审签迁入并基于 D_SCHED 冻结 S_REWORK 后派 builder 实施极窄修复，交付 D_REWORK 后派独立只读审计）",
+      "B（调整回归边界或写集后再签收）"
+    ],
+    "recommendation": "A：单点精准关闭 F-01，保持既有已通过的 C1/C2/C4/C5/C6/C7 零回归风险，且与独立只读审计成对同签。",
+    "consequence": "签收仅授权离线返修与交付 READY_FOR_REVIEW，不替代返修后独立只读审计、合并 main、gate 或 push。"
+  },
+  "authoring": {
+    "seat": "agy neon xhigh",
+    "output_ref": "agy-neon-xhigh/PF-SCHED-MVP1-REWORK-01/v1",
+    "content_sha256": "a251b038974f49c830892f8d813ca1dff606034bdfc9f1ef994da1cd41eadcc8",
+    "waiver": {
+      "approval_ref": "owner-session-2026-12-23-planner-agy-neon-xhigh (负责人2026-12-23会话指示改用 agy neon xhigh 做 planner)",
+      "reason": "负责人 2026-12-23 在会话中明确指示：『之后planner 没有astra了，用agy的neon xhigh做planner吧』。本任务包与任务书由 agy neon xhigh 实际起草，不冒充 Astra，亦不替代 lead 审签、独立审计或 gate。",
+      "substitute": "agy neon xhigh"
+    }
+  }
+}
