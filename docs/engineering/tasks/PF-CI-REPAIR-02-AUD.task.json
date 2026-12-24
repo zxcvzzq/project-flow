@@ -1,0 +1,219 @@
+{
+  "id": "PF-CI-REPAIR-02-AUD",
+  "title": "独立只读审计 · GitHub Actions CI 修复交付验收",
+  "plan_version": 1,
+  "preparation_status": "prepared",
+  "depends_on_steps": [
+    "PF-CI-REPAIR-02"
+  ],
+  "role": "auditor",
+  "owner": "auditor-ci-repair-02",
+  "reviewer": "lead",
+  "risk": "L3",
+  "review_level": "L3",
+  "read_only": true,
+  "repo": {
+    "path": "/Applications/My_everything/dsh/project-flow",
+    "branch": "main",
+    "head": "9290b9b828ee4323950e2c67f68c80fb62cfe26c",
+    "tree": "91a118afa66437ab7576a2ff82df2af55e11f37c"
+  },
+  "objective": "对 PF-CI-REPAIR-02（修复 GitHub Actions CI 配置、覆盖率统计范围及新版 Git / 节点路径兼容）的交付提交 D_CI 执行独立只读审计。本审计与实现任务同批起草、同批审签；派审前必须由 lead 显式绑定全部 5 项运行时变量（PF_CI_D_OID、PF_CI_D_TREE、PF_CI_S_OID、PF_CI_WORKTREE、PF_CI_AUD_SETUP_OID），起草时不编造任何 SHA。核心核验：验证 S_CI → D_CI 血缘、clean 与受保护文件（package-lock.json、docs/DESIGN.md、scheduler/progress/panel/其它测试）零改动；逐行审查 .github/workflows/ci.yml（macos-latest、timeout-minutes: 30、fetch-depth: 0、workflow_dispatch、只读权限无 secrets 无 gate）、package.json（仅 test:coverage 加 `--test-coverage-include='src/**'` 且 88/68/94 阈值零下降）、src/core/fixed-layout.ts:3210 与 3 份测试及 docs/RUNBOOK.md；在系统临时目录以 git archive S_CI + D_CI 新测试独立复现真实先红（exit 1）→ 干净 D_CI 树转绿（exit 0）；独立按 OP-008 独占复跑 `npm run test:coverage` 核验 `src/**` 真实达到 >=88 / >=68 / >=94 且 0 fail、不含 scripts/ 或 /tmp/ 噪音；在系统临时导出目录独立复跑 `npm run build`（绝不污染 D_CI 工作树）并跑通 `npm run typecheck`、`npm run docs:check`；在干净 D_CI 树按 OP-008 独立独占跑出完整 `npm run check` 真实 exit 0；核对 9 类写集与双侧机械自检并出具严格三选一结论（ACCEPTED_WITH_LIMITATION / CHANGES_REQUESTED / BLOCKED），同时在 limitation 中明确声明真实 GitHub Actions macos-latest 绿灯与在线 deps:check 须由 lead 推送后以 gh run view 复核闭环。",
+  "dependencies": [
+    "同批起草与成对验收：本 AUD 与 PF-CI-REPAIR-02 同批交 lead 审签并冻结入 S_CI，待 builder 交付提交 D_CI 后派审。",
+    "派审前必须由 lead 显式绑定全部 5 项：PF_CI_D_OID（D_CI 完整 40 位 OID）、PF_CI_D_TREE（D_CI^{tree}）、PF_CI_S_OID（冻结基线 S_CI 完整 40 位 OID）、PF_CI_WORKTREE（干净只读 D_CI 工作树绝对路径）与 PF_CI_AUD_SETUP_OID（本审计自身机械自检基线 OID）。缺任一绑定、血缘断裂或工作树非 clean 立即报 BLOCKED。",
+    "独立性与只读边界：auditor 须独立于 builder、planner（agy neon xhigh）与 lead；严禁改写任何源码/测试/配置/文档或旧证据，不得在 D_CI 工作树内执行会产生 dist/ 的写入型 build（须在 tmpdir 导出树内复跑 build），不跑 gate、不 commit/merge/push。"
+  ],
+  "required_reading": [
+    {
+      "path": "AGENTS.md",
+      "section": "角色权限、独立只读审计边界、经验闭环与硬规则"
+    },
+    {
+      "path": "skills/project-flow-auditor/SKILL.md",
+      "section": "独立只读审计取证、三选一结论与回执格式"
+    },
+    {
+      "path": "docs/engineering/tasks/PF-CI-REPAIR-02.task.json",
+      "section": "被审任务合同、C1–C5 判据与 9 类 allowed_paths（只读）"
+    },
+    {
+      "path": "docs/engineering/tasks/任务书-PF-CI-REPAIR-02.md",
+      "section": "被审正式任务书（只读）"
+    }
+  ],
+  "allowed_paths": [
+    "docs/engineering/tasks/交付-PF-CI-REPAIR-02-AUD.md",
+    "docs/engineering/evidence/PF-CI-REPAIR-02-AUD/**"
+  ],
+  "forbidden_paths": [
+    ".git/**",
+    ".worktrees/**",
+    ".github/**",
+    "package.json",
+    "package-lock.json",
+    "tsconfig.json",
+    "tsconfig.build.json",
+    ".nvmrc",
+    ".flow.json",
+    "gate.json",
+    "models.json",
+    "models.example.json",
+    "README.md",
+    "src/**",
+    "tests/**",
+    "dsh-pf-route-config/**",
+    "plugin/**",
+    "skills/**",
+    "scripts/**",
+    "docs/DESIGN.md",
+    "docs/RUNBOOK.md",
+    "docs/kit/**",
+    "docs/engineering/plans/**",
+    "docs/engineering/review/**",
+    "docs/engineering/ledger/**",
+    "docs/engineering/experience/**",
+    "docs/engineering/audit/**",
+    "docs/engineering/tasks/PF-CI-REPAIR-02.task.json",
+    "docs/engineering/tasks/任务书-PF-CI-REPAIR-02.md",
+    "docs/engineering/tasks/交付-PF-CI-REPAIR-02.md",
+    "docs/engineering/evidence/PF-CI-REPAIR-02/**",
+    "docs/engineering/tasks/PF-CI-REPAIR-02-AUD.task.json",
+    "docs/engineering/tasks/任务书-PF-CI-REPAIR-02-AUD.md"
+  ],
+  "criteria": [
+    {
+      "id": "C1",
+      "statement": "五项派审绑定、血缘链与受保护文件零改动核验。独立实跑只读 git 命令核验 lead 绑定的 `${PF_CI_D_OID:?}`（`D_CI`）、`${PF_CI_D_TREE:?}`、`${PF_CI_S_OID:?}`（`S_CI`）与 `${PF_CI_WORKTREE:?}`：确认 HEAD/tree 匹配、`S_CI → D_CI` 祖先链成立、工作树 clean 且 `D_CI` 未提前合入 `main`。独立核查 `git diff S_CI D_CI -- package-lock.json docs/DESIGN.md docs/engineering/audit/ src/cli.ts src/commands/ src/tools/ src/core/scheduler.ts src/core/progress.ts src/core/role-session-ledger.ts dsh-pf-route-config/ tests/c2-native-observer.test.ts tests/fixed-layout-custody.test.ts tests/fixed-layout-init.test.ts tests/project-status.test.ts tests/eval-matrix.test.ts tests/task-preflight.test.ts` 完全为空。缺任一绑定或工作树非 clean 立即报 `BLOCKED`。",
+      "evidence": "docs/engineering/evidence/PF-CI-REPAIR-02-AUD/C1-binding-and-boundary.md"
+    },
+    {
+      "id": "C2",
+      "statement": "源码与测试逐行 diff 审查、零断言弱化与独立先红后绿复现。逐行审读 `git diff S_CI D_CI -- src/core/fixed-layout.ts tests/fixed-layout.test.ts tests/agent-runs.test.ts tests/role-view-wiring.test.ts`：① 确认 `src/core/fixed-layout.ts:3210` 仅新增 `gitfile does not point to a valid repository` 分类且维持 fail-closed `LayoutLocatorError`；② 确认 `tests/agent-runs.test.ts` 保留 fail-closed 与零账本断言并覆盖 Git >=2.45 fake-git shim；③ 确认 `tests/role-view-wiring.test.ts` 保留 `BASELINE_RUN_DRY_RUN_SHA256` 常量与 `explicit.stdout === base.stdout` 不变、仅对 rendered `process.execPath` 归一化且复现原 CI 哈希 `5ad57265...`；④ 独立在系统临时目录用 `git archive S_CI` 导出旧基线并仅拷入 `D_CI` 的 3 份测试文件，运行 `node --test tests/fixed-layout.test.ts tests/agent-runs.test.ts tests/role-view-wiring.test.ts` 验证真实 **exit 1**（先红成立）；随后在干净 `D_CI` 树跑同命令验证真实 **exit 0**（后绿成立）；核查 `D_CI` 树内 builder 先红后绿原始日志持久落仓。",
+      "evidence": "docs/engineering/evidence/PF-CI-REPAIR-02-AUD/C2-diff-and-red-green-audit.md"
+    },
+    {
+      "id": "C3",
+      "statement": "workflow 配置、覆盖率阈值真实性、RUNBOOK 同步与独立独占 `npm run test:coverage` 复跑。逐行核查 `.github/workflows/ci.yml`（`macos-latest`、`timeout-minutes: 30`、`fetch-depth: 0`、`workflow_dispatch:`、`permissions: contents: read`、无 secrets、无 `gate`）、`package.json`（仅 `test:coverage` 增加 `--test-coverage-include='src/**'`，阈值严格维持 `88/68/94`、零生产依赖）、`docs/RUNBOOK.md`（仅第 7/9 节最小同步且表述诚实）。随后按 OP-008 执行 pre/mid/post `ps` 采样确认零外部并发，在干净 `D_CI` 树独立独占运行 `/usr/bin/time -p npm run test:coverage`，验证真实 **exit 0**（0 fail），并核查覆盖率表确实仅统计 `src/**`（不含 `scripts/c2-native-harness.mjs` 或 `/tmp/flow-run-*`）且 `all files` 实测全部达到 `>=88 / >=68 / >=94`。",
+      "evidence": "docs/engineering/evidence/PF-CI-REPAIR-02-AUD/C3-coverage-and-workflow-audit.md"
+    },
+    {
+      "id": "C4",
+      "statement": "独立复跑 `typecheck`、`docs:check` 与隔离 tmpdir `npm run build`。在干净 `D_CI` 树独立运行 `npm run typecheck` 与 `npm run docs:check`（均 exit 0）；并在系统临时目录用 `git archive D_CI` 导出副本（只读软链共享 `node_modules` 或复制最小构建依赖，绝不修改 `D_CI` 工作树）独立运行 `npm run build` 验证 exit 0 且产物 `dist/build-info.json` 合法生成；复核 `D_CI` 工作树在跑完后仍 100% clean。",
+      "evidence": "docs/engineering/evidence/PF-CI-REPAIR-02-AUD/C4-directed-and-build-check.md"
+    },
+    {
+      "id": "C5",
+      "statement": "干净 `D_CI` 树 OP-008 独占完整 `npm run check` 真实 exit 0。在干净 `D_CI` 工作树上按 OP-008 执行 pre / mid（周期采样）/ post `ps` 进程采样，确认本机零外部并发测试进程后独占运行一次完整 `/usr/bin/time -p npm run check`，必须取得真实 **exit 0**（全部测试通过，零失败、零取消、零跳过），完整保存全量日志与采样日志，跑后复核 `D_CI` 仍 clean。",
+      "evidence": "docs/engineering/evidence/PF-CI-REPAIR-02-AUD/C5-exclusive-full-check.md"
+    },
+    {
+      "id": "C6",
+      "statement": "极窄写集、双侧机械自检与严格三选一结论。独立运行 `git -c core.quotePath=false diff --name-status --no-renames S_CI D_CI` 与 `git diff --check S_CI D_CI`（exit 0），确认改动严格仅落于 builder 9 类 `allowed_paths`（含 `docs/RUNBOOK.md` 满足 DOC-01）且无新依赖/二进制/符号链接/`dist/` 误提交；复跑 builder 的 `task validate`、`task preflight`、`receipt check`、`delivery check --base=S_CI` 全 exit 0；完成本审计自身对 `${PF_CI_AUD_SETUP_OID:?}` 的 `task validate`、`receipt check`、`check-return --base=${PF_CI_AUD_SETUP_OID:?}` 全 exit 0；按严格三选一规则出具结论（`ACCEPTED_WITH_LIMITATION` / `CHANGES_REQUESTED` / `BLOCKED`），并在 limitation 中明确写明“真实 GitHub Actions `macos-latest` workflow 跑通与在线 `npm run deps:check` 尚未执行，须由 lead 合并推送后使用 `gh run view` 确认真实 `conclusion: success`，若远端 CI 仍红不得收口而应继续返修”。",
+      "evidence": "docs/engineering/evidence/PF-CI-REPAIR-02-AUD/C6-scope-receipts-verdict.md"
+    }
+  ],
+  "non_goals": [
+    "不修改任何源码、测试、workflow、package.json、RUNBOOK 或 builder 证据/回执。",
+    "不联网执行 `npm run deps:check`（在线 `npm audit`）或触发真实 GitHub Actions workflow（必须明示于 limitation 并留待 lead 推送后核验）。",
+    "不在 `D_CI` 工作树内直接执行写入 `dist/` 的 `npm run build`（仅在系统 tmpdir 导出副本内验证）。",
+    "不执行 `git commit`、`merge`、`gate` 或 `push`，不代替 lead 做最终采纳裁决。"
+  ],
+  "estimate": {
+    "minutes": 60,
+    "extensionMinutes": 30,
+    "basis": "聚焦 workflow/package.json/源码/3 份测试逐行审查、独立先红后绿复现、独立 OP-008 独占 test:coverage 与全量 check、tmpdir 隔离 build 与双侧机械自检。",
+    "confidence": "high"
+  },
+  "delivery": {
+    "requireCommit": false,
+    "checkReturn": true,
+    "base": "HEAD"
+  },
+  "output_schema": {
+    "sections": [
+      "Review conclusion",
+      "一句话结果",
+      "逐条判据结论",
+      "变更文件",
+      "验证证据",
+      "Findings",
+      "派单预算",
+      "未验证",
+      "自决记录",
+      "需要人工复核",
+      "经验系统交付检查",
+      "本次发现",
+      "需要决定",
+      "独立性记录"
+    ],
+    "receipt": "docs/engineering/tasks/交付-PF-CI-REPAIR-02-AUD.md",
+    "format": "delivery_receipt",
+    "status_values": [
+      "AUDITED",
+      "BLOCKED"
+    ],
+    "max_words": 3500
+  },
+  "experience": {
+    "note": "2026-12-25 在仓库根只读执行三源 `lesson suggest --include-kit`（auditor + docs/engineering/tasks + 证据；builder + src/core/fixed-layout.ts + 测试；均 exit 0）：operator.state=ok（entries=12），project 命中 L-001，kit.state=unavailable（/Applications/My_everything/dsh/多Agent动态并行工程启动包/06-通用经验 不存在，未检索，不称无匹配）。选入 OP-008、OP-006；拒绝 L-001、OP-003、OP-009、OP-012。",
+    "candidates": [
+      {
+        "id": "OP-008",
+        "rule": "全量测试门禁必须在独占且无重复进程的负载环境下运行；每次只保留一个全量 check 进程，其余会话先等待或分时复跑，失败时先核对并发进程再归因代码",
+        "why": "C3 的独立 `npm run test:coverage` 与 C5 的独立 `npm run check` 均须按 OP-008 串行独占并完整留存 pre/mid/post `ps` 采样日志。",
+        "hit": "operator; path ts; tag 测试",
+        "evidence": "operator ledger OP-008；2026-12-25 `lesson suggest --include-kit --role=builder --path=src/core/fixed-layout.ts --tag=测试 --limit=6 --json`"
+      },
+      {
+        "id": "OP-006",
+        "rule": "把文档影响做成任务包里的可选可校验声明（路径列表或一句不更新理由），任务书固定展示、回执做“声明 ↔ 实际变更文件”的交叉核对；缺失声明只提醒，声明了却没改才报错。",
+        "why": "C6 复核 builder 对 `docs/RUNBOOK.md` 的 DOC-01 交叉核对是否真实闭合且未越界改动其它文档。",
+        "hit": "operator; tag 证据",
+        "evidence": "operator ledger OP-006；2026-12-25 `lesson suggest --include-kit --role=auditor --path=docs/engineering/tasks --tag=证据 --limit=6 --json`"
+      }
+    ],
+    "rejected": [
+      {
+        "id": "L-001",
+        "reason": "跨入口复用判定经验；本审计不涉及双入口判定分叉。"
+      },
+      {
+        "id": "OP-003",
+        "reason": "linked worktree git hooks 安装路径经验；本审计只读不操作 hooks。"
+      },
+      {
+        "id": "OP-009",
+        "reason": "封存临时锁删除顺序经验；本审计严格只读不执行封存写入。"
+      },
+      {
+        "id": "OP-012",
+        "reason": "预算 reserve/begin 生命周期经验；本任务未改预算闸。"
+      }
+    ]
+  },
+  "doc_impact": {
+    "note": "独立只读 CI 修复审计任务，仅输出本审计回执与审计证据目录，不修改源码、测试、workflow、package.json 或既有文档。"
+  },
+  "decision": {
+    "needs": "lead",
+    "blocking": true,
+    "question": "是否将 PF-CI-REPAIR-02-AUD 与 PF-CI-REPAIR-02 同批审签入 S_CI，待 builder 交付 D_CI 后绑定全部 5 项对象派发独立只读审计？",
+    "options": [
+      "A（同批审签入 S_CI；待 builder 交付 D_CI 后绑定全部 5 项变量派发独立只读审计，审计通过推送后再由 lead 用 gh run view 验证远端真绿）",
+      "B（调整 C1–C6 审计判据后再签收）"
+    ],
+    "recommendation": "A：同批签收可前置锁定 88/68/94 阈值零下降、独立先红后绿、独立独占 test:coverage 与全量 check 及推送后真实 CI 收口门槛。",
+    "consequence": "审签仅确立审计标准，不代表已派审或通过；且离线审计 ACCEPTED_WITH_LIMITATION 不替代 lead 推送后的真实 GitHub Actions 绿灯确认。"
+  },
+  "authoring": {
+    "seat": "agy neon xhigh",
+    "output_ref": "agy-neon-xhigh/PF-CI-REPAIR-02-AUD/v1",
+    "content_sha256": "8ca93fd034828807e342effe91747145ff0f99a4b5f56128992f1f91102f5191",
+    "waiver": {
+      "approval_ref": "owner-session-2026-12-23-planner-agy-neon-xhigh (负责人2026-12-23会话指示改用 agy neon xhigh 做 planner)",
+      "reason": "负责人 2026-12-23 在会话中明确指示：『之后planner 没有astra了，用agy的neon xhigh做planner吧』。本任务包与任务书由 agy neon xhigh 实际起草，不冒充 Astra，亦不替代 lead 审签、独立审计或 gate。",
+      "substitute": "agy neon xhigh"
+    }
+  }
+}
