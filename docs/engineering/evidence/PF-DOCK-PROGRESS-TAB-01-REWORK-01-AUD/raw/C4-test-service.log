@@ -1,0 +1,16 @@
+✔ C3: missing, relative, symlink, or invalid PF_ROUTE_MODELS_PATH disables writes (4.577958ms)
+✔ C3: rejects unauthenticated, inactive, cross-origin, and non-owner (model/agent) callers (1.555542ms)
+✔ C3: preview/cancel writes zero files; apply consumes once, checks 120s TTL, caller binding, concurrency, 0600 backup, and rollback (44.0625ms)
+✔ C3: fault injection (pre-rename untouched, post-rename verification failure restores backup, external edit stops rollback/apply) & zero secret leak (56.461125ms)
+✔ C3-R1 (P1-01, P2-02): post-write recovery verifies backup & disk state, preserves external valid writes, and never emits false POST_WRITE_RESTORED or WRITE_ABORTED (91.449125ms)
+✔ C3-R1 (P1-03): detects pre-rename external edits on both apply and rollback, and respects cooperative file lock (52.180958ms)
+✔ C3-R1 (P2-03, P2-04, P2-05, P2-06): strict cancel semantics, exact 120000ms TTL, parent dir/symlink safety, and bounded cleanup (89.520667ms)
+✔ C3-R2 (P2-01, P2-02, P2-03): strict UTF-8 rejection, bounded stale-lock recovery + release failure visibility, and conflict backup cleanup (78.187375ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 486.6245

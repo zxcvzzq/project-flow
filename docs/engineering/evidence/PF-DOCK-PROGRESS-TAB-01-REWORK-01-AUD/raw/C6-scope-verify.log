@@ -1,0 +1,19 @@
+builder-evidence_count=43
+design-doc_count=1
+builder-receipt_count=1
+source_count=1
+test_count=1
+### source
+  dsh-pf-route-config/src/progress-service.js
+### test
+  dsh-pf-route-config/test/progress-service.test.mjs
+### design-doc
+  docs/engineering/plans/next-phase-20261224/DOCK-PROGRESS-TAB.md
+### builder-receipt
+  docs/engineering/tasks/交付-PF-DOCK-PROGRESS-TAB-01-REWORK-01.md
+OUTSIDE=[]
+SYMLINKS=[]
+NON_REGULAR_NEW_MODE=[]
+BINARY=[]
+CHANGED_TOTAL=47
+SCOPE_VERIFY_EXIT=0

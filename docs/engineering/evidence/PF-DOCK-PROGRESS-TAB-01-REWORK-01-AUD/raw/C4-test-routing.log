@@ -1,0 +1,21 @@
+✔ C2: parseModelsConfigStrict accepts synthetic fixture and summarizes all profiles and roles (1.771292ms)
+✔ C2: supports fixed, adaptive, and weighted conversions across all 7 PF profiles while preserving extensions and key order (6.656334ms)
+✔ C2: enforces readOnly===true across full prefer chain for auditor*, reviewer*, and role-mapped targets (1.111875ms)
+✔ C2: rejects malformed structures, dangerous keys, non-own/unknown refs, blank/duplicate aliases, invalid modes, and lossy inputs (2.767708ms)
+✔ C2-R1 (P1-02): preserves single-line layout, integer-like key order, string escapes, and -0/1.0/1e2 byte-for-byte outside target fields (1.974583ms)
+✔ C2-R1 (P2-01): enforces readOnly===true across all auditor* and reviewer* wildcard names (auditor2, reviewers, reviewer2) (1.029458ms)
+✔ C2-R2 (P1-01): preserves non-target formatting verbatim inside target profile across blank lines, trailing spaces, irregular indents, same-line entries, comma spacing, and mixed EOLs (3.230583ms)
+✔ C2-R2 (P2-04): accepts lossless zero-exponent and exact binary64 literals (0e5, 0.0e10, 9007199254740992.0) while still rejecting lossy numbers (3.590042ms)
+✔ RC02 C1: numeric union confined to routing.js — exports, strict guards, diagnostics and no new I/O (1.521167ms)
+✔ RC02 C2: A-or-B acceptance domain verified by an independent BigInt oracle (three-line comparison, full matrix) (13.776459ms)
+✔ RC02 C3: preview preserves accepted numeric bytes (inside/outside target, mixed EOL, insert/delete/no-op) and rejects before issuance (4.443458ms)
+✔ RC02 C4: bounded exact-check survives hostile long digits, extreme exponents, malformed JSON and proves its caps (26.003208ms)
+✔ RC02 RW01 C4: worst-case trailing-zero strip — "1."+200000 zeros+"1" rejects LOSSY_INPUT under 8000 ms (1.089125ms)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 13
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 139.696583

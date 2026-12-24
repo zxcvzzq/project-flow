@@ -1,0 +1,16 @@
+✔ C1: package.json declares @local/dsh-pf-route-config for Node 24 and DSH 0.3.0-rc.3 with zero extra dependencies (0.837542ms)
+✔ C1: cordis.patch.yml, locale metadata, icon.svg, README.md, and docs/DETAIL.md exist and are complete (1.474916ms)
+✔ C1: JS files pass node --check syntax validation and contain zero forbidden external prototype, CLI, or storage references (206.9045ms)
+✔ C1/C4-R1 (P2-03, P2-07): client.js confirms cancel with Host (including rollback-cancel), clears stale confirm UI on failure, and offers Refresh when unwritable (0.563167ms)
+✔ C1/C4-R2 (P2-05): client.js retains in-memory token on transient cancel failure so user can retry cancel without refresh (0.385375ms)
+✔ C1: progress-service.js passes node --check and only uses async execFile with explicit env, no write APIs, shell:true, dynamic imports or ctx.tools (52.306208ms)
+✔ C2/C3: client.js declares the default routing tab, WAI-ARIA tablist with both testids, on-demand progress loading and zero timer polling (0.934459ms)
+✔ C3: plugin locale metadata titles match the dual-tab names and both plugin docs cover progress env vars and read-only boundary (0.587709ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 334.530125

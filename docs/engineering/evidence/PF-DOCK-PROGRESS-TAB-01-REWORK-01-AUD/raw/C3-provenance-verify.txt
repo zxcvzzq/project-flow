@@ -1,0 +1,10 @@
+TEMP_DIR=/tmp/pf-dock-rework-aud.69vMsv
+S_SRC_SHA=96313ace36ddff4efd82e8efcc7c32ab92364b47bf0de9044bcf744c23babd1f
+TMP_SRC_SHA=96313ace36ddff4efd82e8efcc7c32ab92364b47bf0de9044bcf744c23babd1f
+S_TEST_SHA=57cf3f2e08f7ed751b8ed647beded08843501925b57fb96ee19c57fc136b18cf
+D_TEST_SHA=a87a8eed103ec938765e3b7b13c8ab3a1964dcc927b3322059c809678f604e33
+TMP_TEST_SHA=a87a8eed103ec938765e3b7b13c8ab3a1964dcc927b3322059c809678f604e33
+ELECTRON_RUN_AS_NODE_IN_PARENT=<unset>
+### full-tree diff between S archive and red fixture (expect only the test file)
+Files /tmp/pf-dock-rework-aud-baseline.KZqycF/dsh-pf-route-config/test/progress-service.test.mjs and /tmp/pf-dock-rework-aud.69vMsv/dsh-pf-route-config/test/progress-service.test.mjs differ
+TREES_DIFF_EXIT=1

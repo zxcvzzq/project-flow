@@ -1,0 +1,31 @@
+OP-008 mid sampling analysis — derived only from raw/C5-mid-ps.log
+samples=104
+first_sample=2026-12-24T09:06:21+0800
+last_sample=2026-12-24T09:15:06+0800
+
+Persistent external non-test node processes (present all 104 samples; absent from pre/post test-runner marker scans):
+  pid=33836 samples=104 | node /tmp/kie05b/web-5182.mjs
+  pid=55923 samples=104 | /usr/local/bin/node /Applications/My_everything/dsh/project-flow/plugin/mcp-server.mjs
+  pid=55926 samples=104 | /usr/local/bin/node /Users/zhuzhaoqi/.dsh/tools/rea/node_modules/rea-agents/scripts/rea.mj
+  pid=55927 samples=104 | /usr/local/bin/node /Applications/My_everything/dsh/project-flow/plugin/mcp-server.mjs
+  pid=58805 samples=104 | /usr/local/bin/node /Applications/My_everything/dsh/project-flow/plugin/mcp-server.mjs
+  pid=61505 samples=104 | node /usr/local/bin/pnpm exec vite --port 5183
+  pid=61506 samples=104 | node ./node_modules/.bin/../vite/bin/vite.js --port 5183
+  pid=80897 samples=104 | /usr/local/bin/node -e setInterval(() => {}, 1000)
+
+Our full-check root(s):
+  pid=46618 samples=104 ppid=46615 | node /usr/local/bin/npm run check
+  chain pid=46682 samples=103 ppid=46648 | npm test  
+  chain pid=46712 samples=103 ppid=46682 | node --test tests/adjudicate.test.ts tests/agent-runs.test.ts tests/approval-draft.test.ts
+  test worker pids=81 all_ppid=46712 samples_sum=682
+
+Non-persistent sampled PIDs with PPID=1: 4
+  pid=61584 samples=1 | node /var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/pf-run-budget-02-cEsl2j/scripts/executor-timeout-handoff.mjs
+  pid=79879 samples=1 | node /var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/pf-02b3-vQHPQj/scripts/executor-bad.mjs
+  pid=95312 samples=1 | node /var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/pf-02b3-ju0qmM/scripts/executor-attempt.mjs
+  pid=60933 samples=1 | node /var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/pf-02b3-kYTLE1/scripts/executor-hang.mjs
+
+Total distinct PIDs in mid samples: 529
+External persistent PIDs: 8; all remaining PIDs command-visible as npm run check chain, its test/CLI workers and pf-*/flow-* temp fixtures (see groups); check full raw.
+
+Note: 5s observational sampling cannot exclude instantaneous processes between samples.

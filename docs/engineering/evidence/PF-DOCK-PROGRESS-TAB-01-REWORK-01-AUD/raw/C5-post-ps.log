@@ -1,0 +1,16 @@
+POST_TIMESTAMP=2026-12-24T09:15:07+0800
+WT_HEAD=ca2aaa34b2ac8589c7527dc52d3a5ce825363017
+WT_TREE=6ccf1298d62b417af0ac5b2dcf965396901fc4a0
+--- WORKTREE STATUS BEGIN ---
+--- WORKTREE STATUS END ---
+--- post ps: node/npm/tsc-type processes ---
+  PID  PPID        ELAPSED COMMAND
+33836     1    11-07:49:15 node /tmp/kie05b/web-5182.mjs
+55923 55903       03:24:19 /usr/local/bin/node /Applications/My_everything/dsh/project-flow/plugin/mcp-server.mjs
+55926 55903       03:24:19 /usr/local/bin/node /Users/zhuzhaoqi/.dsh/tools/rea/node_modules/rea-agents/scripts/rea.mjs mcp
+55927 55903       03:24:19 /usr/local/bin/node /Applications/My_everything/dsh/project-flow/plugin/mcp-server.mjs
+58805 57756    02-02:42:52 /usr/local/bin/node /Applications/My_everything/dsh/project-flow/plugin/mcp-server.mjs
+61505     1    01-01:07:43 node /usr/local/bin/pnpm exec vite --port 5183
+61506 61505    01-01:07:43 node ./node_modules/.bin/../vite/bin/vite.js --port 5183
+80897     1    03-21:59:17 /usr/local/bin/node -e setInterval(() => {}, 1000)
+--- post ps: test-runner marker scan ---

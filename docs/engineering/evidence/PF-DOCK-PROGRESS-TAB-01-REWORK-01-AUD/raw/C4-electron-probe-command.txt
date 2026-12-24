@@ -1,0 +1,1 @@
+/usr/bin/time -p env ELECTRON_RUN_AS_NODE=1 GIT_OPTIONAL_LOCKS=0 GIT_TERMINAL_PROMPT=0 "/Applications/DSH NEXT.app/Contents/MacOS/DSH NEXT" src/cli.ts progress --dir=. --review-scope=all --review-limit=1 --json

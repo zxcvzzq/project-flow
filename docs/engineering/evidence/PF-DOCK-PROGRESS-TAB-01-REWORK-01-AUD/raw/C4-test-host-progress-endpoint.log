@@ -1,0 +1,18 @@
+✔ registration: a single required prefix handler is registered and ctx.tools is never touched (2.130709ms)
+✔ GET /progress defaults to all/5 and returns the sanitized progress projection (41.3815ms)
+✔ GET /progress passes explicit plan scope and limit 20 through to the CLI (69.445417ms)
+✔ GET /progress rejects invalid reviewScope/reviewLimit with 400 and never invokes the CLI (1.764125ms)
+✔ non-GET /progress returns 405 with Allow: GET and never invokes the CLI (1.020458ms)
+✔ unauthenticated progress requests return 401 before running the progress service (1.848208ms)
+✔ cross-origin, wrong marker and non-owner progress requests return 403 (1.19775ms)
+✔ missing progress env config returns 503 PROGRESS_DIR_MISSING without invoking the CLI (0.979583ms)
+✔ CLI failure through the endpoint returns 502 PROGRESS_CLI_FAILED with redacted message (36.119958ms)
+✔ the existing seven routing endpoints still dispatch unchanged and work before/after a progress call (45.762333ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 276.562

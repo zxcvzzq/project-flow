@@ -1,0 +1,35 @@
+✔ inspectProgressConfig: missing or empty projectDir returns PROGRESS_DIR_MISSING (2.319958ms)
+✔ inspectProgressConfig: missing or empty cliEntry returns PROGRESS_CLI_MISSING (1.218792ms)
+✔ inspectProgressConfig: relative paths are rejected as unsafe (0.685334ms)
+✔ inspectProgressConfig: projectDir symlink and non-system ancestor symlink are rejected (1.531208ms)
+✔ inspectProgressConfig: group/world-writable or non-directory projectDir is rejected (1.849667ms)
+✔ inspectProgressConfig: cliEntry basename, type, symlink and writable checks are enforced (2.755667ms)
+✔ inspectProgressConfig: valid config is accepted and normalized (2.025875ms)
+✔ projectProgressForPanel: known 6/6 report keeps counts, percent, asOfShort and fetchedAt (0.778334ms)
+✔ projectProgressForPanel: parallel nextParallel, current/next/upcoming stay whitelisted and complete (0.206875ms)
+✔ projectProgressForPanel: changes_requested status and plan unknown are projected honestly with nulls (0.2685ms)
+✔ projectProgressForPanel: passRate partial and unknown keep null percent and full breakdown (0.212125ms)
+✔ projectProgressForPanel: unadopted receipts and recent review shape drop raw-only fields (0.143375ms)
+✔ projectProgressForPanel: absolute paths and over-limit arrays are stripped (0.468208ms)
+✔ createProgressService: missing config returns 503 and never invokes the runner (0.233ms)
+✔ createProgressService: default execFile args, timeout, maxBuffer and explicit env are exact (2.093834ms)
+✔ createProgressService: runner receives ELECTRON_RUN_AS_NODE=1 and a closed child-only env (1.085166ms)
+✔ createProgressService: real default execFile runner enables Electron Node mode and leaks no host sentinel (39.659541ms)
+✔ createProgressService: re-asserts owner same-origin auth before running the CLI (1.03325ms)
+✔ createProgressService: invalid reviewScope or reviewLimit returns 400 without invoking the runner (0.480791ms)
+✔ createProgressService: in-flight calls with the same scope/limit share one runner invocation (1.341792ms)
+✔ createProgressService: different scope/limit is not coalesced (1.153625ms)
+✔ createProgressService: CLI non-zero exit maps to 502 with absolute paths redacted and truncated (0.653292ms)
+✔ createProgressService: timeout maps to 504 PROGRESS_TIMEOUT (0.66175ms)
+✔ createProgressService: bad JSON and wrong report schema map to 502 PROGRESS_INVALID_OUTPUT (1.03075ms)
+✔ createProgressService: real default execFile runner parses argv and does not leak the absolute dir (39.40775ms)
+✔ createProgressService: real execFile timeout kills a slow CLI and returns 504 (206.329375ms)
+✔ integration: real node src/cli.ts progress --json on a temp git repo returns a projection and writes zero bytes (550.367375ms)
+ℹ tests 27
+ℹ suites 0
+ℹ pass 27
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 948.957791
