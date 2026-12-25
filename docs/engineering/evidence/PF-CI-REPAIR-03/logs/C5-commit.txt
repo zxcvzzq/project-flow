@@ -1,0 +1,8 @@
+base=63187481de964a61ed92bea3117d4bff00827780
+base_tree=d6a35abdb3b85b707b4c8662f20661680f950bfa
+--- commits since base (candidate lineage) ---
+ffb54530527012c7edde15f1339c23fbe8587061 docs(ci): record exclusive full check and delivery receipt for PF-CI-REPAIR-03
+a19f8a367cd7e93b29f08114d78a25f6d576d515 docs(ci): record C1-C3 red/green evidence and exclusive coverage run
+f994c744cb93338689c89eaf1716c13b93769c71 test(ci): re-anchor eval matrix fixtures and disable test git maintenance
+final_D=git rev-parse HEAD (the commit that adds this C5 evidence file); final_tree=git rev-parse HEAD^{tree}
+branch=pf-ci-repair-03

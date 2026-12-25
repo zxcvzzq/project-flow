@@ -1,0 +1,11 @@
+# OP-008 ps sampling summary — C4 full npm run check
+tag=C4-full-check start=2026-12-25T00:37:41Z root_pid=15534
+end=2026-12-25T00:46:00Z duration_s=499 exit=0 mid_samples=33
+pre_matched_rows=0
+post_matched_rows=0
+mid_samples=33
+mid_owned_rows=362
+mid_external_rows=0
+external_pids=
+post_header=== post 2026-12-25T00:46:00Z ==
+time_real=real 495.22

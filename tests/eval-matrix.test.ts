@@ -165,6 +165,7 @@ async function buildSharedFixture(): Promise<SharedFixture> {
   const tasks: SharedFixture['tasks'] = [];
   for (const [label, taskId] of labels) {
     const task = JSON.parse(readFileSync(join(EVAL_TASK_DIR, taskId + '.task.json'), 'utf8'));
+    task.repo = { ...task.repo, path: REPO_ROOT };
     let book = readFileSync(join(EVAL_TASK_DIR, '任务书-' + taskId + '.md'), 'utf8');
     book = book.replace(/^title: .*$/m, 'title: "Task book · ' + taskId + '"');
     book = book.replace(/^# .*$/m, '# Task book · ' + taskId);
@@ -626,6 +627,67 @@ test('metrics unknown: missing upstream usage settles worst-case, never zero and
   } finally {
     shared.upstreamMode = 'ok';
   }
+});
+
+test('PF-CI-REPAIR-03 C2: all four temporary task copies point repo.path at this checkout and keep a valid canonical digest', async () => {
+  const shared = await getShared();
+  assert.equal(shared.tasks.length, 4);
+  for (const spec of shared.tasks) {
+    const taskRaw = readFileSync(spec.taskPath, 'utf8');
+    const bookRaw = readFileSync(spec.bookPath, 'utf8');
+    const task = JSON.parse(taskRaw);
+    assert.equal(task.repo.path, REPO_ROOT, spec.label + ' temporary task repo.path must target this checkout');
+    assert.equal(task.repo.branch, 'main');
+    assert.equal(task.repo.head, EVAL_BASE);
+    assert.equal(task.repo.tree, 'a83656aba98232b438eb17b6d41430a1e27f6c7d');
+    const digest = canonicalAuthoringTaskBookDigest(taskRaw, bookRaw);
+    assert.equal(task.authoring.content_sha256, digest);
+    assert.match(bookRaw, new RegExp('^  content_sha256: ' + digest + '$', 'm'));
+    assert.equal(spec.taskSha256, sha256(taskRaw));
+    assert.equal(spec.bookSha256, sha256(bookRaw));
+  }
+});
+
+test('PF-CI-REPAIR-03 C2: a task whose repo.path points at a missing foreign host directory still fails closed before any executor starts', async () => {
+  const shared = await getShared();
+  const original = shared.tasks[0];
+  const root = tempRoot('pf-matrix-foreign-repo-');
+  const task = JSON.parse(readFileSync(original.taskPath, 'utf8'));
+  task.repo = { ...task.repo, path: join(root, 'nonexistent-foreign-host', 'project-flow') };
+  task.authoring.content_sha256 = '0'.repeat(64);
+  let book = readFileSync(original.bookPath, 'utf8').replace(/(^  content_sha256: )[0-9a-f]{64}$/m, '$1' + '0'.repeat(64));
+  const digest = canonicalAuthoringTaskBookDigest(JSON.stringify(task, null, 2), book);
+  task.authoring.content_sha256 = digest;
+  book = book.replace(/(^  content_sha256: )[0-9a-f]{64}$/m, '$1' + digest);
+  const taskRaw = JSON.stringify(task, null, 2);
+  const taskPath = join(root, original.taskId + '.task.json');
+  const bookPath = join(root, '任务书-' + original.taskId + '.md');
+  writeFileSync(taskPath, taskRaw);
+  writeFileSync(bookPath, book);
+  const baseDir = join(root, 'base');
+  const tampered: SharedFixture = {
+    ...shared,
+    root,
+    arms: shared.arms.map((arm) => ({
+      ...arm,
+      clonePath: join(baseDir, 'clones', arm.key),
+      runtimePath: join(baseDir, 'runtimes', arm.key + '.json'),
+      promptPath: join(baseDir, 'prompts', arm.key + '.txt'),
+      ...(arm.kind === 'ROLE_VIEW'
+        ? { contractPath: join(baseDir, 'contracts', arm.key + '.md'), viewPath: join(baseDir, 'views', arm.key + '.txt') }
+        : {}),
+    })),
+    tasks: shared.tasks.map((spec) => spec === original
+      ? { ...spec, taskPath, taskSha256: sha256(taskRaw), bookPath, bookSha256: sha256(book) }
+      : spec),
+  };
+  const fixture = makeRunConfig(tampered);
+  const prepared = await prepareEvalMatrix(fixture.loaded);
+  assert.equal(prepared.outcomes.length, 8);
+  const result = await runEvalMatrix(fixture.loaded);
+  assert.equal(result.globalStop?.reason, 'evidence_integrity_failure');
+  assert.match(String(result.globalStop?.detail ?? ''), /task\.repo\.path does not resolve/);
+  assert.equal(readMarkers(fixture.markerDir).length, 0);
 });
 
 test('single-arm budget_truncated stops only that arm: every arm is still attempted and the matrix continues', async () => {

@@ -1,0 +1,14 @@
+A  docs/engineering/evidence/PF-CI-REPAIR-03/C5-scope-and-delivery.md
+A  docs/engineering/evidence/PF-CI-REPAIR-03/logs/C5-check-return.exitcode
+A  docs/engineering/evidence/PF-CI-REPAIR-03/logs/C5-check-return.json
+A  docs/engineering/evidence/PF-CI-REPAIR-03/logs/C5-check-return.stderr
+A  docs/engineering/evidence/PF-CI-REPAIR-03/logs/C5-commit.txt
+A  docs/engineering/evidence/PF-CI-REPAIR-03/logs/C5-delivery-check.exitcode
+A  docs/engineering/evidence/PF-CI-REPAIR-03/logs/C5-delivery-check.json
+A  docs/engineering/evidence/PF-CI-REPAIR-03/logs/C5-delivery-check.stderr
+M  docs/engineering/evidence/PF-CI-REPAIR-03/logs/C5-file-sanity.txt
+A  docs/engineering/evidence/PF-CI-REPAIR-03/logs/C5-forbidden-zero.txt
+M  docs/engineering/evidence/PF-CI-REPAIR-03/logs/C5-git-status-before-commit.txt
+M  docs/engineering/evidence/PF-CI-REPAIR-03/logs/C5-scope-name-status.txt
+== counts ==
+      12
