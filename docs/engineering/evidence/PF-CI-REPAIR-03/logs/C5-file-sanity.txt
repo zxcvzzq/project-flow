@@ -1,5 +1,5 @@
 == changed modes ==
-  66 100644
+  82 100644
    2 100755
 == symlink count ==
 0
@@ -12,3 +12,7 @@
 == executable files ==
 docs/engineering/evidence/PF-CI-REPAIR-03/logs/op008-sampling-c3-as-run.sh
 docs/engineering/evidence/PF-CI-REPAIR-03/logs/op008-sampling.sh
+== changed path count ==
+84
+== receipt declaration vs actual ==
+declared=84 actual=84 missing_in_receipt=0 extra_in_receipt=0

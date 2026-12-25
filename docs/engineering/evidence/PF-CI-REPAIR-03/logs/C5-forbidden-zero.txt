@@ -1,0 +1,8 @@
+== forbidden path byte-diff check vs 63187481de964a61ed92bea3117d4bff00827780 ==
+forbidden_diff_stat_exit=0
+(no path lines above = zero byte changes on forbidden paths)
+== allowed/forbidden path-class summary (scope-check.mjs) ==
+changed_paths=84
+outside_allowed=0
+forbidden_hits=0
+status_counts={"A":82,"M":2}
