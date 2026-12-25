@@ -1,0 +1,14 @@
+== changed modes ==
+  66 100644
+   2 100755
+== symlink count ==
+0
+== binary numstat rows ==
+0
+== dependency files diff ==
+0
+== new source files under src ==
+0
+== executable files ==
+docs/engineering/evidence/PF-CI-REPAIR-03/logs/op008-sampling-c3-as-run.sh
+docs/engineering/evidence/PF-CI-REPAIR-03/logs/op008-sampling.sh
