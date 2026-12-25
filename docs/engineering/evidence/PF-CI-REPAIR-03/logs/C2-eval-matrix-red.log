@@ -1,0 +1,46 @@
+✔ prepare creates 8 fixed clean clones, runtimes and the 8 actual prompts with hash/byte records (35187.146125ms)
+✔ prepare rejects frozen input hash drift before creating any clone (2.798542ms)
+✔ prepare rejects an existing clone whose HEAD or cleanliness drifted (185.612833ms)
+✔ run preflight drift in any prompt/runtime/frozen file/clone rejects before any begin, ledger or spawn (11869.876041ms)
+✔ happy path: 8 arms get raw prompt stdin, fresh isolated HOME/DSH_HOME, begin -> executor -> seal -> verify and honest metrics (8450.416542ms)
+✔ metrics unknown: missing upstream usage settles worst-case, never zero and never success (8508.990208ms)
+✖ PF-CI-REPAIR-03 C2: all four temporary task copies point repo.path at this checkout and keep a valid canonical digest (1.133958ms)
+✔ PF-CI-REPAIR-03 C2: a task whose repo.path points at a missing foreign host directory still fails closed before any executor starts (30675.839375ms)
+✔ single-arm budget_truncated stops only that arm: every arm is still attempted and the matrix continues (8579.538959ms)
+✔ global total cap refusal before the next arm stops the whole matrix and marks remaining arms not_run (5106.949792ms)
+✔ provider auth failure stops the whole matrix; vendor quota failure stops it the same way (10126.593625ms)
+✔ executor timeout and nonzero exit are arm-level failures: every arm is attempted and the matrix does not stop (56264.715166ms)
+✔ seal failure or verify integrity failure stops the entire matrix and records the failed arm (9898.903333ms)
+✔ run refuses existing results or ledger before any begin/spawn, and the CLI prepare/run entry points work (17910.678708ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 13
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 217411.887584
+
+✖ failing tests:
+
+test at tests/eval-matrix.test.ts:631:1
+✖ PF-CI-REPAIR-03 C2: all four temporary task copies point repo.path at this checkout and keep a valid canonical digest (1.133958ms)
+  AssertionError [ERR_ASSERTION]: T1 temporary task repo.path must target this checkout
+  + actual - expected
+  
+  + '/Applications/My_everything/dsh/project-flow'
+  - '/Applications/My_everything/dsh/project-flow/.worktrees/pf-ci-repair-03'
+  
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-ci-repair-03/tests/eval-matrix.test.ts:638:12)
+      at async Test.run (node:internal/test_runner/test:1125:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: '/Applications/My_everything/dsh/project-flow',
+    expected: '/Applications/My_everything/dsh/project-flow/.worktrees/pf-ci-repair-03',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+real 217.46
+user 104.87
+sys 100.39

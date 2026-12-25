@@ -1,0 +1,61 @@
+✖ CI3 git fixtures disable background maintenance and treeSnapshot still covers .git internals (64.184833ms)
+✔ C5 pure decision: legacy allow and authoring allow require both canonical digests (3.625125ms)
+✔ C2/C5 pure decision: missing, unreadable, CRLF, wrong declaration, wrong task digest and bad shape have distinct stable codes (3.695667ms)
+✔ C5 pure decision: no cache — allow then one changed byte immediately refuses, then restoring allows again in any order (1.574625ms)
+✔ C5 source check: pure core has no IO/clock/process, four command modules do not call canonical digest or exec-contract (15.468166ms)
+✔ C2 brief: valid authoring task/book succeeds by default and explicit --book; legacy plus --book stays unchanged (776.872667ms)
+✔ C3 brief rejection: missing book or CRLF writes nothing and preserves --out sentinel (737.360875ms)
+✔ C2/C4 dispatch: valid authoring task/book renders prompt; legacy unchanged; explicit --book works (482.530333ms)
+✔ C3 dispatch rejection: canonical mismatch and book mismatch leave existing --out untouched and stdout empty (249.833042ms)
+✔ C2 canonical correct but old dispatch seal wrong: dispatch still verifies seal and rejects (325.530209ms)
+✔ C2 old dispatch seal correct but canonical wrong: admission refuses canonical before seal (291.763292ms)
+✔ C2 sealed dispatch with canonical correct and intact seal succeeds (old seal remains an independent check) (366.5515ms)
+✔ C2 foreground run: canonical correct + bad seal rejects seal; canonical wrong + good seal rejects canonical (620.898458ms)
+✔ C2 managed run: canonical correct + bad seal rejects; canonical wrong + good seal rejects before ledger or stateDir (607.4985ms)
+✔ C1/C2 all four real entries give the identical stable reason code for one failing snapshot (1005.34975ms)
+✔ C3 foreground run rejection: canonical mismatch and missing book create no runId, ledger row, worktree, attempt or marker (1068.29675ms)
+✔ C3 managed rejection: canonical mismatch and missing book write no ledger/stateDir/runId/PID and never call --cmd (577.838292ms)
+✔ C4 brief and dispatch positive: --out writes the task book and dispatch prompt (481.949958ms)
+✔ C4 foreground run positive with valid authoring/book: dry-run completes the original run path (290.510292ms)
+✔ C4 managed run positive with valid authoring/book: accepts into temp ledger with no --cmd and no process (359.139167ms)
+✔ C4 alias MCP flow_brief: same brief CLI argv (--task/optional --role-card) works positively and refuses book missing (727.728375ms)
+✔ C4 alias auto next: real brief branch refuses an authoring task without book and writes nothing; generateBrief with auto options shape allows valid fixture (259.238459ms)
+✔ C4 alias model explain: dryRun through runTask allows valid authoring and refuses canonical mismatch with shared code (585.774292ms)
+✔ C2 one snapshot: after capture, overwriting task and book on disk does not change brief/dispatch/run results (299.480209ms)
+✔ C5 one snapshot: capture reads default book beside the task and explicit book path overrides it (2.233792ms)
+✔ C2 same task/book snapshot: task raw bytes and book raw bytes are reused, not path strings (1.447667ms)
+✔ C2/C4 explicit --book=<file> works at all four real entry points without a default-name book (1078.909792ms)
+ℹ tests 27
+ℹ suites 0
+ℹ pass 26
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 11460.097125
+
+✖ failing tests:
+
+test at tests/e1-four-entry.test.ts:308:1
+✖ CI3 git fixtures disable background maintenance and treeSnapshot still covers .git internals (64.184833ms)
+  Error: Command failed: git config --local --get maintenance.auto
+      at genericNodeError (node:internal/errors:985:15)
+      at wrappedFn (node:internal/errors:539:14)
+      at checkExecSyncError (node:child_process:925:11)
+      at execFileSync (node:child_process:961:15)
+      at local (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-ci-repair-03/tests/e1-four-entry.test.ts:298:42)
+      at assertGitMaintenanceDisabled (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-ci-repair-03/tests/e1-four-entry.test.ts:299:16)
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-ci-repair-03/tests/e1-four-entry.test.ts:311:3)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.start (node:internal/test_runner/test:1015:17) {
+    status: 1,
+    signal: null,
+    output: [ null, '', '' ],
+    pid: 51916,
+    stdout: '',
+    stderr: ''
+  }
+real 11.56
+user 16.72
+sys 1.96

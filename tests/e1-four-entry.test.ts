@@ -82,9 +82,12 @@ function treeSnapshot(root: string): string[] {
 function initGit(dir: string): void {
   mkdirSync(dir, { recursive: true });
   execFileSync('git', ['init', '-q'], { cwd: dir });
+  execFileSync('git', ['config', 'maintenance.auto', 'false'], { cwd: dir });
+  execFileSync('git', ['config', 'maintenance.autoDetach', 'false'], { cwd: dir });
+  execFileSync('git', ['config', 'gc.auto', '0'], { cwd: dir });
   writeFileSync(join(dir, 'baseline.txt'), 'baseline\n');
   execFileSync('git', ['add', '-A'], { cwd: dir });
-  execFileSync('git', ['-c', 'user.name=Test', '-c', 'user.email=test@example.invalid', 'commit', '-qm', 'baseline'], { cwd: dir });
+  execFileSync('git', ['-c', 'user.name=Test', '-c', 'user.email=test@example.invalid', '-c', 'maintenance.auto=false', '-c', 'maintenance.autoDetach=false', '-c', 'gc.auto=0', 'commit', '-qm', 'baseline'], { cwd: dir });
 }
 
 function writeModels(dir: string, marker?: string): string {
@@ -279,8 +282,11 @@ function writeSealedFixture(
   writeFileSync(bookPath, bookRaw, 'utf8');
   if (options.corruptSeal === true) writeFileSync(sealPath, Buffer.from(`${sealBytes.toString('utf8')} `));
   execFileSync('git', ['init', '-q'], { cwd: repo });
+  execFileSync('git', ['config', 'maintenance.auto', 'false'], { cwd: repo });
+  execFileSync('git', ['config', 'maintenance.autoDetach', 'false'], { cwd: repo });
+  execFileSync('git', ['config', 'gc.auto', '0'], { cwd: repo });
   execFileSync('git', ['add', '-A'], { cwd: repo });
-  execFileSync('git', ['-c', 'user.name=Test', '-c', 'user.email=test@example.invalid', 'commit', '-qm', 'fixture'], { cwd: repo });
+  execFileSync('git', ['-c', 'user.name=Test', '-c', 'user.email=test@example.invalid', '-c', 'maintenance.auto=false', '-c', 'maintenance.autoDetach=false', '-c', 'gc.auto=0', 'commit', '-qm', 'fixture'], { cwd: repo });
   const modelsPath = writeModels(root);
   return { root, repo, taskPath: join(repo, 'task.json'), bookPath, sealPath, modelsPath };
 }
@@ -293,6 +299,46 @@ function errorCodeOf(text: string): string {
     return text;
   }
 }
+
+function assertGitMaintenanceDisabled(repo: string): void {
+  const local = (key: string): string => execFileSync('git', ['config', '--local', '--get', key], { cwd: repo, encoding: 'utf8' }).trim();
+  assert.equal(local('maintenance.auto'), 'false');
+  assert.equal(local('maintenance.autoDetach'), 'false');
+  assert.equal(local('gc.auto'), '0');
+  const raw = readFileSync(join(repo, '.git', 'config'), 'utf8');
+  assert.match(raw, /\[maintenance\][^[]*\bauto\s*=\s*false/);
+  assert.match(raw, /\[maintenance\][^[]*\bautoDetach\s*=\s*false/);
+  assert.match(raw, /\[gc\][^[]*\bauto\s*=\s*0/);
+}
+
+test('CI3 git fixtures disable background maintenance and treeSnapshot still covers .git internals', (t) => {
+  const repo = tempDir(t, 'flow-e1-git-');
+  initGit(repo);
+  assertGitMaintenanceDisabled(repo);
+  assert.equal(existsSync(join(repo, '.git', 'objects', 'maintenance.lock')), false);
+  assert.equal(existsSync(join(repo, '.git', 'gc.pid')), false);
+
+  const before = treeSnapshot(repo);
+  assert.ok(before.some((entry) => entry.startsWith('F .git/config ')));
+  const added = join(repo, '.git', 'objects', 'ci3-tree-snapshot-probe');
+  writeFileSync(added, 'new object\n');
+  const afterAdd = treeSnapshot(repo);
+  assert.notDeepEqual(afterAdd, before);
+  assert.ok(afterAdd.some((entry) => entry.startsWith('F .git/objects/ci3-tree-snapshot-probe ')));
+
+  const configPath = join(repo, '.git', 'config');
+  writeFileSync(configPath, readFileSync(configPath, 'utf8') + '# ci3 rewrite probe\n');
+  const afterRewrite = treeSnapshot(repo);
+  assert.notDeepEqual(afterRewrite, afterAdd);
+  const configBefore = before.find((entry) => entry.startsWith('F .git/config '));
+  const configAfter = afterRewrite.find((entry) => entry.startsWith('F .git/config '));
+  assert.ok(configBefore !== undefined && configAfter !== undefined && configBefore !== configAfter);
+
+  const sealed = writeSealedFixture(t);
+  assertGitMaintenanceDisabled(sealed.repo);
+  assert.equal(existsSync(join(sealed.repo, '.git', 'objects', 'maintenance.lock')), false);
+  assert.equal(existsSync(join(sealed.repo, '.git', 'gc.pid')), false);
+});
 
 test('C5 pure decision: legacy allow and authoring allow require both canonical digests', (t) => {
   const { taskRaw, bookRaw, digest } = writeRawFixture(t, () => ({}));
