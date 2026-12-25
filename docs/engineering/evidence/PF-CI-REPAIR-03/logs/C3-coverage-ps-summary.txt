@@ -1,0 +1,11 @@
+# OP-008 ps sampling summary — C3 test:coverage
+tag=C3-coverage start=2026-12-25T00:28:10Z root_pid=26040
+pre_matched_rows=0
+post_matched_rows=0
+mid_samples=34
+mid_owned_rows=304
+mid_external_rows=0
+external_pids=
+post_header=== post 2026-12-25T00:36:44Z ==
+time_real=real 512.47
+note=first sampler version exited 1 after writing C3-coverage.exitcode because the final meta echo referenced an unbound subshell counter under set -u; exitcode/log/ps samples are intact, end time derived from post snapshot header

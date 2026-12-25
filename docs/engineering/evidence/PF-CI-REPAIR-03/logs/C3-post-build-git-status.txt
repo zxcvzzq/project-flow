@@ -1,0 +1,20 @@
+clean-before-c3-tail=0 head=f994c744cb93338689c89eaf1716c13b93769c71
+--- git status --porcelain (after build) ---
+(end, lines=0)
+--- git status --short --ignored dist ---
+!! dist/
+--- dist/build-info.json exists ---
+yes
+--- dist/build-info.json ---
+{
+  "name": "project-flow",
+  "version": "0.1.0",
+  "commit": "f994c744cb93338689c89eaf1716c13b93769c71",
+  "dirty": false,
+  "builtAt": "2026-12-25T00:36:57.039Z",
+  "node": "v24.14.1"
+}
+
+--- head ---
+f994c744cb93338689c89eaf1716c13b93769c71
+b3e8bd40bfbe39d8e1259d785cdd03d6a79c7d0b
