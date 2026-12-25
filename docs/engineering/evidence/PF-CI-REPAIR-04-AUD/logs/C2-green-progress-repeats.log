@@ -1,0 +1,295 @@
+=== REPEAT 1 ===
+✔ C1: --help, -h and flow help progress print the frozen usage and exit 0 (1229.668042ms)
+✔ C2 pure: extractTaskRefsFromPlanText skips fenced blocks, dedupes and keeps first order (0.790084ms)
+✔ C2 pure: planDirDate accepts only one valid calendar date (0.2345ms)
+✔ C2: explicit --tasks keeps input order, dedupes and reports tasks-arg as the plan source (260.166292ms)
+✔ C2: explicit --plan file ignores fenced references and prose-only historical IDs (259.977708ms)
+✔ C2: explicit --plan directory prefers README.md and zero references yields plan unknown (511.935ms)
+✔ C2: zero-argument discovery selects the unique newest dated plan (255.643959ms)
+✔ C2: zero-argument discovery refuses a newest-date tie and lists candidates (254.359375ms)
+✔ C2: zero-argument discovery refuses any undated candidate among several (262.622458ms)
+✔ C2: zero-argument discovery with no candidates is plan unknown, never 0/0 (258.093916ms)
+✔ C2: a single undated plan candidate is still accepted by zero-argument discovery (261.655875ms)
+✔ C4: real CLI subprocess lifecycle goes 0/6 -> parallel middle -> wave 2 -> audit -> 6/6 (1604.080459ms)
+✔ C2: a paired auditor reverse-aligns to completed when all targets have direct lead adoption (298.227625ms)
+✔ C2: CHANGES_REQUESTED from a covering audit conclusion propagates to its targets (257.445375ms)
+✔ C2: BLOCKED from a covering audit conclusion propagates to its targets (270.037125ms)
+✔ C2: open agent-runs attempts mark in_progress, ended attempts do not, bad lines are tolerated (258.335083ms)
+✔ C2: a dependency cycle yields unknown for every cycle member, never pending/completed (261.685833ms)
+✔ C2: missing or invalid task packages are unknown; a valid sibling stays ready (263.079166ms)
+✔ C2: a damaged receipt or an accepted review without a receipt is unknown (259.040375ms)
+✔ C2: same-day conflicting lead reviews for one task yield unknown (258.886417ms)
+✔ C3: recent reviews sort by provable date then POSIX path, undated last, independent of mtime (518.315916ms)
+✔ C3: --review-limit defaults to 5 and slices the ordered recent list (515.935667ms)
+✔ C3: --review-scope=plan restricts both recent reviews and passRate to plan task IDs (523.783083ms)
+✔ C3: --review-scope=plan with an unknown plan reports passRate unknown/plan_unknown (262.523333ms)
+✔ C3: a missing review frontmatter makes the passRate partial instead of guessed (261.0875ms)
+✔ C3: zero decided reviews stays unknown with null rate, never 0/NaN (255.80825ms)
+✔ C3: a missing review directory reports review_dir_missing without failing (259.997ms)
+✔ C3: unadopted AUDITED receipts are listed but never enter the passRate denominator (520.377208ms)
+✔ C3: symlinked review files and plan candidates are skipped and reported as SYMLINK_SKIPPED (261.197208ms)
+✔ C4: same tree yields byte-identical stdout and asOf is the read-only git HEAD (1112.786667ms)
+✔ C4: normal, plan-unknown and exit-2 paths leave the full directory (including .git) byte-identical (1118.492958ms)
+✔ C4: real repository smoke on next-phase-20261223 is 6/6 completed and source has no hardcoded task IDs (390.731292ms)
+✔ C1/L-001: programmatic buildProgressReport equals the CLI JSON for the same tree (272.0775ms)
+✔ C1: text mode prints a human summary while --json stdout parses as one envelope (519.001458ms)
+✔ C1 negative: all usage faults exit 2 with a clean one-line JSON error envelope (4337.878ms)
+✔ C1 negative: missing/unreadable/non-directory --dir, bad --plan and missing explicit task package exit 2 (1677.368709ms)
+✔ V2/C1: formatDisplayTitle strips only code-path brackets, keeps notes, prefixes and the 100-char cap (1.113125ms)
+✔ V2/C1: task/review/unadopted projections carry displayTitle, role, taskStatus and provable dates (258.225041ms)
+✔ V2/C1: Rule A adopts on a decided direct review (including CHANGES_REQUESTED), date-aware (519.265584ms)
+✔ V2/C1: Rule B adopts only when a decided review-dir document names the receipt/task outside code fences (261.570917ms)
+✔ V2/C1: Rule C adopts an accepted audit only when every target has a lead-accepted direct decision; single-side ACCEPTED never adopts (524.295667ms)
+✔ V2/C1: unadopted receipts sort by provable date desc, same-date taskId asc, undated last, with limit and total counts (523.345417ms)
+✔ V2/C1: --review-scope=plan clears old-stage reviews/receipts; unknown plan stays empty (never falls back to all) (773.888583ms)
+✔ V2/C2: active marker drives in_progress, receipt ends it, --now expires it, clock-free runs are byte-identical (1043.720125ms)
+✔ V2/C2: optional sched-state-dir claims drive in_progress, expire with --now and unsafe dirs only add diagnostics (764.834625ms)
+✔ V2/C2: progress merges the external PF-EFF-04 agent-runs ledger with the in-repo ledger (deduped) (297.983583ms)
+✔ C1: temporary git fixtures disable background maintenance while snapshotTree still covers .git internals (71.61325ms)
+ℹ tests 47
+ℹ suites 0
+ℹ pass 47
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 25342.225583
+real 25.39
+user 39.10
+sys 3.63
+=== REPEAT 2 ===
+✔ C1: --help, -h and flow help progress print the frozen usage and exit 0 (1222.549625ms)
+✔ C2 pure: extractTaskRefsFromPlanText skips fenced blocks, dedupes and keeps first order (0.772ms)
+✔ C2 pure: planDirDate accepts only one valid calendar date (0.321667ms)
+✔ C2: explicit --tasks keeps input order, dedupes and reports tasks-arg as the plan source (260.213875ms)
+✔ C2: explicit --plan file ignores fenced references and prose-only historical IDs (257.502708ms)
+✔ C2: explicit --plan directory prefers README.md and zero references yields plan unknown (514.523375ms)
+✔ C2: zero-argument discovery selects the unique newest dated plan (268.631584ms)
+✔ C2: zero-argument discovery refuses a newest-date tie and lists candidates (271.84925ms)
+✔ C2: zero-argument discovery refuses any undated candidate among several (264.593875ms)
+✔ C2: zero-argument discovery with no candidates is plan unknown, never 0/0 (270.9ms)
+✔ C2: a single undated plan candidate is still accepted by zero-argument discovery (271.677375ms)
+✔ C4: real CLI subprocess lifecycle goes 0/6 -> parallel middle -> wave 2 -> audit -> 6/6 (1610.402667ms)
+✔ C2: a paired auditor reverse-aligns to completed when all targets have direct lead adoption (304.782375ms)
+✔ C2: CHANGES_REQUESTED from a covering audit conclusion propagates to its targets (260.601708ms)
+✔ C2: BLOCKED from a covering audit conclusion propagates to its targets (259.846333ms)
+✔ C2: open agent-runs attempts mark in_progress, ended attempts do not, bad lines are tolerated (266.03825ms)
+✔ C2: a dependency cycle yields unknown for every cycle member, never pending/completed (257.302167ms)
+✔ C2: missing or invalid task packages are unknown; a valid sibling stays ready (255.842334ms)
+✔ C2: a damaged receipt or an accepted review without a receipt is unknown (276.897792ms)
+✔ C2: same-day conflicting lead reviews for one task yield unknown (260.300958ms)
+✔ C3: recent reviews sort by provable date then POSIX path, undated last, independent of mtime (518.210125ms)
+✔ C3: --review-limit defaults to 5 and slices the ordered recent list (516.508792ms)
+✔ C3: --review-scope=plan restricts both recent reviews and passRate to plan task IDs (514.49925ms)
+✔ C3: --review-scope=plan with an unknown plan reports passRate unknown/plan_unknown (251.407167ms)
+✔ C3: a missing review frontmatter makes the passRate partial instead of guessed (259.2315ms)
+✔ C3: zero decided reviews stays unknown with null rate, never 0/NaN (255.329166ms)
+✔ C3: a missing review directory reports review_dir_missing without failing (254.155583ms)
+✔ C3: unadopted AUDITED receipts are listed but never enter the passRate denominator (524.824667ms)
+✔ C3: symlinked review files and plan candidates are skipped and reported as SYMLINK_SKIPPED (258.694167ms)
+✔ C4: same tree yields byte-identical stdout and asOf is the read-only git HEAD (1099.334667ms)
+✔ C4: normal, plan-unknown and exit-2 paths leave the full directory (including .git) byte-identical (1069.298167ms)
+✔ C4: real repository smoke on next-phase-20261223 is 6/6 completed and source has no hardcoded task IDs (384.088959ms)
+✔ C1/L-001: programmatic buildProgressReport equals the CLI JSON for the same tree (281.455959ms)
+✔ C1: text mode prints a human summary while --json stdout parses as one envelope (514.313833ms)
+✔ C1 negative: all usage faults exit 2 with a clean one-line JSON error envelope (4346.696ms)
+✔ C1 negative: missing/unreadable/non-directory --dir, bad --plan and missing explicit task package exit 2 (1729.185125ms)
+✔ V2/C1: formatDisplayTitle strips only code-path brackets, keeps notes, prefixes and the 100-char cap (1.274625ms)
+✔ V2/C1: task/review/unadopted projections carry displayTitle, role, taskStatus and provable dates (256.523416ms)
+✔ V2/C1: Rule A adopts on a decided direct review (including CHANGES_REQUESTED), date-aware (515.783958ms)
+✔ V2/C1: Rule B adopts only when a decided review-dir document names the receipt/task outside code fences (255.271834ms)
+✔ V2/C1: Rule C adopts an accepted audit only when every target has a lead-accepted direct decision; single-side ACCEPTED never adopts (518.320042ms)
+✔ V2/C1: unadopted receipts sort by provable date desc, same-date taskId asc, undated last, with limit and total counts (524.021541ms)
+✔ V2/C1: --review-scope=plan clears old-stage reviews/receipts; unknown plan stays empty (never falls back to all) (774.615917ms)
+✔ V2/C2: active marker drives in_progress, receipt ends it, --now expires it, clock-free runs are byte-identical (1033.771625ms)
+✔ V2/C2: optional sched-state-dir claims drive in_progress, expire with --now and unsafe dirs only add diagnostics (768.6225ms)
+✔ V2/C2: progress merges the external PF-EFF-04 agent-runs ledger with the in-repo ledger (deduped) (308.587458ms)
+✔ C1: temporary git fixtures disable background maintenance while snapshotTree still covers .git internals (72.921791ms)
+ℹ tests 47
+ℹ suites 0
+ℹ pass 47
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 25368.174083
+real 25.41
+user 39.16
+sys 3.56
+=== REPEAT 3 ===
+✔ C1: --help, -h and flow help progress print the frozen usage and exit 0 (1213.885292ms)
+✔ C2 pure: extractTaskRefsFromPlanText skips fenced blocks, dedupes and keeps first order (0.756667ms)
+✔ C2 pure: planDirDate accepts only one valid calendar date (0.219042ms)
+✔ C2: explicit --tasks keeps input order, dedupes and reports tasks-arg as the plan source (255.515042ms)
+✔ C2: explicit --plan file ignores fenced references and prose-only historical IDs (261.187542ms)
+✔ C2: explicit --plan directory prefers README.md and zero references yields plan unknown (516.090541ms)
+✔ C2: zero-argument discovery selects the unique newest dated plan (259.66025ms)
+✔ C2: zero-argument discovery refuses a newest-date tie and lists candidates (258.92225ms)
+✔ C2: zero-argument discovery refuses any undated candidate among several (256.130167ms)
+✔ C2: zero-argument discovery with no candidates is plan unknown, never 0/0 (256.622541ms)
+✔ C2: a single undated plan candidate is still accepted by zero-argument discovery (266.850792ms)
+✔ C4: real CLI subprocess lifecycle goes 0/6 -> parallel middle -> wave 2 -> audit -> 6/6 (1558.728208ms)
+✔ C2: a paired auditor reverse-aligns to completed when all targets have direct lead adoption (263.174666ms)
+✔ C2: CHANGES_REQUESTED from a covering audit conclusion propagates to its targets (261.524084ms)
+✔ C2: BLOCKED from a covering audit conclusion propagates to its targets (261.554125ms)
+✔ C2: open agent-runs attempts mark in_progress, ended attempts do not, bad lines are tolerated (261.345416ms)
+✔ C2: a dependency cycle yields unknown for every cycle member, never pending/completed (257.560333ms)
+✔ C2: missing or invalid task packages are unknown; a valid sibling stays ready (260.248333ms)
+✔ C2: a damaged receipt or an accepted review without a receipt is unknown (254.373167ms)
+✔ C2: same-day conflicting lead reviews for one task yield unknown (260.330291ms)
+✔ C3: recent reviews sort by provable date then POSIX path, undated last, independent of mtime (523.043042ms)
+✔ C3: --review-limit defaults to 5 and slices the ordered recent list (517.530583ms)
+✔ C3: --review-scope=plan restricts both recent reviews and passRate to plan task IDs (516.968083ms)
+✔ C3: --review-scope=plan with an unknown plan reports passRate unknown/plan_unknown (252.242333ms)
+✔ C3: a missing review frontmatter makes the passRate partial instead of guessed (251.245875ms)
+✔ C3: zero decided reviews stays unknown with null rate, never 0/NaN (263.98025ms)
+✔ C3: a missing review directory reports review_dir_missing without failing (257.088375ms)
+✔ C3: unadopted AUDITED receipts are listed but never enter the passRate denominator (518.918667ms)
+✔ C3: symlinked review files and plan candidates are skipped and reported as SYMLINK_SKIPPED (259.442083ms)
+✔ C4: same tree yields byte-identical stdout and asOf is the read-only git HEAD (1104.395959ms)
+✔ C4: normal, plan-unknown and exit-2 paths leave the full directory (including .git) byte-identical (1081.481334ms)
+✔ C4: real repository smoke on next-phase-20261223 is 6/6 completed and source has no hardcoded task IDs (387.753834ms)
+✔ C1/L-001: programmatic buildProgressReport equals the CLI JSON for the same tree (277.778416ms)
+✔ C1: text mode prints a human summary while --json stdout parses as one envelope (517.673042ms)
+✔ C1 negative: all usage faults exit 2 with a clean one-line JSON error envelope (4317.014417ms)
+✔ C1 negative: missing/unreadable/non-directory --dir, bad --plan and missing explicit task package exit 2 (1700.057667ms)
+✔ V2/C1: formatDisplayTitle strips only code-path brackets, keeps notes, prefixes and the 100-char cap (1.347084ms)
+✔ V2/C1: task/review/unadopted projections carry displayTitle, role, taskStatus and provable dates (270.03125ms)
+✔ V2/C1: Rule A adopts on a decided direct review (including CHANGES_REQUESTED), date-aware (526.325958ms)
+✔ V2/C1: Rule B adopts only when a decided review-dir document names the receipt/task outside code fences (264.465041ms)
+✔ V2/C1: Rule C adopts an accepted audit only when every target has a lead-accepted direct decision; single-side ACCEPTED never adopts (528.447042ms)
+✔ V2/C1: unadopted receipts sort by provable date desc, same-date taskId asc, undated last, with limit and total counts (525.340041ms)
+✔ V2/C1: --review-scope=plan clears old-stage reviews/receipts; unknown plan stays empty (never falls back to all) (773.863875ms)
+✔ V2/C2: active marker drives in_progress, receipt ends it, --now expires it, clock-free runs are byte-identical (1043.3895ms)
+✔ V2/C2: optional sched-state-dir claims drive in_progress, expire with --now and unsafe dirs only add diagnostics (770.270167ms)
+✔ V2/C2: progress merges the external PF-EFF-04 agent-runs ledger with the in-repo ledger (deduped) (299.10775ms)
+✔ C1: temporary git fixtures disable background maintenance while snapshotTree still covers .git internals (73.548875ms)
+ℹ tests 47
+ℹ suites 0
+ℹ pass 47
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 25224.361083
+real 25.27
+user 38.97
+sys 3.65
+=== REPEAT 4 ===
+✔ C1: --help, -h and flow help progress print the frozen usage and exit 0 (1272.965958ms)
+✔ C2 pure: extractTaskRefsFromPlanText skips fenced blocks, dedupes and keeps first order (0.781833ms)
+✔ C2 pure: planDirDate accepts only one valid calendar date (0.384ms)
+✔ C2: explicit --tasks keeps input order, dedupes and reports tasks-arg as the plan source (263.036583ms)
+✔ C2: explicit --plan file ignores fenced references and prose-only historical IDs (253.829333ms)
+✔ C2: explicit --plan directory prefers README.md and zero references yields plan unknown (513.573416ms)
+✔ C2: zero-argument discovery selects the unique newest dated plan (261.938292ms)
+✔ C2: zero-argument discovery refuses a newest-date tie and lists candidates (258.645584ms)
+✔ C2: zero-argument discovery refuses any undated candidate among several (260.250917ms)
+✔ C2: zero-argument discovery with no candidates is plan unknown, never 0/0 (259.342542ms)
+✔ C2: a single undated plan candidate is still accepted by zero-argument discovery (260.12725ms)
+✔ C4: real CLI subprocess lifecycle goes 0/6 -> parallel middle -> wave 2 -> audit -> 6/6 (1563.012042ms)
+✔ C2: a paired auditor reverse-aligns to completed when all targets have direct lead adoption (261.671417ms)
+✔ C2: CHANGES_REQUESTED from a covering audit conclusion propagates to its targets (259.406792ms)
+✔ C2: BLOCKED from a covering audit conclusion propagates to its targets (260.344625ms)
+✔ C2: open agent-runs attempts mark in_progress, ended attempts do not, bad lines are tolerated (257.586083ms)
+✔ C2: a dependency cycle yields unknown for every cycle member, never pending/completed (253.553667ms)
+✔ C2: missing or invalid task packages are unknown; a valid sibling stays ready (254.603166ms)
+✔ C2: a damaged receipt or an accepted review without a receipt is unknown (257.724208ms)
+✔ C2: same-day conflicting lead reviews for one task yield unknown (262.806417ms)
+✔ C3: recent reviews sort by provable date then POSIX path, undated last, independent of mtime (513.027625ms)
+✔ C3: --review-limit defaults to 5 and slices the ordered recent list (524.116125ms)
+✔ C3: --review-scope=plan restricts both recent reviews and passRate to plan task IDs (525.766833ms)
+✔ C3: --review-scope=plan with an unknown plan reports passRate unknown/plan_unknown (263.00075ms)
+✔ C3: a missing review frontmatter makes the passRate partial instead of guessed (256.5465ms)
+✔ C3: zero decided reviews stays unknown with null rate, never 0/NaN (261.940459ms)
+✔ C3: a missing review directory reports review_dir_missing without failing (269.508917ms)
+✔ C3: unadopted AUDITED receipts are listed but never enter the passRate denominator (518.149625ms)
+✔ C3: symlinked review files and plan candidates are skipped and reported as SYMLINK_SKIPPED (259.449083ms)
+✔ C4: same tree yields byte-identical stdout and asOf is the read-only git HEAD (1099.458ms)
+✔ C4: normal, plan-unknown and exit-2 paths leave the full directory (including .git) byte-identical (1073.827084ms)
+✔ C4: real repository smoke on next-phase-20261223 is 6/6 completed and source has no hardcoded task IDs (371.721334ms)
+✔ C1/L-001: programmatic buildProgressReport equals the CLI JSON for the same tree (277.769333ms)
+✔ C1: text mode prints a human summary while --json stdout parses as one envelope (517.142333ms)
+✔ C1 negative: all usage faults exit 2 with a clean one-line JSON error envelope (4329.921083ms)
+✔ C1 negative: missing/unreadable/non-directory --dir, bad --plan and missing explicit task package exit 2 (1691.885792ms)
+✔ V2/C1: formatDisplayTitle strips only code-path brackets, keeps notes, prefixes and the 100-char cap (1.161209ms)
+✔ V2/C1: task/review/unadopted projections carry displayTitle, role, taskStatus and provable dates (263.633584ms)
+✔ V2/C1: Rule A adopts on a decided direct review (including CHANGES_REQUESTED), date-aware (519.885875ms)
+✔ V2/C1: Rule B adopts only when a decided review-dir document names the receipt/task outside code fences (261.894125ms)
+✔ V2/C1: Rule C adopts an accepted audit only when every target has a lead-accepted direct decision; single-side ACCEPTED never adopts (522.706042ms)
+✔ V2/C1: unadopted receipts sort by provable date desc, same-date taskId asc, undated last, with limit and total counts (527.076542ms)
+✔ V2/C1: --review-scope=plan clears old-stage reviews/receipts; unknown plan stays empty (never falls back to all) (772.778792ms)
+✔ V2/C2: active marker drives in_progress, receipt ends it, --now expires it, clock-free runs are byte-identical (1041.342708ms)
+✔ V2/C2: optional sched-state-dir claims drive in_progress, expire with --now and unsafe dirs only add diagnostics (767.755708ms)
+✔ V2/C2: progress merges the external PF-EFF-04 agent-runs ledger with the in-repo ledger (deduped) (300.532292ms)
+✔ C1: temporary git fixtures disable background maintenance while snapshotTree still covers .git internals (72.422208ms)
+ℹ tests 47
+ℹ suites 0
+ℹ pass 47
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 25249.741166
+real 25.29
+user 39.06
+sys 3.63
+=== REPEAT 5 ===
+✔ C1: --help, -h and flow help progress print the frozen usage and exit 0 (1207.235291ms)
+✔ C2 pure: extractTaskRefsFromPlanText skips fenced blocks, dedupes and keeps first order (0.951042ms)
+✔ C2 pure: planDirDate accepts only one valid calendar date (0.252917ms)
+✔ C2: explicit --tasks keeps input order, dedupes and reports tasks-arg as the plan source (258.512458ms)
+✔ C2: explicit --plan file ignores fenced references and prose-only historical IDs (256.460416ms)
+✔ C2: explicit --plan directory prefers README.md and zero references yields plan unknown (512.837791ms)
+✔ C2: zero-argument discovery selects the unique newest dated plan (259.410041ms)
+✔ C2: zero-argument discovery refuses a newest-date tie and lists candidates (255.185292ms)
+✔ C2: zero-argument discovery refuses any undated candidate among several (261.850625ms)
+✔ C2: zero-argument discovery with no candidates is plan unknown, never 0/0 (263.982667ms)
+✔ C2: a single undated plan candidate is still accepted by zero-argument discovery (256.983292ms)
+✔ C4: real CLI subprocess lifecycle goes 0/6 -> parallel middle -> wave 2 -> audit -> 6/6 (1562.338ms)
+✔ C2: a paired auditor reverse-aligns to completed when all targets have direct lead adoption (254.817417ms)
+✔ C2: CHANGES_REQUESTED from a covering audit conclusion propagates to its targets (261.617625ms)
+✔ C2: BLOCKED from a covering audit conclusion propagates to its targets (261.839584ms)
+✔ C2: open agent-runs attempts mark in_progress, ended attempts do not, bad lines are tolerated (258.2615ms)
+✔ C2: a dependency cycle yields unknown for every cycle member, never pending/completed (256.7215ms)
+✔ C2: missing or invalid task packages are unknown; a valid sibling stays ready (256.6725ms)
+✔ C2: a damaged receipt or an accepted review without a receipt is unknown (263.154625ms)
+✔ C2: same-day conflicting lead reviews for one task yield unknown (256.83925ms)
+✔ C3: recent reviews sort by provable date then POSIX path, undated last, independent of mtime (512.19775ms)
+✔ C3: --review-limit defaults to 5 and slices the ordered recent list (524.18825ms)
+✔ C3: --review-scope=plan restricts both recent reviews and passRate to plan task IDs (513.338541ms)
+✔ C3: --review-scope=plan with an unknown plan reports passRate unknown/plan_unknown (256.811792ms)
+✔ C3: a missing review frontmatter makes the passRate partial instead of guessed (261.231208ms)
+✔ C3: zero decided reviews stays unknown with null rate, never 0/NaN (260.0585ms)
+✔ C3: a missing review directory reports review_dir_missing without failing (252.49625ms)
+✔ C3: unadopted AUDITED receipts are listed but never enter the passRate denominator (517.525625ms)
+✔ C3: symlinked review files and plan candidates are skipped and reported as SYMLINK_SKIPPED (264.764625ms)
+✔ C4: same tree yields byte-identical stdout and asOf is the read-only git HEAD (1102.451583ms)
+✔ C4: normal, plan-unknown and exit-2 paths leave the full directory (including .git) byte-identical (1065.695291ms)
+✔ C4: real repository smoke on next-phase-20261223 is 6/6 completed and source has no hardcoded task IDs (388.450125ms)
+✔ C1/L-001: programmatic buildProgressReport equals the CLI JSON for the same tree (276.804666ms)
+✔ C1: text mode prints a human summary while --json stdout parses as one envelope (513.190375ms)
+✔ C1 negative: all usage faults exit 2 with a clean one-line JSON error envelope (4340.711125ms)
+✔ C1 negative: missing/unreadable/non-directory --dir, bad --plan and missing explicit task package exit 2 (1686.419958ms)
+✔ V2/C1: formatDisplayTitle strips only code-path brackets, keeps notes, prefixes and the 100-char cap (1.116542ms)
+✔ V2/C1: task/review/unadopted projections carry displayTitle, role, taskStatus and provable dates (258.093875ms)
+✔ V2/C1: Rule A adopts on a decided direct review (including CHANGES_REQUESTED), date-aware (518.141917ms)
+✔ V2/C1: Rule B adopts only when a decided review-dir document names the receipt/task outside code fences (256.895958ms)
+✔ V2/C1: Rule C adopts an accepted audit only when every target has a lead-accepted direct decision; single-side ACCEPTED never adopts (512.327417ms)
+✔ V2/C1: unadopted receipts sort by provable date desc, same-date taskId asc, undated last, with limit and total counts (520.346584ms)
+✔ V2/C1: --review-scope=plan clears old-stage reviews/receipts; unknown plan stays empty (never falls back to all) (769.207083ms)
+✔ V2/C2: active marker drives in_progress, receipt ends it, --now expires it, clock-free runs are byte-identical (1040.862709ms)
+✔ V2/C2: optional sched-state-dir claims drive in_progress, expire with --now and unsafe dirs only add diagnostics (769.335042ms)
+✔ V2/C2: progress merges the external PF-EFF-04 agent-runs ledger with the in-repo ledger (deduped) (304.993792ms)
+✔ C1: temporary git fixtures disable background maintenance while snapshotTree still covers .git internals (75.977625ms)
+ℹ tests 47
+ℹ suites 0
+ℹ pass 47
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 25131.993
+real 25.18
+user 38.91
+sys 3.60

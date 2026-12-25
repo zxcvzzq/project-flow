@@ -1,0 +1,45 @@
+# PF-CI-REPAIR-04-AUD C1 binding / protected paths
+OBSERVED_AT_INITIAL_READ_ONLY_CHECK: git status --porcelain=v1 --untracked-files=all returned empty (before audit receipt/evidence writes).
+## main
+ed0c6ee62ee48417081b49cdcad7ab9ed8795e8e
+46a916709352ed07ebe1b75a92e9704f91c4eab3
+## D
+ec9d60d0ac3272de11c0246961aced25e6124bb0
+99c751bf3dd3ae574181ec6fd541457f4bef4cfb
+parents=ed0c6ee62ee48417081b49cdcad7ab9ed8795e8e
+subject=PF-CI-REPAIR-04: disable git auto maintenance in four snapshot tests
+commit_date=2026-12-25T10:40:13+08:00
+## ancestry and containment
+S_ancestor_of_D=yes
+D_merged_to_main=no
+## worktree registration
+/Applications/My_everything/dsh/project-flow/.worktrees/pf-ci-repair-04-aud
+detached=yes
+## current status after auditor initial writes
+?? docs/engineering/evidence/PF-CI-REPAIR-04-AUD/logs/C1-binding-and-protected.txt
+?? docs/engineering/evidence/PF-CI-REPAIR-04-AUD/logs/C2-four-tests.diff
+?? docs/engineering/evidence/PF-CI-REPAIR-04-AUD/logs/C2-green-progress-repeats.log
+?? docs/engineering/evidence/PF-CI-REPAIR-04-AUD/logs/C2-green-run-meta.txt
+?? docs/engineering/evidence/PF-CI-REPAIR-04-AUD/logs/C2-red-injection-delivery-check.test.ts.diff
+?? docs/engineering/evidence/PF-CI-REPAIR-04-AUD/logs/C2-red-injection-exec-contract-cli.test.ts.diff
+?? docs/engineering/evidence/PF-CI-REPAIR-04-AUD/logs/C2-red-injection-progress.test.ts.diff
+?? docs/engineering/evidence/PF-CI-REPAIR-04-AUD/logs/C2-red-injection-provenance.txt
+?? docs/engineering/evidence/PF-CI-REPAIR-04-AUD/logs/C2-red-injection-task-preflight.test.ts.diff
+?? docs/engineering/evidence/PF-CI-REPAIR-04-AUD/logs/C2-red-progress-tree-sha256.txt
+?? docs/engineering/evidence/PF-CI-REPAIR-04-AUD/logs/C2-red-progress.exitcode
+?? docs/engineering/evidence/PF-CI-REPAIR-04-AUD/logs/C2-red-progress.log
+?? docs/engineering/evidence/PF-CI-REPAIR-04-AUD/logs/C2-red-run-meta.txt
+?? docs/engineering/evidence/PF-CI-REPAIR-04-AUD/logs/C2-red-siblings.exitcode
+?? docs/engineering/evidence/PF-CI-REPAIR-04-AUD/logs/C2-red-siblings.log
+?? docs/engineering/evidence/PF-CI-REPAIR-04-AUD/logs/C2-tests-diff-u8.txt
+?? docs/engineering/evidence/PF-CI-REPAIR-04-AUD/logs/C2-tests-numstat.txt
+?? docs/engineering/evidence/PF-CI-REPAIR-04-AUD/logs/C2-zero-weakening.txt
+?? docs/engineering/evidence/PF-CI-REPAIR-04-AUD/logs/C6-diff-check.txt
+?? docs/engineering/evidence/PF-CI-REPAIR-04-AUD/logs/C6-diff-name-status.txt
+?? docs/engineering/evidence/PF-CI-REPAIR-04-AUD/logs/C6-diff-numstat.txt
+?? docs/engineering/evidence/PF-CI-REPAIR-04-AUD/logs/C6-diff-raw.txt
+?? docs/engineering/evidence/PF-CI-REPAIR-04-AUD/logs/C6-diff-summary.txt
+?? docs/engineering/evidence/PF-CI-REPAIR-04-AUD/logs/C6-scope-verdict.json
+## tracked-tree diff D vs working tree (must be empty)
+## protected exact paths/dirs diff S..D
+protected_diff_lines=0

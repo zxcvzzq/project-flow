@@ -1,0 +1,38 @@
+=== tests/delivery-check.test.ts ===
+S sha256=98e68e64921e6ebf226e3d6bf07ba084ccd5539de65852e05c42bf6c04b4ee24
+injected-red sha256=8d04552c72677b5f58be1f8649a13f95cf011d4c5169b6680b6667f836e39309
+added block source=D_CI4 (same trailing regression test)
+method=exact trailing block appended to unchanged S file
+=== tests/exec-contract-cli.test.ts ===
+S sha256=7882111b74d139b62ebed6bad9db7ac6a420237e066c5ad57df0623f0ca4e6fa
+injected-red sha256=ac80f29cfd12045b80dda2771868890ad54395b67b888e5d7f31056523913f67
+added block source=D_CI4 (same trailing regression test)
+method=exact trailing block appended to unchanged S file
+=== tests/task-preflight.test.ts ===
+S sha256=b1228bfbc9147ea5e65a89274dc5df6bd5b42dd890f1812d892340b1e026b9ba
+injected-red sha256=05a6ea218214f4483be82149ee50710a47ae8a171686c1fbcc765406b68f24f6
+added block source=D_CI4 (same trailing regression test)
+method=exact trailing block appended to unchanged S file
+=== tests/progress.test.ts ===
+S sha256=015b82fb0c4f89490f96e8763e98f08f00a119481d7ca8f00f550f67ffdc6156
+injected-red sha256=5c4d37f1ebf5e3864c051911e1cf289f9c50c3223c9c42354168967539c0acc5
+added block source=D_CI4 (same trailing regression test)
+method=replaced new initGitRepo(dir) with original S inline git init; added only existsSync import
+--- adapted injected block ---
+test('C1: temporary git fixtures disable background maintenance while snapshotTree still covers .git internals', () => {
+  const dir = newProject();
+  writeFileAt(dir, 'seed.txt', 'seed\n');
+  git(dir, ['init', '-q']);
+  assert.equal(git(dir, ['config', '--local', '--get', 'maintenance.auto']), 'false');
+  assert.equal(git(dir, ['config', '--local', '--get', 'maintenance.autoDetach']), 'false');
+  assert.equal(git(dir, ['config', '--local', '--get', 'gc.auto']), '0');
+  git(dir, ['add', '-A']);
+  git(dir, [...GIT_ARGS, 'commit', '-q', '-m', 'fixture']);
+  assert.equal(existsSync(join(dir, '.git', 'objects', 'maintenance.lock')), false);
+  assert.equal(existsSync(join(dir, '.git', 'gc.pid')), false);
+  const before = snapshotTree(dir);
+  writeFileAt(dir, '.git/pf-ci4-probe', 'probe\n');
+  assert.notEqual(snapshotTree(dir), before, 'snapshotTree must still detect writes inside .git');
+});
+
+ZERO changes to source code / snapshot functions / helpers in red variants except progress import existsSync and test-only substitution for original inline init; old GIT_ARGS and old helper code remain.

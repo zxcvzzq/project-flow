@@ -1,0 +1,13 @@
+--- S_CI4/tests/exec-contract-cli.test.ts
++++ AUD_RED/tests/exec-contract-cli.test.ts
+@@ -544,3 +544,10 @@
+   assert.equal(parsedView.role, fix.task.role);
+   assert.equal(parsedView.contractSha256, sha256(contract));
+ });
++
++test('PF-CI-REPAIR-04 C2: makeGitRepo disables local git auto maintenance', () => {
++  const repo = makeGitRepo();
++  assert.equal(runGit(repo.dir, ['config', '--local', '--get', 'maintenance.auto']), 'false');
++  assert.equal(runGit(repo.dir, ['config', '--local', '--get', 'maintenance.autoDetach']), 'false');
++  assert.equal(runGit(repo.dir, ['config', '--local', '--get', 'gc.auto']), '0');
++});

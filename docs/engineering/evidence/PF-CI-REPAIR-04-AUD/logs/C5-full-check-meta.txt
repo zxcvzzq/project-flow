@@ -1,0 +1,9 @@
+full check start=2026-12-25T11:00:42+0800
+cwd=/Applications/My_everything/dsh/project-flow/.worktrees/pf-ci-repair-04-aud HEAD=ec9d60d0ac3272de11c0246961aced25e6124bb0 tree=99c751bf3dd3ae574181ec6fd541457f4bef4cfb
+command=/usr/bin/time -p npm run check
+--- pre ps samples (pattern scan for any test process) ---
+root_pid=47614
+end=2026-12-25T11:08:44+0800 exit=0 mid_samples=15
+--- post ps samples (pattern scan for any residual test process) ---
+tracked diff D to worktree (must be empty):
+status lines=      91

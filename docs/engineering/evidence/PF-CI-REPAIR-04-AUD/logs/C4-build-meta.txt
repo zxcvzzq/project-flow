@@ -1,0 +1,179 @@
+C4 isolated build environment (attempt 2; attempt 1 is preserved in C4-build-attempt1-*)
+D=ec9d60d0ac3272de11c0246961aced25e6124bb0
+TMP=/tmp/pf-ci4-aud-build.crTe99BI (deleted after validation)
+archive_only_no_git_metadata=true
+node_modules symlink -> /Applications/My_everything/dsh/project-flow/node_modules
+worktree_contains_dist_before=no
+--- npm run build ---
+build_exit=0
+
+> project-flow@0.1.0 build
+> tsc -p tsconfig.build.json && node scripts/build-info.mjs
+
+fatal: not a git repository (or any of the parent directories): .git
+fatal: not a git repository (or any of the parent directories): .git
+build-info：project-flow@0.1.0 (no git)
+real 0.53
+user 1.31
+sys 0.17
+--- generated dist/build-info.json metadata ---
+valid_json=true
+sha256=20781f1c7fe1d41b043e02df9bf0d1b7fd4240c43d1201c2b3a0a9d3c48b58eb
+{
+  "name": "project-flow",
+  "version": "0.1.0",
+  "commit": null,
+  "dirty": false,
+  "builtAt": "2026-12-25T02:51:18.109Z",
+  "node": "v24.14.1"
+}
+--- isolated dist listing ---
+dist/build-info.json
+dist/cli.js
+dist/commands/active-runs.js
+dist/commands/adjudicate.js
+dist/commands/agent-runs.js
+dist/commands/audit.js
+dist/commands/auto.js
+dist/commands/brief.js
+dist/commands/check-return.js
+dist/commands/cli-loop.js
+dist/commands/delivery-check.js
+dist/commands/dispatch.js
+dist/commands/doc.js
+dist/commands/doctor.js
+dist/commands/dual-seat.js
+dist/commands/e1-admission.js
+dist/commands/evidence-manifest.js
+dist/commands/evidence.js
+dist/commands/exec-contract.js
+dist/commands/gate.js
+dist/commands/guard.js
+dist/commands/handoff.js
+dist/commands/index.js
+dist/commands/job-supervisor.js
+dist/commands/lesson.js
+dist/commands/managed-job.js
+dist/commands/model-feedback.js
+dist/commands/planner-intake.js
+dist/commands/progress.js
+dist/commands/project-status.js
+dist/commands/push.js
+dist/commands/ready.js
+dist/commands/receipt.js
+dist/commands/review.js
+dist/commands/role-view.js
+dist/commands/run-budget.js
+dist/commands/run-evidence.js
+dist/commands/run-log.js
+dist/commands/run.js
+dist/commands/scaffold.js
+dist/commands/scheduler-exec.js
+dist/commands/scheduler.js
+dist/commands/score.js
+dist/commands/scorecard.js
+dist/commands/task-preflight.js
+dist/commands/task.js
+dist/core/active-runs.js
+dist/core/adjudication.js
+dist/core/agent-runs.js
+dist/core/approval-draft.js
+dist/core/archive-inventory.js
+dist/core/archive-restore.js
+dist/core/atomic.js
+dist/core/attempt-observation.js
+dist/core/audit.js
+dist/core/authoring-source-evidence.js
+dist/core/authoring.js
+dist/core/brief.js
+dist/core/budget-gate.js
+dist/core/check-contract.js
+dist/core/check-provenance.js
+dist/core/checklist.js
+dist/core/cli-loop.js
+dist/core/completion-evidence-sink.js
+dist/core/config.js
+dist/core/contract-seal.js
+dist/core/deepseek-calibration-gate.js
+dist/core/deepseek-calibration-ledger.js
+dist/core/delivery-check.js
+dist/core/delivery.js
+dist/core/doc-system.js
+dist/core/dual-seat.js
+dist/core/e1-admission.js
+dist/core/e1-originals.js
+dist/core/e1-owner-record.js
+dist/core/e1-owner-seal.js
+dist/core/e1-preflight.js
+dist/core/e1-projection.js
+dist/core/environment.js
+dist/core/eval-harness.js
+dist/core/evidence-manifest.js
+dist/core/evidence.js
+dist/core/exec-contract.js
+dist/core/experience.js
+dist/core/findings.js
+dist/core/fixed-layout-custody.js
+dist/core/fixed-layout-init.js
+dist/core/fixed-layout.js
+dist/core/frontmatter.js
+dist/core/gate.js
+dist/core/glob.js
+dist/core/handoff.js
+dist/core/home.js
+dist/core/hook.js
+dist/core/job-dsh-transport.js
+dist/core/job-journal.js
+dist/core/job-notifications.js
+dist/core/lesson.js
+dist/core/lock.js
+dist/core/managed-job.js
+dist/core/model-routing.js
+dist/core/models.js
+dist/core/planner-intake.js
+dist/core/progress.js
+dist/core/project-status.js
+dist/core/push.js
+dist/core/ready.js
+dist/core/receipt-helper.js
+dist/core/receipt.js
+dist/core/review.js
+dist/core/role-revision-evidence.js
+dist/core/role-session-ledger.js
+dist/core/role-session-resume-port.js
+dist/core/role-session.js
+dist/core/role-view.js
+dist/core/routing-attribution.js
+dist/core/routing-policy-v1.js
+dist/core/rules.js
+dist/core/run-budget.js
+dist/core/run-continue.js
+dist/core/run-evidence.js
+dist/core/run-log.js
+dist/core/run-usage.js
+dist/core/sanitize.js
+dist/core/scheduler-bridge.js
+dist/core/scheduler-router.js
+dist/core/scheduler-store.js
+dist/core/scheduler.js
+dist/core/score.js
+dist/core/scorecard-lead.js
+dist/core/scorecard-model.js
+dist/core/scorecard.js
+dist/core/sections.js
+dist/core/standard.js
+dist/core/task-package.js
+dist/core/task-preflight.js
+dist/kit.js
+dist/tools/budget-gate.js
+dist/tools/eval-matrix.js
+dist/tools/eval-meter-proxy.js
+dist/tools/exec-contract.js
+dist/tools/receipt-helper.js
+dist/tools/role-view.js
+dist/tools/run-continue.js
+dist/tools/run-evidence.js
+dist/version.js
+worktree_contains_dist_after=no
+--- tracked overlap after build ---
+build_exit_for_audit=0 validation_exit=0

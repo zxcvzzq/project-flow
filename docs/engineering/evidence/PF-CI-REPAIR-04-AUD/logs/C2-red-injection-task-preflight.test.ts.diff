@@ -1,0 +1,13 @@
+--- S_CI4/tests/task-preflight.test.ts
++++ AUD_RED/tests/task-preflight.test.ts
+@@ -842,3 +842,10 @@
+   assert.equal(result.json?.authoring?.status, 'passed');
+   assert.equal(result.json?.taskId, 'PF-CLI-AUTO-PREFLIGHT-01');
+ });
++
++test('PF-CI-REPAIR-04 C2: makeRepo disables local git auto maintenance', () => {
++  const repo = makeRepo();
++  assert.equal(runGit(repo.dir, ['config', '--local', '--get', 'maintenance.auto']), 'false');
++  assert.equal(runGit(repo.dir, ['config', '--local', '--get', 'maintenance.autoDetach']), 'false');
++  assert.equal(runGit(repo.dir, ['config', '--local', '--get', 'gc.auto']), '0');
++});

@@ -1,0 +1,31 @@
+--- S_CI4/tests/progress.test.ts
++++ AUD_RED/tests/progress.test.ts
+@@ -10,6 +10,7 @@
+ import { spawnSync } from 'node:child_process';
+ import {
+   chmodSync,
++  existsSync,
+   lstatSync,
+   mkdirSync,
+   mkdtempSync,
+@@ -1370,4 +1371,20 @@
+   assert.equal(byId(result.json, 'EXT-2').status, 'in_progress');
+   assert.equal(byId(result.json, 'EXT-2').activeRunStartedAt, '2026-09-03T00:00:00Z');
+   assert.equal(byId(result.json, 'EXT-3').status, 'ready');
++});
++
++test('C1: temporary git fixtures disable background maintenance while snapshotTree still covers .git internals', () => {
++  const dir = newProject();
++  writeFileAt(dir, 'seed.txt', 'seed\n');
++  git(dir, ['init', '-q']);
++  assert.equal(git(dir, ['config', '--local', '--get', 'maintenance.auto']), 'false');
++  assert.equal(git(dir, ['config', '--local', '--get', 'maintenance.autoDetach']), 'false');
++  assert.equal(git(dir, ['config', '--local', '--get', 'gc.auto']), '0');
++  git(dir, ['add', '-A']);
++  git(dir, [...GIT_ARGS, 'commit', '-q', '-m', 'fixture']);
++  assert.equal(existsSync(join(dir, '.git', 'objects', 'maintenance.lock')), false);
++  assert.equal(existsSync(join(dir, '.git', 'gc.pid')), false);
++  const before = snapshotTree(dir);
++  writeFileAt(dir, '.git/pf-ci4-probe', 'probe\n');
++  assert.notEqual(snapshotTree(dir), before, 'snapshotTree must still detect writes inside .git');
+ });

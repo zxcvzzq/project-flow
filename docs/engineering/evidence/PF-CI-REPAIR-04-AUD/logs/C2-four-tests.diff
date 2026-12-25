@@ -1,0 +1,229 @@
+diff --git a/tests/delivery-check.test.ts b/tests/delivery-check.test.ts
+index 0a64935..d92ccf2 100644
+--- a/tests/delivery-check.test.ts
++++ b/tests/delivery-check.test.ts
+@@ -120,10 +120,13 @@ function commitAll(dir: string, message: string): string {
+   gitMust(dir, [
+     '-c',
+     'core.hooksPath=' + join(dir, '.git', 'no-hooks'),
+     '-c',
+     'commit.gpgsign=false',
++    '-c', 'maintenance.auto=false',
++    '-c', 'maintenance.autoDetach=false',
++    '-c', 'gc.auto=0',
+     'commit',
+     '-q',
+     '-m',
+     message,
+   ]);
+@@ -239,10 +242,13 @@ function makeFixture(t: TestContext, options: FixtureOptions = {}): Fixture {
+   gitMust(dir, ['init', '-q', '-b', 'main']);
+   gitMust(dir, ['config', 'user.name', 'Delivery Check Test']);
+   gitMust(dir, ['config', 'user.email', 'delivery-check@example.invalid']);
+   gitMust(dir, ['config', 'commit.gpgsign', 'false']);
+   gitMust(dir, ['config', 'core.quotePath', 'false']);
++  gitMust(dir, ['config', 'maintenance.auto', 'false']);
++  gitMust(dir, ['config', 'maintenance.autoDetach', 'false']);
++  gitMust(dir, ['config', 'gc.auto', '0']);
+ 
+   writeRepoFile(dir, 'src/allowed.ts', 'export const allowed = 1;\n');
+   writeRepoFile(dir, 'src/extra.ts', 'export const extra = 1;\n');
+   writeRepoFile(dir, 'src/forbidden.ts', 'export const forbidden = 1;\n');
+   writeRepoFile(dir, 'docs/guide.md', '# Guide\n\nInitial guide.\n');
+@@ -942,5 +948,12 @@ test('C2/C3: identical --stdout capture passes and reports stdoutCompared true',
+   assert.equal(report.steps.receiptPreflight.status, 'passed');
+   assert.equal(report.steps.receiptPreflight.stdoutCompared, true);
+   assert.equal(report.steps.receiptPreflight.findings.length, 0);
+   assertParity(f, { stdoutPath });
+ });
++
++test('PF-CI-REPAIR-04 C2: makeFixture disables local git auto maintenance', (t) => {
++  const f = makeFixture(t);
++  assert.equal(gitMust(f.dir, ['config', '--local', '--get', 'maintenance.auto']).trim(), 'false');
++  assert.equal(gitMust(f.dir, ['config', '--local', '--get', 'maintenance.autoDetach']).trim(), 'false');
++  assert.equal(gitMust(f.dir, ['config', '--local', '--get', 'gc.auto']).trim(), '0');
++});
+diff --git a/tests/exec-contract-cli.test.ts b/tests/exec-contract-cli.test.ts
+index fa0ebe5..ef4274c 100644
+--- a/tests/exec-contract-cli.test.ts
++++ b/tests/exec-contract-cli.test.ts
+@@ -92,18 +92,21 @@ function makeGitRepo(): GitRepoFixture {
+   const dir = makeTempDir('pf-contract-cli-repo-');
+   runGit(dir, ['init', '-q', '-b', 'main']);
+   runGit(dir, ['config', 'user.name', 'PF Contract CLI Test']);
+   runGit(dir, ['config', 'user.email', 'pf-contract-cli-test@example.invalid']);
+   runGit(dir, ['config', 'commit.gpgsign', 'false']);
++  runGit(dir, ['config', 'maintenance.auto', 'false']);
++  runGit(dir, ['config', 'maintenance.autoDetach', 'false']);
++  runGit(dir, ['config', 'gc.auto', '0']);
+   writeFileSync(join(dir, 'source.txt'), 'source\n');
+   runGit(dir, ['add', 'source.txt']);
+-  runGit(dir, ['commit', '-q', '-m', 'source']);
++  runGit(dir, ['-c', 'maintenance.auto=false', '-c', 'maintenance.autoDetach=false', '-c', 'gc.auto=0', 'commit', '-q', '-m', 'source']);
+   const sourceHead = runGit(dir, ['rev-parse', 'HEAD']);
+   const sourceTree = runGit(dir, ['rev-parse', 'HEAD^{tree}']);
+   writeFileSync(join(dir, 'advance.txt'), 'advance\n');
+   runGit(dir, ['add', 'advance.txt']);
+-  runGit(dir, ['commit', '-q', '-m', 'advance']);
++  runGit(dir, ['-c', 'maintenance.auto=false', '-c', 'maintenance.autoDetach=false', '-c', 'gc.auto=0', 'commit', '-q', '-m', 'advance']);
+   const head = runGit(dir, ['rev-parse', 'HEAD']);
+   const tree = runGit(dir, ['rev-parse', 'HEAD^{tree}']);
+   return { dir, sourceHead, sourceTree, head, tree };
+ }
+ 
+@@ -542,5 +545,12 @@ test('C3: contract bytes produced by runContract compile are accepted directly b
+   assert.equal(view.contractSha256, sha256(contract));
+   const parsedView = JSON.parse(view.view as string) as JsonRecord;
+   assert.equal(parsedView.role, fix.task.role);
+   assert.equal(parsedView.contractSha256, sha256(contract));
+ });
++
++test('PF-CI-REPAIR-04 C2: makeGitRepo disables local git auto maintenance', () => {
++  const repo = makeGitRepo();
++  assert.equal(runGit(repo.dir, ['config', '--local', '--get', 'maintenance.auto']), 'false');
++  assert.equal(runGit(repo.dir, ['config', '--local', '--get', 'maintenance.autoDetach']), 'false');
++  assert.equal(runGit(repo.dir, ['config', '--local', '--get', 'gc.auto']), '0');
++});
+diff --git a/tests/progress.test.ts b/tests/progress.test.ts
+index 809db52..35518c5 100644
+--- a/tests/progress.test.ts
++++ b/tests/progress.test.ts
+@@ -8,10 +8,11 @@ import test, { after } from 'node:test';
+ import assert from 'node:assert/strict';
+ import { createHash } from 'node:crypto';
+ import { spawnSync } from 'node:child_process';
+ import {
+   chmodSync,
++  existsSync,
+   lstatSync,
+   mkdirSync,
+   mkdtempSync,
+   readFileSync,
+   readdirSync,
+@@ -38,11 +39,11 @@ interface CliResult {
+ 
+ const TEST_DIR = dirname(fileURLToPath(import.meta.url));
+ const ROOT = resolve(TEST_DIR, '..');
+ const CLI_PATH = join(ROOT, 'src', 'cli.ts');
+ const tempDirs: string[] = [];
+-const GIT_ARGS = ['-c', 'user.email=progress-test@example.invalid', '-c', 'user.name=progress-test'];
++const GIT_ARGS = ['-c', 'user.email=progress-test@example.invalid', '-c', 'user.name=progress-test', '-c', 'maintenance.auto=false', '-c', 'maintenance.autoDetach=false', '-c', 'gc.auto=0'];
+ 
+ after(() => {
+   for (const dir of tempDirs) {
+     try {
+       rmSync(dir, { recursive: true, force: true });
+@@ -175,10 +176,17 @@ function git(dir: string, args: string[]): string {
+   const result = spawnSync('git', args, { cwd: dir, encoding: 'utf8' });
+   assert.equal(result.status, 0, 'git ' + args.join(' ') + ': ' + result.stderr);
+   return result.stdout.trim();
+ }
+ 
++function initGitRepo(dir: string): void {
++  git(dir, ['init', '-q']);
++  git(dir, ['config', 'maintenance.auto', 'false']);
++  git(dir, ['config', 'maintenance.autoDetach', 'false']);
++  git(dir, ['config', 'gc.auto', '0']);
++}
++
+ function expectJsonError(result: CliResult, code?: string): void {
+   assert.equal(result.status, 2, 'expected exit 2, got ' + result.status + ': ' + result.stdout);
+   assert.equal(result.stderr, '', '--json errors must keep stderr empty');
+   assert.ok(result.json !== null, 'stdout must be one JSON envelope: ' + result.stdout.slice(0, 200));
+   assert.equal(result.json.schemaVersion, 1);
+@@ -906,11 +914,11 @@ test('C4: same tree yields byte-identical stdout and asOf is the read-only git H
+   assert.equal(nonGitA.status, 0, nonGitA.stderr);
+   assert.equal(nonGitA.stdout, nonGitB.stdout);
+   assert.equal(nonGitA.json.asOf, 'unknown');
+   assert.equal(byId(nonGitA.json, 'DET-1').status, 'completed');
+ 
+-  git(dir, ['init', '-q']);
++  initGitRepo(dir);
+   git(dir, ['add', '-A']);
+   git(dir, [...GIT_ARGS, 'commit', '-q', '-m', 'fixture']);
+   const head = git(dir, ['rev-parse', 'HEAD']);
+   const gitA = runCli(['progress', '--dir=' + dir, '--json']);
+   const gitB = runCli(['progress', '--dir=' + dir, '--json']);
+@@ -924,11 +932,11 @@ test('C4: normal, plan-unknown and exit-2 paths leave the full directory (includ
+   writePackage(dir, 'RO-1');
+   writePlanAt(dir, 'next-phase-20260104', ['RO-1']);
+   writeReceipt(dir, 'RO-1', 'READY_FOR_REVIEW');
+   writeReview(dir, 'RO-1', '2026-01-05', 'ACCEPTED');
+   writeFileAt(dir, 'docs/engineering/plans/empty-plan.md', '# Empty\n\nNo task package references here.\n');
+-  git(dir, ['init', '-q']);
++  initGitRepo(dir);
+   git(dir, ['add', '-A']);
+   git(dir, [...GIT_ARGS, 'commit', '-q', '-m', 'fixture']);
+ 
+   const before = snapshotTree(dir);
+   const normal = runCli(['progress', '--dir=' + dir, '--json']);
+@@ -1346,11 +1354,11 @@ test('V2/C2: progress merges the external PF-EFF-04 agent-runs ledger with the i
+   const env = { ...process.env, FLOW_HOME: flowHome };
+   writePackage(dir, 'EXT-1');
+   writePackage(dir, 'EXT-2');
+   writePackage(dir, 'EXT-3');
+   writePlanAt(dir, 'next-phase-20260903', ['EXT-1', 'EXT-2', 'EXT-3']);
+-  git(dir, ['init', '-q']);
++  initGitRepo(dir);
+   const paths = runnerLedgerPaths(dir, { env, homeDir: () => flowHome });
+   const base = {
+     schemaVersion: 1, at: '2026-09-03T00:00:00Z', queuedAt: '2026-09-03T00:00:00Z', role: 'builder',
+     profile: 'p', model: 'm', executor: 'e', receiptPath: 'docs/engineering/tasks/交付-X.md',
+   };
+@@ -1369,5 +1377,21 @@ test('V2/C2: progress merges the external PF-EFF-04 agent-runs ledger with the i
+   assert.equal(ext1.openAttemptCount, 1, 'the duplicated open row is deduped across ledgers');
+   assert.equal(byId(result.json, 'EXT-2').status, 'in_progress');
+   assert.equal(byId(result.json, 'EXT-2').activeRunStartedAt, '2026-09-03T00:00:00Z');
+   assert.equal(byId(result.json, 'EXT-3').status, 'ready');
+ });
++
++test('C1: temporary git fixtures disable background maintenance while snapshotTree still covers .git internals', () => {
++  const dir = newProject();
++  writeFileAt(dir, 'seed.txt', 'seed\n');
++  initGitRepo(dir);
++  assert.equal(git(dir, ['config', '--local', '--get', 'maintenance.auto']), 'false');
++  assert.equal(git(dir, ['config', '--local', '--get', 'maintenance.autoDetach']), 'false');
++  assert.equal(git(dir, ['config', '--local', '--get', 'gc.auto']), '0');
++  git(dir, ['add', '-A']);
++  git(dir, [...GIT_ARGS, 'commit', '-q', '-m', 'fixture']);
++  assert.equal(existsSync(join(dir, '.git', 'objects', 'maintenance.lock')), false);
++  assert.equal(existsSync(join(dir, '.git', 'gc.pid')), false);
++  const before = snapshotTree(dir);
++  writeFileAt(dir, '.git/pf-ci4-probe', 'probe\n');
++  assert.notEqual(snapshotTree(dir), before, 'snapshotTree must still detect writes inside .git');
++});
+diff --git a/tests/task-preflight.test.ts b/tests/task-preflight.test.ts
+index 98637f9..9ff9196 100644
+--- a/tests/task-preflight.test.ts
++++ b/tests/task-preflight.test.ts
+@@ -92,13 +92,16 @@ function makeRepo(): { dir: string; head: string; tree: string } {
+   const dir = makeTempDir('pf-task-preflight-repo-');
+   runGit(dir, ['init', '-q', '-b', 'main']);
+   runGit(dir, ['config', 'user.name', 'PF Task Preflight Test']);
+   runGit(dir, ['config', 'user.email', 'pf-task-preflight-test@example.invalid']);
+   runGit(dir, ['config', 'commit.gpgsign', 'false']);
++  runGit(dir, ['config', 'maintenance.auto', 'false']);
++  runGit(dir, ['config', 'maintenance.autoDetach', 'false']);
++  runGit(dir, ['config', 'gc.auto', '0']);
+   writeFileSync(join(dir, 'seed.txt'), 'seed\n');
+   runGit(dir, ['add', 'seed.txt']);
+-  runGit(dir, ['commit', '-q', '-m', 'seed']);
++  runGit(dir, ['-c', 'maintenance.auto=false', '-c', 'maintenance.autoDetach=false', '-c', 'gc.auto=0', 'commit', '-q', '-m', 'seed']);
+   return { dir, head: runGit(dir, ['rev-parse', 'HEAD']), tree: runGit(dir, ['rev-parse', 'HEAD^{tree}']) };
+ }
+ 
+ interface Fixture {
+   id: string;
+@@ -840,5 +843,12 @@ test('C4: the real batch task package passes preflight cleanly', () => {
+   assert.equal(result.status, 0, result.stdout);
+   assert.equal(result.json?.ok, true);
+   assert.equal(result.json?.authoring?.status, 'passed');
+   assert.equal(result.json?.taskId, 'PF-CLI-AUTO-PREFLIGHT-01');
+ });
++
++test('PF-CI-REPAIR-04 C2: makeRepo disables local git auto maintenance', () => {
++  const repo = makeRepo();
++  assert.equal(runGit(repo.dir, ['config', '--local', '--get', 'maintenance.auto']), 'false');
++  assert.equal(runGit(repo.dir, ['config', '--local', '--get', 'maintenance.autoDetach']), 'false');
++  assert.equal(runGit(repo.dir, ['config', '--local', '--get', 'gc.auto']), '0');
++});

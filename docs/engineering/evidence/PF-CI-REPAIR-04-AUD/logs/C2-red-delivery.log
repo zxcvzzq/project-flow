@@ -1,0 +1,51 @@
+✔ C1: frozen exports exist, usage names the boundary, and the core is side-effect free (0.856875ms)
+✔ C1: help and -h variants, including after check and the help word, exit 0 with DELIVERY_USAGE (570.205042ms)
+✔ C1: usage errors are exit 2 JSON envelopes with empty stderr and no stack or fake report (1268.156625ms)
+✔ C1: human usage errors are exit 2 without stack traces and do not emit JSON (232.822709ms)
+✔ C1: JSON subprocess success is one valid line, empty stderr, and all four steps reported (359.554458ms)
+✔ C1: human success output names the boundary and each step without stderr noise (363.108125ms)
+✔ C2/L-001: golden fixture matches standalone validateTaskFile, receipt helper, checkReturn and git (329.2425ms)
+✔ C2: role-boundary write-set violation matches task validate and does not skip later steps (446.541458ms)
+✔ C2: a missing required H2 matches the receipt helper and check-return (320.355708ms)
+✔ C2: out-of-order required H2 matches the receipt helper and exits 1 (323.569416ms)
+✔ C2: an empty required section matches the receipt helper and exits 1 (328.259125ms)
+✔ C2: an unfilled placeholder is reported by the real receipt preflight (321.613084ms)
+✔ C2: a missing or otherwise wrong frontmatter field matches the standalone tools (327.7975ms)
+✔ C2: a one-byte stdout capture difference is reported with byte location and parity (321.273667ms)
+✔ C2: CR-12 undeclared tracked change matches checkReturn and later steps still run (325.630625ms)
+✔ C2: DOC-01 missing declared document matches checkReturn (334.380834ms)
+✔ C2: CR-02 missing criterion in the receipt matches checkReturn (323.232041ms)
+✔ C2: tracked trailing whitespace is a failed gitDiffCheck step, never a delivery exit 2 (450.237208ms)
+✔ C2: a tracked conflict marker is a failed gitDiffCheck step and exits 1 (329.346ms)
+✔ C2: multiple independent defects are all reported in one pass without short-circuiting (436.476542ms)
+✔ C3: input/file/environment preflight failures all exit 2 without a report (1846.617958ms)
+✔ C3: an unavailable git executable is a clean exit 2, not a crash (234.160875ms)
+✔ C3: legacy packages skip receiptPreflight explicitly and otherwise pass with warnings (592.625292ms)
+✔ C3: present-but-malformed output_schema fails receiptPreflight with exit 1 (232.530167ms)
+✔ C3: broken frontmatter folds checkReturn CheckReturnInputError into a failed step (192.290625ms)
+✔ C3/OP-002: task and checkReturn warnings reach JSON, step fields and human output (614.576375ms)
+✔ C3/OP-008-adjacent: positive, exit 1 and exit 2 runs leave file bytes, git status and locks unchanged (795.843084ms)
+✔ C2/C3: identical --stdout capture passes and reports stdoutCompared true (440.683625ms)
+✖ PF-CI-REPAIR-04 C2: makeFixture disables local git auto maintenance (127.753375ms)
+ℹ tests 29
+ℹ suites 0
+ℹ pass 28
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 12927.456584
+
+✖ failing tests:
+
+test at tests/delivery-check.test.ts:948:1
+✖ PF-CI-REPAIR-04 C2: makeFixture disables local git auto maintenance (127.753375ms)
+  Error: git config --local --get maintenance.auto failed: 
+      at gitMust (file:///private/tmp/pf-ci4-aud-red.rxUHFq/tests/delivery-check.test.ts:107:11)
+      at TestContext.<anonymous> (file:///private/tmp/pf-ci4-aud-red.rxUHFq/tests/delivery-check.test.ts:950:16)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7)

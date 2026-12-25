@@ -1,0 +1,8 @@
+PF-CI-REPAIR-04-AUD independent coverage summary
+exit=0
+command=/usr/bin/time -p npm run test:coverage
+start=2026-12-25T10:51:27+0800 end=2026-12-25T10:59:58+0800 real=497.11
+tests=2879 pass=2879 fail=0 cancelled=0 skipped=0 todo=0 duration_ms=474233.663708
+all files: line=91.90% branch=76.90% funcs=96.33%; thresholds line>=88 branch>=68 funcs>=94
+pre_ps_lines=0 mid_ps_samples=16 mid_ps_process_rows=192 post_ps_lines=0
+root_pid=54993 direct_ancestry_rows=189 unmatched_rows=3 (own project-status child calls; see ps-analysis.json)

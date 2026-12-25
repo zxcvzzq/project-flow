@@ -1,0 +1,42 @@
+C4 isolated build environment
+D=ec9d60d0ac3272de11c0246961aced25e6124bb0
+TMP=/tmp/pf-ci4-aud-build.Y2RT7Mrj (deleted after validation)
+archive_only_no_git_metadata=true
+worktree_contains_dist_before=no
+--- npm run build ---
+build_exit=127
+
+> project-flow@0.1.0 build
+> tsc -p tsconfig.build.json && node scripts/build-info.mjs
+
+sh: tsc: command not found
+real 0.13
+user 0.09
+sys 0.02
+--- generated dist/build-info.json metadata ---
+node:fs:440
+    return binding.readFileUtf8(path, stringToFlags(options.flag));
+                   ^
+
+Error: ENOENT: no such file or directory, open '/tmp/pf-ci4-aud-build.Y2RT7Mrj/dist/build-info.json'
+    at Object.readFileSync (node:fs:440:20)
+    at [stdin]:1:96
+    at runScriptInThisContext (node:internal/vm:219:10)
+    at node:internal/process/execution:451:12
+    at [stdin]-wrapper:6:24
+    at runScriptInContext (node:internal/process/execution:449:60)
+    at evalFunction (node:internal/process/execution:283:30)
+    at evalTypeScript (node:internal/process/execution:295:3)
+    at node:internal/main/eval_stdin:51:5
+    at ReadStream.<anonymous> (node:internal/process/execution:205:5) {
+  errno: -2,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: '/tmp/pf-ci4-aud-build.Y2RT7Mrj/dist/build-info.json'
+}
+
+Node.js v24.14.1
+--- isolated dist listing ---
+find: /tmp/pf-ci4-aud-build.Y2RT7Mrj/dist: No such file or directory
+worktree_contains_dist_after=no
+--- tracked overlap after build ---

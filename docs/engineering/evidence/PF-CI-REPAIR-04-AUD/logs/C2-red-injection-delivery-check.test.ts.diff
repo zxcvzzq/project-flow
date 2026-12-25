@@ -1,0 +1,13 @@
+--- S_CI4/tests/delivery-check.test.ts
++++ AUD_RED/tests/delivery-check.test.ts
+@@ -944,3 +944,10 @@
+   assert.equal(report.steps.receiptPreflight.findings.length, 0);
+   assertParity(f, { stdoutPath });
+ });
++
++test('PF-CI-REPAIR-04 C2: makeFixture disables local git auto maintenance', (t) => {
++  const f = makeFixture(t);
++  assert.equal(gitMust(f.dir, ['config', '--local', '--get', 'maintenance.auto']).trim(), 'false');
++  assert.equal(gitMust(f.dir, ['config', '--local', '--get', 'maintenance.autoDetach']).trim(), 'false');
++  assert.equal(gitMust(f.dir, ['config', '--local', '--get', 'gc.auto']).trim(), '0');
++});

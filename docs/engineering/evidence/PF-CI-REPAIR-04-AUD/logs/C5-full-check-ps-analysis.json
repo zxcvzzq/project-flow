@@ -1,0 +1,100 @@
+{
+  "label": "full-check",
+  "rootPid": 47614,
+  "midSamples": 15,
+  "totalRows": 269,
+  "outsideCount": 0,
+  "outside": [],
+  "summaries": [
+    {
+      "sample": "--- mid sample 1 at 2026-12-25T11:01:12+0800 root_pid=47614 ---",
+      "rows": 18,
+      "descendantsOfRoot": 18,
+      "other": 0
+    },
+    {
+      "sample": "--- mid sample 2 at 2026-12-25T11:01:42+0800 root_pid=47614 ---",
+      "rows": 22,
+      "descendantsOfRoot": 22,
+      "other": 0
+    },
+    {
+      "sample": "--- mid sample 3 at 2026-12-25T11:02:12+0800 root_pid=47614 ---",
+      "rows": 17,
+      "descendantsOfRoot": 17,
+      "other": 0
+    },
+    {
+      "sample": "--- mid sample 4 at 2026-12-25T11:02:42+0800 root_pid=47614 ---",
+      "rows": 18,
+      "descendantsOfRoot": 18,
+      "other": 0
+    },
+    {
+      "sample": "--- mid sample 5 at 2026-12-25T11:03:13+0800 root_pid=47614 ---",
+      "rows": 20,
+      "descendantsOfRoot": 20,
+      "other": 0
+    },
+    {
+      "sample": "--- mid sample 6 at 2026-12-25T11:03:43+0800 root_pid=47614 ---",
+      "rows": 20,
+      "descendantsOfRoot": 20,
+      "other": 0
+    },
+    {
+      "sample": "--- mid sample 7 at 2026-12-25T11:04:13+0800 root_pid=47614 ---",
+      "rows": 21,
+      "descendantsOfRoot": 21,
+      "other": 0
+    },
+    {
+      "sample": "--- mid sample 8 at 2026-12-25T11:04:43+0800 root_pid=47614 ---",
+      "rows": 20,
+      "descendantsOfRoot": 20,
+      "other": 0
+    },
+    {
+      "sample": "--- mid sample 9 at 2026-12-25T11:05:13+0800 root_pid=47614 ---",
+      "rows": 20,
+      "descendantsOfRoot": 20,
+      "other": 0
+    },
+    {
+      "sample": "--- mid sample 10 at 2026-12-25T11:05:43+0800 root_pid=47614 ---",
+      "rows": 20,
+      "descendantsOfRoot": 20,
+      "other": 0
+    },
+    {
+      "sample": "--- mid sample 11 at 2026-12-25T11:06:14+0800 root_pid=47614 ---",
+      "rows": 22,
+      "descendantsOfRoot": 22,
+      "other": 0
+    },
+    {
+      "sample": "--- mid sample 12 at 2026-12-25T11:06:44+0800 root_pid=47614 ---",
+      "rows": 21,
+      "descendantsOfRoot": 21,
+      "other": 0
+    },
+    {
+      "sample": "--- mid sample 13 at 2026-12-25T11:07:14+0800 root_pid=47614 ---",
+      "rows": 14,
+      "descendantsOfRoot": 14,
+      "other": 0
+    },
+    {
+      "sample": "--- mid sample 14 at 2026-12-25T11:07:44+0800 root_pid=47614 ---",
+      "rows": 10,
+      "descendantsOfRoot": 10,
+      "other": 0
+    },
+    {
+      "sample": "--- mid sample 15 at 2026-12-25T11:08:14+0800 root_pid=47614 ---",
+      "rows": 6,
+      "descendantsOfRoot": 6,
+      "other": 0
+    }
+  ]
+}

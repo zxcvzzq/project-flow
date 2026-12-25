@@ -1,0 +1,148 @@
+PF-CI-REPAIR-04-AUD independent zero-weakening inspection
+S=ed0c6ee62ee48417081b49cdcad7ab9ed8795e8e
+D=ec9d60d0ac3272de11c0246961aced25e6124bb0
+
+tests/progress.test.ts snapshotTree
+  S line=155 D line=156
+  byte_identical=true bytes=650
+  sha256=d6b6aa079ad988c32688034f895580ccfb060f65496af96c4a7e0d63aaf81fd9
+--- S snapshotTree ---
+function snapshotTree(root: string): string {
+  const rows: string[] = [];
+  const walk = (dir: string): void => {
+    for (const name of readdirSync(dir).sort()) {
+      const abs = join(dir, name);
+      const stat = lstatSync(abs);
+      const rel = relative(root, abs).split(sep).join('/');
+      if (stat.isSymbolicLink()) rows.push('L ' + rel + ' -> ' + readlinkSync(abs));
+      else if (stat.isDirectory()) {
+        rows.push('D ' + rel);
+        walk(abs);
+      } else if (stat.isFile()) rows.push('F ' + rel + ' ' + sha256(readFileSync(abs)));
+      else rows.push('O ' + rel);
+    }
+  };
+  walk(root);
+  return sha256(rows.join('\n'));
+}
+
+tests/delivery-check.test.ts snapshotTree
+  S line=277 D line=283
+  byte_identical=true bytes=784
+  sha256=417c6456e5b65bc831760c0ac3e8c892b51e3f01ca402842c093e02a569338b6
+--- S snapshotTree ---
+function snapshotTree(dir: string): Record<string, string> {
+  const entries: Record<string, string> = {};
+  const visit = (current: string, relativePrefix: string): void => {
+    const children = readdirSync(current, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name));
+    for (const child of children) {
+      const full = join(current, child.name);
+      const rel = relativePrefix === '' ? child.name : relativePrefix + '/' + child.name;
+      if (child.isDirectory()) {
+        visit(full, rel);
+      } else if (child.isFile()) {
+        entries[rel] = createHash('sha256').update(readFileSync(full)).digest('hex');
+      } else {
+        entries[rel] = 'non-regular:' + String(child.isSymbolicLink());
+      }
+    }
+  };
+  visit(dir, '');
+  return entries;
+}
+
+tests/exec-contract-cli.test.ts snapshotDir
+  S line=204 D line=207
+  byte_identical=true bytes=656
+  sha256=92500e7cdc4306882ec52c10db5df4cc1ffd5f1a39aff4c15ea4c658e15e9496
+--- S snapshotDir ---
+function snapshotDir(dir: string): string[] {
+  const rows: string[] = [];
+  const walk = (current: string, rel: string): void => {
+    const entries = readdirSync(current, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name));
+    for (const entry of entries) {
+      const full = join(current, entry.name);
+      const childRel = rel === '' ? entry.name : rel + '/' + entry.name;
+      if (entry.isDirectory()) walk(full, childRel);
+      else {
+        const stat = statSync(full);
+        rows.push(childRel + '|' + stat.size + '|' + sha256(readFileSync(full)) + '|' + stat.mtimeMs);
+      }
+    }
+  };
+  walk(dir, '');
+  return rows;
+}
+
+tests/task-preflight.test.ts snapshotDir
+  S line=240 D line=243
+  byte_identical=true bytes=872
+  sha256=e411dc1a092ea84db1e91a078d2439fd7852d15e129f48d2e94b0b4b833121ff
+--- S snapshotDir ---
+function snapshotDir(dir: string): string[] {
+  const out: string[] = [];
+  const walk = (relative: string): void => {
+    const abs = relative === '' ? dir : join(dir, relative);
+    const entries = readdirSync(abs, { withFileTypes: true }).sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
+    for (const entry of entries) {
+      const childRelative = relative === '' ? entry.name : `${relative}/${entry.name}`;
+      const childAbs = join(dir, childRelative);
+      const stats = lstatSync(childAbs);
+      if (stats.isSymbolicLink()) {
+        out.push(`L ${childRelative}`);
+      } else if (stats.isDirectory()) {
+        out.push(`D ${childRelative}`);
+        walk(childRelative);
+      } else {
+        out.push(`F ${childRelative} ${stats.size} ${sha256(readFileSync(childAbs))} ${stats.mtimeMs}`);
+      }
+    }
+  };
+  walk('');
+  return out;
+}
+
+delivery-check.test.ts lock predicate lines @ed0c6ee62ee48417081b49cdcad7ab9ed8795e8e
+  911: assert.ok(!path.endsWith('.lock'), 'unexpected lock file: ' + path);
+
+delivery-check.test.ts lock predicate lines @ec9d60d0ac3272de11c0246961aced25e6124bb0
+  917: assert.ok(!path.endsWith('.lock'), 'unexpected lock file: ' + path);
+
+D tests/progress.test.ts selected git init/commit/config call sites
+  44: const GIT_ARGS = ['-c', 'user.email=progress-test@example.invalid', '-c', 'user.name=progress-test', '-c', 'maintenance.auto=false', '-c', 'maintenance.autoDetach=false', '-c', 'gc.auto=0'];
+  181: function initGitRepo(dir: string): void {
+  182: git(dir, ['init', '-q']);
+  183: git(dir, ['config', 'maintenance.auto', 'false']);
+  184: git(dir, ['config', 'maintenance.autoDetach', 'false']);
+  185: git(dir, ['config', 'gc.auto', '0']);
+  919: initGitRepo(dir);
+  921: git(dir, [...GIT_ARGS, 'commit', '-q', '-m', 'fixture']);
+  937: initGitRepo(dir);
+  939: git(dir, [...GIT_ARGS, 'commit', '-q', '-m', 'fixture']);
+  1359: initGitRepo(dir);
+  1386: initGitRepo(dir);
+  1391: git(dir, [...GIT_ARGS, 'commit', '-q', '-m', 'fixture']);
+
+D tests/delivery-check.test.ts selected git init/commit/config call sites
+  118: function commitAll(dir: string, message: string): string {
+  242: gitMust(dir, ['init', '-q', '-b', 'main']);
+  247: gitMust(dir, ['config', 'maintenance.auto', 'false']);
+  248: gitMust(dir, ['config', 'maintenance.autoDetach', 'false']);
+  249: gitMust(dir, ['config', 'gc.auto', '0']);
+  255: const headA = commitAll(dir, 'fixture initial files');
+  262: const base = commitAll(dir, 'fixture setup');
+
+D tests/exec-contract-cli.test.ts selected git init/commit/config call sites
+  97: runGit(dir, ['config', 'maintenance.auto', 'false']);
+  98: runGit(dir, ['config', 'maintenance.autoDetach', 'false']);
+  99: runGit(dir, ['config', 'gc.auto', '0']);
+  102: runGit(dir, ['-c', 'maintenance.auto=false', '-c', 'maintenance.autoDetach=false', '-c', 'gc.auto=0', 'commit', '-q', '-m', 'source']);
+  107: runGit(dir, ['-c', 'maintenance.auto=false', '-c', 'maintenance.autoDetach=false', '-c', 'gc.auto=0', 'commit', '-q', '-m', 'advance']);
+
+D tests/task-preflight.test.ts selected git init/commit/config call sites
+  97: runGit(dir, ['config', 'maintenance.auto', 'false']);
+  98: runGit(dir, ['config', 'maintenance.autoDetach', 'false']);
+  99: runGit(dir, ['config', 'gc.auto', '0']);
+  102: runGit(dir, ['-c', 'maintenance.auto=false', '-c', 'maintenance.autoDetach=false', '-c', 'gc.auto=0', 'commit', '-q', '-m', 'seed']);
+
+RESULT zero_weakening=true

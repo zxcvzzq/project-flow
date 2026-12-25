@@ -1,0 +1,29 @@
+C3 config immutability (S_CI4..D_CI4)
+--- git diff --exit-code package.json package-lock.json .github/workflows/ci.yml ---
+exit_code=0
+--- exact blob IDs in S and D ---
+package.json f18a3ba8d9493d093e960b38fe952d67969bf8be f18a3ba8d9493d093e960b38fe952d67969bf8be 
+package-lock.json b8eb2515526db0d94288861ac17e4b720d0bfcf5 b8eb2515526db0d94288861ac17e4b720d0bfcf5 
+.github/workflows/ci.yml c0463a440429b3432a298db0e2d604cca865d3e9 c0463a440429b3432a298db0e2d604cca865d3e9 
+--- package.json scripts and dependency fields ---
+{
+  "scripts": {
+    "flow": "node src/cli.ts",
+    "build": "tsc -p tsconfig.build.json && node scripts/build-info.mjs",
+    "prepack": "npm run build",
+    "typecheck": "tsc --noEmit",
+    "check": "npm run typecheck && npm test",
+    "test": "node --test tests/*.test.ts",
+    "docs:check": "node scripts/check-docs.mjs",
+    "deps:check": "node scripts/deps-check.mjs",
+    "backup": "node scripts/backup.mjs",
+    "restore:drill": "node scripts/restore-drill.mjs",
+    "bench": "node scripts/bench.mjs",
+    "test:coverage": "node --test --experimental-test-coverage --test-coverage-include='src/**' --test-coverage-exclude='tests/**' --test-coverage-lines=88 --test-coverage-branches=68 --test-coverage-functions=94 tests/*.test.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^24",
+    "typescript": "^7.0.2"
+  },
+  "dependencies": null
+}

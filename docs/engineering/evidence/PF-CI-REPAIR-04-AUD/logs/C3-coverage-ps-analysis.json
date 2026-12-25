@@ -1,0 +1,137 @@
+{
+  "label": "coverage",
+  "rootPid": 54993,
+  "midSamples": 16,
+  "totalRows": 192,
+  "outsideCount": 3,
+  "outside": [
+    {
+      "header": "--- mid sample 2 at 2026-12-25T10:52:27+0800 root_pid=54993 ---",
+      "bad": [
+        {
+          "pid": 49576,
+          "ppid": 49434,
+          "args": "/usr/local/bin/n /usr/local/bin/node /Applications/My_everything/dsh/project-flow/.worktrees/pf-ci-repair-04-aud/src/cli.ts project-status --json --limit=100 --root=/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/flow-c5-mcp-PAuNcj/root"
+        }
+      ]
+    },
+    {
+      "header": "--- mid sample 9 at 2026-12-25T10:55:58+0800 root_pid=54993 ---",
+      "bad": [
+        {
+          "pid": 21037,
+          "ppid": 20994,
+          "args": "/usr/local/bin/n /usr/local/bin/node /Applications/My_everything/dsh/project-flow/.worktrees/pf-ci-repair-04-aud/src/cli.ts project-status --json --limit=100 --root=/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/flow-a4d-C0u1Na"
+        }
+      ]
+    },
+    {
+      "header": "--- mid sample 13 at 2026-12-25T10:57:58+0800 root_pid=54993 ---",
+      "bad": [
+        {
+          "pid": 93607,
+          "ppid": 93578,
+          "args": "/usr/local/bin/n /usr/local/bin/node /Applications/My_everything/dsh/project-flow/.worktrees/pf-ci-repair-04-aud/src/cli.ts project-status --json --root=/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/sc-disable-a2-4rTjaY"
+        }
+      ]
+    }
+  ],
+  "summaries": [
+    {
+      "sample": "--- mid sample 1 at 2026-12-25T10:51:57+0800 root_pid=54993 ---",
+      "rows": 10,
+      "descendantsOfRoot": 10,
+      "other": 0
+    },
+    {
+      "sample": "--- mid sample 2 at 2026-12-25T10:52:27+0800 root_pid=54993 ---",
+      "rows": 13,
+      "descendantsOfRoot": 12,
+      "other": 1
+    },
+    {
+      "sample": "--- mid sample 3 at 2026-12-25T10:52:57+0800 root_pid=54993 ---",
+      "rows": 13,
+      "descendantsOfRoot": 13,
+      "other": 0
+    },
+    {
+      "sample": "--- mid sample 4 at 2026-12-25T10:53:27+0800 root_pid=54993 ---",
+      "rows": 16,
+      "descendantsOfRoot": 16,
+      "other": 0
+    },
+    {
+      "sample": "--- mid sample 5 at 2026-12-25T10:53:57+0800 root_pid=54993 ---",
+      "rows": 14,
+      "descendantsOfRoot": 14,
+      "other": 0
+    },
+    {
+      "sample": "--- mid sample 6 at 2026-12-25T10:54:27+0800 root_pid=54993 ---",
+      "rows": 14,
+      "descendantsOfRoot": 14,
+      "other": 0
+    },
+    {
+      "sample": "--- mid sample 7 at 2026-12-25T10:54:57+0800 root_pid=54993 ---",
+      "rows": 15,
+      "descendantsOfRoot": 15,
+      "other": 0
+    },
+    {
+      "sample": "--- mid sample 8 at 2026-12-25T10:55:27+0800 root_pid=54993 ---",
+      "rows": 14,
+      "descendantsOfRoot": 14,
+      "other": 0
+    },
+    {
+      "sample": "--- mid sample 9 at 2026-12-25T10:55:58+0800 root_pid=54993 ---",
+      "rows": 15,
+      "descendantsOfRoot": 14,
+      "other": 1
+    },
+    {
+      "sample": "--- mid sample 10 at 2026-12-25T10:56:28+0800 root_pid=54993 ---",
+      "rows": 13,
+      "descendantsOfRoot": 13,
+      "other": 0
+    },
+    {
+      "sample": "--- mid sample 11 at 2026-12-25T10:56:58+0800 root_pid=54993 ---",
+      "rows": 15,
+      "descendantsOfRoot": 15,
+      "other": 0
+    },
+    {
+      "sample": "--- mid sample 12 at 2026-12-25T10:57:28+0800 root_pid=54993 ---",
+      "rows": 13,
+      "descendantsOfRoot": 13,
+      "other": 0
+    },
+    {
+      "sample": "--- mid sample 13 at 2026-12-25T10:57:58+0800 root_pid=54993 ---",
+      "rows": 13,
+      "descendantsOfRoot": 12,
+      "other": 1
+    },
+    {
+      "sample": "--- mid sample 14 at 2026-12-25T10:58:28+0800 root_pid=54993 ---",
+      "rows": 5,
+      "descendantsOfRoot": 5,
+      "other": 0
+    },
+    {
+      "sample": "--- mid sample 15 at 2026-12-25T10:58:58+0800 root_pid=54993 ---",
+      "rows": 6,
+      "descendantsOfRoot": 6,
+      "other": 0
+    },
+    {
+      "sample": "--- mid sample 16 at 2026-12-25T10:59:28+0800 root_pid=54993 ---",
+      "rows": 3,
+      "descendantsOfRoot": 3,
+      "other": 0
+    }
+  ]
+}

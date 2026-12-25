@@ -1,0 +1,11 @@
+PF-CI-REPAIR-04-AUD independent first-red reproduction (C2)
+Date observed: 2026-12-25 +0800
+Temporary root: /tmp/pf-ci4-aud-red.rxUHFq (created with mktemp -d; cleaned after logs persisted)
+S baseline: ed0c6ee62ee48417081b49cdcad7ab9ed8795e8e (git archive)
+node_modules: symlink to /Applications/My_everything/dsh/project-flow/node_modules
+Injection: S test sources + ONLY D-added regression tests; progress adapted to call original inline git init and only import existsSync. No fixture fix copied into S baseline.
+Command form: (cd TMP && node --test tests/<file>) > C2-red-<name>.log 2>&1; each exit code persisted separately.
+progress exit=1; tests=47 pass=46 fail=1
+delivery exit=1; tests=29 pass=28 fail=1
+exec exit=1; tests=15 pass=14 fail=1
+preflight exit=1; tests=36 pass=35 fail=1

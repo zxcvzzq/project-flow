@@ -1,0 +1,67 @@
+✔ C1: exports, USAGE boundary and --help/-h/help exit 0 (316.018666ms)
+✔ C1: missing --task, unknown flag, duplicate flag, empty value and positionals exit 2 (629.062083ms)
+✔ C1: missing, unreadable, non-UTF-8 and invalid-JSON task files exit 2 without stack (601.664667ms)
+✔ C1: invalid --role and nonexistent --dir exit 2 (529.090083ms)
+✔ C1: malformed --frozen-inputs files exit 2 (779.724083ms)
+✔ C1: core stays pure and no runtime.json or budget file is needed (193.39925ms)
+✔ C2: valid authoring+waiver package and paired book pass with the frozen report fields (191.390209ms)
+✔ C2: a missing task book is an error finding (BOOK_MISSING) and fails authoring (308.379917ms)
+✔ C2: CRLF and invalid UTF-8 task books are rejected with BOOK_ENCODING_INVALID (396.47175ms)
+✔ C2: duplicate content_sha256 lines are rejected (195.224125ms)
+✔ C2: single-byte task book tampering breaks the canonical joint digest (191.787375ms)
+✔ C2: planning-only digest impersonation is rejected with LEGACY_PLANNING_DIGEST_NOT_AUTHORITATIVE (191.317792ms)
+✔ C2: authoring.output_ref version mismatch (v1 against plan_version 3) is a finding (177.382ms)
+✔ C2: a read-only role with a source write path is rejected through task validate (212.811583ms)
+✔ C2: double-brace placeholders in task JSON and raw task book text are rejected (192.61825ms)
+✔ C2: 待填 leaf and frontmatter values are rejected while prose mentions still pass (386.022166ms)
+✔ C2: stale other-task ids in criteria evidence and output_schema.receipt raise STALE_TASK_ID (191.08625ms)
+✔ C2: a stale other-task id in allowed_paths is reported as STALE_TASK_ID (192.075417ms)
+✔ C2: legal historical references in required_reading, forbidden_paths and dependencies are not flagged (189.557584ms)
+✔ C2: a legacy package without authoring is skipped (never passed) and needs no book (306.757125ms)
+✔ C2: book frontmatter title, plan_version and authoring.output_ref must bind the task package (765.897958ms)
+✔ C2: H1 without the current task id and stale ids in book title/output_ref are rejected (387.472958ms)
+✔ C3: task-declared frozen input with a matching sha256 passes and is never executed (196.834333ms)
+✔ C3: --frozen-inputs file declarations pass and are merged/deduped from both sources (193.594375ms)
+✔ C3: conflicting sha256 declarations for one frozen path raise FROZEN_INPUT_CONFLICT (193.426792ms)
+✔ C3: missing frozen inputs and one-byte tampering are rejected (390.53325ms)
+✔ C3: a symlinked frozen input is rejected and never followed (192.278375ms)
+✔ C3: unsafe frozen paths and malformed sha256 values are rejected (197.810792ms)
+✔ C3: a frozen input covered by allowed_paths is rejected as FROZEN_INPUT_WRITABLE (192.611625ms)
+✔ C3: frozen directories and paths resolving outside --dir via a symlinked parent are rejected (311.078708ms)
+✔ C3: preflight has zero write side effects and leaves git status untouched (366.423084ms)
+✔ C4: preflight repeats validateTaskFile findings for the same package (L-001) (630.063792ms)
+✔ C4: human output names the boundary, JSON is a single deterministic line and stderr stays empty (434.396541ms)
+✔ C4: human-mode input errors carry no stack trace and never leak to stdout (209.3715ms)
+✔ C4: the real batch task package passes preflight cleanly (123.01925ms)
+✖ PF-CI-REPAIR-04 C2: makeRepo disables local git auto maintenance (79.765375ms)
+ℹ tests 36
+ℹ suites 0
+ℹ pass 35
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 11539.350167
+
+✖ failing tests:
+
+test at tests/task-preflight.test.ts:846:1
+✖ PF-CI-REPAIR-04 C2: makeRepo disables local git auto maintenance (79.765375ms)
+  Error: Command failed: git config --local --get maintenance.auto
+      at genericNodeError (node:internal/errors:985:15)
+      at wrappedFn (node:internal/errors:539:14)
+      at checkExecSyncError (node:child_process:925:11)
+      at execFileSync (node:child_process:961:15)
+      at runGit (file:///private/tmp/pf-ci4-aud-red.rxUHFq/tests/task-preflight.test.ts:88:10)
+      at TestContext.<anonymous> (file:///private/tmp/pf-ci4-aud-red.rxUHFq/tests/task-preflight.test.ts:848:16)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19) {
+    status: 1,
+    signal: null,
+    output: [ null, '', '' ],
+    pid: 37721,
+    stdout: '',
+    stderr: ''
+  }

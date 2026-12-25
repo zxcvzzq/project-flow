@@ -1,0 +1,46 @@
+✔ C1: exports CONTRACT_USAGE and runContract and all help forms print the usage with exit 0 (965.483667ms)
+✔ C1: compile writes tool-identical bytes, a single-line JSON report and empty stderr (810.993708ms)
+✔ C1: compile supports human output and is byte-stable across cwd and environment (622.993917ms)
+✔ C1: an existing --out without --force exits 2 with OUTPUT_EXISTS and leaves the file untouched (326.830708ms)
+✔ C1: --force atomically replaces an existing contract and leaves no temp file (468.518792ms)
+✔ C1: semantic compile failure exits 1, reports findings, writes nothing and never clobbers with --force (626.632458ms)
+✔ C1: check passes on a compiled contract, reports expectedContractSha256 and is read-only (632.629042ms)
+✔ C1: check flags a tampered contract as CONTRACT_DRIFT exit 1 with the same codes as the tool (959.0065ms)
+✔ C1: check detects runtime drift by recompiling from source, identically to the tool (916.010209ms)
+✔ C1: check rejects a planning-only authoring digest with the same codes as the tool (787.052708ms)
+✔ C1: check reports missing, extra and edited supplements as CONTRACT_DRIFT like the tool (1806.915959ms)
+✔ C1: unreadable, malformed and non-UTF-8 inputs exit 2 with a JSON error envelope and empty stderr (1028.18925ms)
+✔ C1: usage errors exit 2 with a single-line JSON envelope (stderr empty) or a human hint (845.436708ms)
+✔ C3: contract bytes produced by runContract compile are accepted directly by compileRoleView (284.960334ms)
+✖ PF-CI-REPAIR-04 C2: makeGitRepo disables local git auto maintenance (121.486541ms)
+ℹ tests 15
+ℹ suites 0
+ℹ pass 14
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 11379.633542
+
+✖ failing tests:
+
+test at tests/exec-contract-cli.test.ts:548:1
+✖ PF-CI-REPAIR-04 C2: makeGitRepo disables local git auto maintenance (121.486541ms)
+  Error: Command failed: git config --local --get maintenance.auto
+      at genericNodeError (node:internal/errors:985:15)
+      at wrappedFn (node:internal/errors:539:14)
+      at checkExecSyncError (node:child_process:925:11)
+      at execFileSync (node:child_process:961:15)
+      at runGit (file:///private/tmp/pf-ci4-aud-red.rxUHFq/tests/exec-contract-cli.test.ts:88:10)
+      at TestContext.<anonymous> (file:///private/tmp/pf-ci4-aud-red.rxUHFq/tests/exec-contract-cli.test.ts:550:16)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19) {
+    status: 1,
+    signal: null,
+    output: [ null, '', '' ],
+    pid: 35325,
+    stdout: '',
+    stderr: ''
+  }

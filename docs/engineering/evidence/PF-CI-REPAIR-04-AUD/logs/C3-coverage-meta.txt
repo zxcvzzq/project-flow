@@ -1,0 +1,9 @@
+coverage run start=2026-12-25T10:51:27+0800
+cwd=/Applications/My_everything/dsh/project-flow/.worktrees/pf-ci-repair-04-aud HEAD=ec9d60d0ac3272de11c0246961aced25e6124bb0 tree=99c751bf3dd3ae574181ec6fd541457f4bef4cfb
+command=/usr/bin/time -p npm run test:coverage
+--- pre ps samples ---
+root_pid=54993
+end=2026-12-25T10:59:58+0800 exit=0 mid_samples=16
+--- post ps samples ---
+tracked diff D to worktree (must be empty):
+status lines=      78
