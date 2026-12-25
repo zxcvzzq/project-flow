@@ -1,0 +1,9 @@
+changedCount: 70
+statusCounts: {"A":66,"M":4}
+modesSeen: ["100644"]
+symlinkCount: 0
+binaryNumstatRows: 0
+packageJsonOrLockDiff: []
+outsideAllowed: []
+forbiddenHits: []
+allowed: true

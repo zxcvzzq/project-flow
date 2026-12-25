@@ -94,14 +94,17 @@ function makeGitRepo(): GitRepoFixture {
   runGit(dir, ['config', 'user.name', 'PF Contract CLI Test']);
   runGit(dir, ['config', 'user.email', 'pf-contract-cli-test@example.invalid']);
   runGit(dir, ['config', 'commit.gpgsign', 'false']);
+  runGit(dir, ['config', 'maintenance.auto', 'false']);
+  runGit(dir, ['config', 'maintenance.autoDetach', 'false']);
+  runGit(dir, ['config', 'gc.auto', '0']);
   writeFileSync(join(dir, 'source.txt'), 'source\n');
   runGit(dir, ['add', 'source.txt']);
-  runGit(dir, ['commit', '-q', '-m', 'source']);
+  runGit(dir, ['-c', 'maintenance.auto=false', '-c', 'maintenance.autoDetach=false', '-c', 'gc.auto=0', 'commit', '-q', '-m', 'source']);
   const sourceHead = runGit(dir, ['rev-parse', 'HEAD']);
   const sourceTree = runGit(dir, ['rev-parse', 'HEAD^{tree}']);
   writeFileSync(join(dir, 'advance.txt'), 'advance\n');
   runGit(dir, ['add', 'advance.txt']);
-  runGit(dir, ['commit', '-q', '-m', 'advance']);
+  runGit(dir, ['-c', 'maintenance.auto=false', '-c', 'maintenance.autoDetach=false', '-c', 'gc.auto=0', 'commit', '-q', '-m', 'advance']);
   const head = runGit(dir, ['rev-parse', 'HEAD']);
   const tree = runGit(dir, ['rev-parse', 'HEAD^{tree}']);
   return { dir, sourceHead, sourceTree, head, tree };
@@ -543,4 +546,11 @@ test('C3: contract bytes produced by runContract compile are accepted directly b
   const parsedView = JSON.parse(view.view as string) as JsonRecord;
   assert.equal(parsedView.role, fix.task.role);
   assert.equal(parsedView.contractSha256, sha256(contract));
+});
+
+test('PF-CI-REPAIR-04 C2: makeGitRepo disables local git auto maintenance', () => {
+  const repo = makeGitRepo();
+  assert.equal(runGit(repo.dir, ['config', '--local', '--get', 'maintenance.auto']), 'false');
+  assert.equal(runGit(repo.dir, ['config', '--local', '--get', 'maintenance.autoDetach']), 'false');
+  assert.equal(runGit(repo.dir, ['config', '--local', '--get', 'gc.auto']), '0');
 });

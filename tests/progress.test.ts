@@ -10,6 +10,7 @@ import { createHash } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
 import {
   chmodSync,
+  existsSync,
   lstatSync,
   mkdirSync,
   mkdtempSync,
@@ -40,7 +41,7 @@ const TEST_DIR = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(TEST_DIR, '..');
 const CLI_PATH = join(ROOT, 'src', 'cli.ts');
 const tempDirs: string[] = [];
-const GIT_ARGS = ['-c', 'user.email=progress-test@example.invalid', '-c', 'user.name=progress-test'];
+const GIT_ARGS = ['-c', 'user.email=progress-test@example.invalid', '-c', 'user.name=progress-test', '-c', 'maintenance.auto=false', '-c', 'maintenance.autoDetach=false', '-c', 'gc.auto=0'];
 
 after(() => {
   for (const dir of tempDirs) {
@@ -175,6 +176,13 @@ function git(dir: string, args: string[]): string {
   const result = spawnSync('git', args, { cwd: dir, encoding: 'utf8' });
   assert.equal(result.status, 0, 'git ' + args.join(' ') + ': ' + result.stderr);
   return result.stdout.trim();
+}
+
+function initGitRepo(dir: string): void {
+  git(dir, ['init', '-q']);
+  git(dir, ['config', 'maintenance.auto', 'false']);
+  git(dir, ['config', 'maintenance.autoDetach', 'false']);
+  git(dir, ['config', 'gc.auto', '0']);
 }
 
 function expectJsonError(result: CliResult, code?: string): void {
@@ -908,7 +916,7 @@ test('C4: same tree yields byte-identical stdout and asOf is the read-only git H
   assert.equal(nonGitA.json.asOf, 'unknown');
   assert.equal(byId(nonGitA.json, 'DET-1').status, 'completed');
 
-  git(dir, ['init', '-q']);
+  initGitRepo(dir);
   git(dir, ['add', '-A']);
   git(dir, [...GIT_ARGS, 'commit', '-q', '-m', 'fixture']);
   const head = git(dir, ['rev-parse', 'HEAD']);
@@ -926,7 +934,7 @@ test('C4: normal, plan-unknown and exit-2 paths leave the full directory (includ
   writeReceipt(dir, 'RO-1', 'READY_FOR_REVIEW');
   writeReview(dir, 'RO-1', '2026-01-05', 'ACCEPTED');
   writeFileAt(dir, 'docs/engineering/plans/empty-plan.md', '# Empty\n\nNo task package references here.\n');
-  git(dir, ['init', '-q']);
+  initGitRepo(dir);
   git(dir, ['add', '-A']);
   git(dir, [...GIT_ARGS, 'commit', '-q', '-m', 'fixture']);
 
@@ -1348,7 +1356,7 @@ test('V2/C2: progress merges the external PF-EFF-04 agent-runs ledger with the i
   writePackage(dir, 'EXT-2');
   writePackage(dir, 'EXT-3');
   writePlanAt(dir, 'next-phase-20260903', ['EXT-1', 'EXT-2', 'EXT-3']);
-  git(dir, ['init', '-q']);
+  initGitRepo(dir);
   const paths = runnerLedgerPaths(dir, { env, homeDir: () => flowHome });
   const base = {
     schemaVersion: 1, at: '2026-09-03T00:00:00Z', queuedAt: '2026-09-03T00:00:00Z', role: 'builder',
@@ -1370,4 +1378,20 @@ test('V2/C2: progress merges the external PF-EFF-04 agent-runs ledger with the i
   assert.equal(byId(result.json, 'EXT-2').status, 'in_progress');
   assert.equal(byId(result.json, 'EXT-2').activeRunStartedAt, '2026-09-03T00:00:00Z');
   assert.equal(byId(result.json, 'EXT-3').status, 'ready');
+});
+
+test('C1: temporary git fixtures disable background maintenance while snapshotTree still covers .git internals', () => {
+  const dir = newProject();
+  writeFileAt(dir, 'seed.txt', 'seed\n');
+  initGitRepo(dir);
+  assert.equal(git(dir, ['config', '--local', '--get', 'maintenance.auto']), 'false');
+  assert.equal(git(dir, ['config', '--local', '--get', 'maintenance.autoDetach']), 'false');
+  assert.equal(git(dir, ['config', '--local', '--get', 'gc.auto']), '0');
+  git(dir, ['add', '-A']);
+  git(dir, [...GIT_ARGS, 'commit', '-q', '-m', 'fixture']);
+  assert.equal(existsSync(join(dir, '.git', 'objects', 'maintenance.lock')), false);
+  assert.equal(existsSync(join(dir, '.git', 'gc.pid')), false);
+  const before = snapshotTree(dir);
+  writeFileAt(dir, '.git/pf-ci4-probe', 'probe\n');
+  assert.notEqual(snapshotTree(dir), before, 'snapshotTree must still detect writes inside .git');
 });

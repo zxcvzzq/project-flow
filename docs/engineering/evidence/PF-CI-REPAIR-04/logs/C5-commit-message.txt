@@ -1,0 +1,3 @@
+PF-CI-REPAIR-04: disable git auto maintenance in four snapshot tests
+
+Append local git config (maintenance.auto=false, maintenance.autoDetach=false, gc.auto=0) and commit -c overrides to four unhashed snapshot test fixtures; add regression assertions; keep snapshotTree/snapshotDir/.lock assertions unchanged.
