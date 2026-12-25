@@ -1,0 +1,147 @@
+✔ C1: frozen exports exist, usage names the boundary, and the core is side-effect free (1.093875ms)
+✔ C1: help and -h variants, including after check and the help word, exit 0 with DELIVERY_USAGE (686.676208ms)
+✔ C1: usage errors are exit 2 JSON envelopes with empty stderr and no stack or fake report (1518.845334ms)
+✔ C1: human usage errors are exit 2 without stack traces and do not emit JSON (265.611292ms)
+✔ C1: JSON subprocess success is one valid line, empty stderr, and all four steps reported (423.599041ms)
+✔ C1: human success output names the boundary and each step without stderr noise (408.312666ms)
+✔ C2/L-001: golden fixture matches standalone validateTaskFile, receipt helper, checkReturn and git (397.87375ms)
+✔ C2: role-boundary write-set violation matches task validate and does not skip later steps (489.320208ms)
+✔ C2: a missing required H2 matches the receipt helper and check-return (345.840417ms)
+✔ C2: out-of-order required H2 matches the receipt helper and exits 1 (404.732833ms)
+✔ C2: an empty required section matches the receipt helper and exits 1 (357.912625ms)
+✔ C2: an unfilled placeholder is reported by the real receipt preflight (371.368625ms)
+✔ C2: a missing or otherwise wrong frontmatter field matches the standalone tools (379.286541ms)
+✔ C2: a one-byte stdout capture difference is reported with byte location and parity (354.7135ms)
+✔ C2: CR-12 undeclared tracked change matches checkReturn and later steps still run (371.158583ms)
+✔ C2: DOC-01 missing declared document matches checkReturn (364.432459ms)
+✔ C2: CR-02 missing criterion in the receipt matches checkReturn (367.305708ms)
+✔ C2: tracked trailing whitespace is a failed gitDiffCheck step, never a delivery exit 2 (505.65825ms)
+✔ C2: a tracked conflict marker is a failed gitDiffCheck step and exits 1 (367.21425ms)
+✔ C2: multiple independent defects are all reported in one pass without short-circuiting (506.485583ms)
+✔ C3: input/file/environment preflight failures all exit 2 without a report (2096.863583ms)
+✔ C3: an unavailable git executable is a clean exit 2, not a crash (261.905125ms)
+✔ C3: legacy packages skip receiptPreflight explicitly and otherwise pass with warnings (710.627916ms)
+✔ C3: present-but-malformed output_schema fails receiptPreflight with exit 1 (269.02675ms)
+✔ C3: broken frontmatter folds checkReturn CheckReturnInputError into a failed step (216.943625ms)
+✔ C3/OP-002: task and checkReturn warnings reach JSON, step fields and human output (635.324125ms)
+✔ C3/OP-008-adjacent: positive, exit 1 and exit 2 runs leave file bytes, git status and locks unchanged (811.777667ms)
+✔ C2/C3: identical --stdout capture passes and reports stdoutCompared true (439.3555ms)
+✖ PF-CI-REPAIR-04 C2: makeFixture disables local git auto maintenance (125.540958ms)
+✔ C1: exports CONTRACT_USAGE and runContract and all help forms print the usage with exit 0 (1162.572708ms)
+✔ C1: compile writes tool-identical bytes, a single-line JSON report and empty stderr (966.511208ms)
+✔ C1: compile supports human output and is byte-stable across cwd and environment (739.56975ms)
+✔ C1: an existing --out without --force exits 2 with OUTPUT_EXISTS and leaves the file untouched (381.76ms)
+✔ C1: --force atomically replaces an existing contract and leaves no temp file (506.720666ms)
+✔ C1: semantic compile failure exits 1, reports findings, writes nothing and never clobbers with --force (664.7725ms)
+✔ C1: check passes on a compiled contract, reports expectedContractSha256 and is read-only (695.66825ms)
+✔ C1: check flags a tampered contract as CONTRACT_DRIFT exit 1 with the same codes as the tool (1020.209209ms)
+✔ C1: check detects runtime drift by recompiling from source, identically to the tool (985.673625ms)
+✔ C1: check rejects a planning-only authoring digest with the same codes as the tool (841.304083ms)
+✔ C1: check reports missing, extra and edited supplements as CONTRACT_DRIFT like the tool (2004.661917ms)
+✔ C1: unreadable, malformed and non-UTF-8 inputs exit 2 with a JSON error envelope and empty stderr (1231.999125ms)
+✔ C1: usage errors exit 2 with a single-line JSON envelope (stderr empty) or a human hint (938.636208ms)
+✔ C3: contract bytes produced by runContract compile are accepted directly by compileRoleView (313.538ms)
+✖ PF-CI-REPAIR-04 C2: makeGitRepo disables local git auto maintenance (130.35475ms)
+✔ C1: exports, USAGE boundary and --help/-h/help exit 0 (363.714208ms)
+✔ C1: missing --task, unknown flag, duplicate flag, empty value and positionals exit 2 (746.63825ms)
+✔ C1: missing, unreadable, non-UTF-8 and invalid-JSON task files exit 2 without stack (695.150709ms)
+✔ C1: invalid --role and nonexistent --dir exit 2 (598.499459ms)
+✔ C1: malformed --frozen-inputs files exit 2 (869.640292ms)
+✔ C1: core stays pure and no runtime.json or budget file is needed (211.894417ms)
+✔ C2: valid authoring+waiver package and paired book pass with the frozen report fields (206.205208ms)
+✔ C2: a missing task book is an error finding (BOOK_MISSING) and fails authoring (328.683459ms)
+✔ C2: CRLF and invalid UTF-8 task books are rejected with BOOK_ENCODING_INVALID (411.305ms)
+✔ C2: duplicate content_sha256 lines are rejected (202.238417ms)
+✔ C2: single-byte task book tampering breaks the canonical joint digest (218.570458ms)
+✔ C2: planning-only digest impersonation is rejected with LEGACY_PLANNING_DIGEST_NOT_AUTHORITATIVE (208.80375ms)
+✔ C2: authoring.output_ref version mismatch (v1 against plan_version 3) is a finding (184.578625ms)
+✔ C2: a read-only role with a source write path is rejected through task validate (226.364917ms)
+✔ C2: double-brace placeholders in task JSON and raw task book text are rejected (206.981917ms)
+✔ C2: 待填 leaf and frontmatter values are rejected while prose mentions still pass (417.846375ms)
+✔ C2: stale other-task ids in criteria evidence and output_schema.receipt raise STALE_TASK_ID (205.065792ms)
+✔ C2: a stale other-task id in allowed_paths is reported as STALE_TASK_ID (205.620459ms)
+✔ C2: legal historical references in required_reading, forbidden_paths and dependencies are not flagged (206.761166ms)
+✔ C2: a legacy package without authoring is skipped (never passed) and needs no book (330.230292ms)
+✔ C2: book frontmatter title, plan_version and authoring.output_ref must bind the task package (826.791584ms)
+✔ C2: H1 without the current task id and stale ids in book title/output_ref are rejected (409.8185ms)
+✔ C3: task-declared frozen input with a matching sha256 passes and is never executed (203.864917ms)
+✔ C3: --frozen-inputs file declarations pass and are merged/deduped from both sources (202.732833ms)
+✔ C3: conflicting sha256 declarations for one frozen path raise FROZEN_INPUT_CONFLICT (223.689458ms)
+✔ C3: missing frozen inputs and one-byte tampering are rejected (417.502291ms)
+✔ C3: a symlinked frozen input is rejected and never followed (230.871291ms)
+✔ C3: unsafe frozen paths and malformed sha256 values are rejected (233.820833ms)
+✔ C3: a frozen input covered by allowed_paths is rejected as FROZEN_INPUT_WRITABLE (218.579ms)
+✔ C3: frozen directories and paths resolving outside --dir via a symlinked parent are rejected (382.919584ms)
+✔ C3: preflight has zero write side effects and leaves git status untouched (461.627042ms)
+✔ C4: preflight repeats validateTaskFile findings for the same package (L-001) (706.590375ms)
+✔ C4: human output names the boundary, JSON is a single deterministic line and stderr stays empty (490.035875ms)
+✔ C4: human-mode input errors carry no stack trace and never leak to stdout (222.995834ms)
+✔ C4: the real batch task package passes preflight cleanly (131.855ms)
+✖ PF-CI-REPAIR-04 C2: makeRepo disables local git auto maintenance (81.612666ms)
+ℹ tests 80
+ℹ suites 0
+ℹ pass 77
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 14618.931042
+
+✖ failing tests:
+
+test at tests/delivery-check.test.ts:948:1
+✖ PF-CI-REPAIR-04 C2: makeFixture disables local git auto maintenance (125.540958ms)
+  Error: git config --local --get maintenance.auto failed:
+      at gitMust (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-ci-repair-04/tests/delivery-check.test.ts:107:11)
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-ci-repair-04/tests/delivery-check.test.ts:950:16)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7)
+
+test at tests/exec-contract-cli.test.ts:548:1
+✖ PF-CI-REPAIR-04 C2: makeGitRepo disables local git auto maintenance (130.35475ms)
+  Error: Command failed: git config --local --get maintenance.auto
+      at genericNodeError (node:internal/errors:985:15)
+      at wrappedFn (node:internal/errors:539:14)
+      at checkExecSyncError (node:child_process:925:11)
+      at execFileSync (node:child_process:961:15)
+      at runGit (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-ci-repair-04/tests/exec-contract-cli.test.ts:88:10)
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-ci-repair-04/tests/exec-contract-cli.test.ts:550:16)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19) {
+    status: 1,
+    signal: null,
+    output: [ null, '', '' ],
+    pid: 39389,
+    stdout: '',
+    stderr: ''
+  }
+
+test at tests/task-preflight.test.ts:846:1
+✖ PF-CI-REPAIR-04 C2: makeRepo disables local git auto maintenance (81.612666ms)
+  Error: Command failed: git config --local --get maintenance.auto
+      at genericNodeError (node:internal/errors:985:15)
+      at wrappedFn (node:internal/errors:539:14)
+      at checkExecSyncError (node:child_process:925:11)
+      at execFileSync (node:child_process:961:15)
+      at runGit (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-ci-repair-04/tests/task-preflight.test.ts:88:10)
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-ci-repair-04/tests/task-preflight.test.ts:848:16)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19) {
+    status: 1,
+    signal: null,
+    output: [ null, '', '' ],
+    pid: 39326,
+    stdout: '',
+    stderr: ''
+  }
+real 14.70
+user 42.01
+sys 12.09

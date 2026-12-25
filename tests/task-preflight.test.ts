@@ -94,9 +94,12 @@ function makeRepo(): { dir: string; head: string; tree: string } {
   runGit(dir, ['config', 'user.name', 'PF Task Preflight Test']);
   runGit(dir, ['config', 'user.email', 'pf-task-preflight-test@example.invalid']);
   runGit(dir, ['config', 'commit.gpgsign', 'false']);
+  runGit(dir, ['config', 'maintenance.auto', 'false']);
+  runGit(dir, ['config', 'maintenance.autoDetach', 'false']);
+  runGit(dir, ['config', 'gc.auto', '0']);
   writeFileSync(join(dir, 'seed.txt'), 'seed\n');
   runGit(dir, ['add', 'seed.txt']);
-  runGit(dir, ['commit', '-q', '-m', 'seed']);
+  runGit(dir, ['-c', 'maintenance.auto=false', '-c', 'maintenance.autoDetach=false', '-c', 'gc.auto=0', 'commit', '-q', '-m', 'seed']);
   return { dir, head: runGit(dir, ['rev-parse', 'HEAD']), tree: runGit(dir, ['rev-parse', 'HEAD^{tree}']) };
 }
 
@@ -841,4 +844,11 @@ test('C4: the real batch task package passes preflight cleanly', () => {
   assert.equal(result.json?.ok, true);
   assert.equal(result.json?.authoring?.status, 'passed');
   assert.equal(result.json?.taskId, 'PF-CLI-AUTO-PREFLIGHT-01');
+});
+
+test('PF-CI-REPAIR-04 C2: makeRepo disables local git auto maintenance', () => {
+  const repo = makeRepo();
+  assert.equal(runGit(repo.dir, ['config', '--local', '--get', 'maintenance.auto']), 'false');
+  assert.equal(runGit(repo.dir, ['config', '--local', '--get', 'maintenance.autoDetach']), 'false');
+  assert.equal(runGit(repo.dir, ['config', '--local', '--get', 'gc.auto']), '0');
 });

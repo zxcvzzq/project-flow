@@ -1,0 +1,2 @@
+$ git -c core.quotePath=false diff --name-status --no-renames ed0c6ee62ee48417081b49cdcad7ab9ed8795e8e -- src .github package.json package-lock.json docs/RUNBOOK.md docs/DESIGN.md docs/engineering/plans tests/fixed-layout-custody.test.ts tests/fixed-layout-init.test.ts tests/e1-four-entry.test.ts tests/eval-matrix.test.ts tests/archive-restore.test.ts docs/engineering/tasks/PF-CI-REPAIR-04.task.json docs/engineering/tasks/任务书-PF-CI-REPAIR-04.md
+(above output empty = zero changed paths in forbidden scope)

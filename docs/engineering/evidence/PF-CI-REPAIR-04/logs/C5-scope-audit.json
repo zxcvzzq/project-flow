@@ -1,0 +1,18 @@
+{
+  "base": "ed0c6ee62ee48417081b49cdcad7ab9ed8795e8e",
+  "worktree": "/Applications/My_everything/dsh/project-flow/.worktrees/pf-ci-repair-04",
+  "changedCount": 70,
+  "statusCounts": {
+    "A": 66,
+    "M": 4
+  },
+  "outsideAllowed": [],
+  "forbiddenHits": [],
+  "modesSeen": [
+    "100644"
+  ],
+  "symlinkCount": 0,
+  "binaryNumstatRows": 0,
+  "packageJsonOrLockDiff": [],
+  "allowed": true
+}

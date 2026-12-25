@@ -122,6 +122,9 @@ function commitAll(dir: string, message: string): string {
     'core.hooksPath=' + join(dir, '.git', 'no-hooks'),
     '-c',
     'commit.gpgsign=false',
+    '-c', 'maintenance.auto=false',
+    '-c', 'maintenance.autoDetach=false',
+    '-c', 'gc.auto=0',
     'commit',
     '-q',
     '-m',
@@ -241,6 +244,9 @@ function makeFixture(t: TestContext, options: FixtureOptions = {}): Fixture {
   gitMust(dir, ['config', 'user.email', 'delivery-check@example.invalid']);
   gitMust(dir, ['config', 'commit.gpgsign', 'false']);
   gitMust(dir, ['config', 'core.quotePath', 'false']);
+  gitMust(dir, ['config', 'maintenance.auto', 'false']);
+  gitMust(dir, ['config', 'maintenance.autoDetach', 'false']);
+  gitMust(dir, ['config', 'gc.auto', '0']);
 
   writeRepoFile(dir, 'src/allowed.ts', 'export const allowed = 1;\n');
   writeRepoFile(dir, 'src/extra.ts', 'export const extra = 1;\n');
@@ -943,4 +949,11 @@ test('C2/C3: identical --stdout capture passes and reports stdoutCompared true',
   assert.equal(report.steps.receiptPreflight.stdoutCompared, true);
   assert.equal(report.steps.receiptPreflight.findings.length, 0);
   assertParity(f, { stdoutPath });
+});
+
+test('PF-CI-REPAIR-04 C2: makeFixture disables local git auto maintenance', (t) => {
+  const f = makeFixture(t);
+  assert.equal(gitMust(f.dir, ['config', '--local', '--get', 'maintenance.auto']).trim(), 'false');
+  assert.equal(gitMust(f.dir, ['config', '--local', '--get', 'maintenance.autoDetach']).trim(), 'false');
+  assert.equal(gitMust(f.dir, ['config', '--local', '--get', 'gc.auto']).trim(), '0');
 });

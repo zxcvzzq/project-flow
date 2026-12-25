@@ -1,0 +1,21 @@
+task: PF-CI-REPAIR-04
+worktree: /Applications/My_everything/dsh/project-flow/.worktrees/pf-ci-repair-04
+baseline: S_CI4=ed0c6ee62ee48417081b49cdcad7ab9ed8795e8e (HEAD at start; tree at start 46a916709352ed07ebe1b75a92e9704f91c4eab3)
+red stage: S_CI4 + newly appended PF-CI-REPAIR-04 regression test(s) only; no fixture fix applied yet
+green stage: S_CI4 + regression test(s) + git maintenance disable fix (local git config + commit -c overrides)
+
+C1 command (red/green/repeat-1..5): node --test tests/progress.test.ts   (cwd = worktree; /usr/bin/time -p wrapper)
+  red       2026-12-25T10:14:29+0800  exit=1  tests=47 pass=46 fail=1 cancelled=0 skipped=0 todo=0  real=25.01
+  green     2026-12-25T10:15:01+0800  exit=0  tests=47 pass=47 fail=0 cancelled=0 skipped=0 todo=0  real=25.21
+  repeat-1  2026-12-25T10:15:26+0800  exit=0  tests=47 pass=47 fail=0 cancelled=0 skipped=0 todo=0  real=25.15
+  repeat-2  2026-12-25T10:15:51+0800  exit=0  tests=47 pass=47 fail=0 cancelled=0 skipped=0 todo=0  real=25.20
+  repeat-3  2026-12-25T10:16:16+0800  exit=0  tests=47 pass=47 fail=0 cancelled=0 skipped=0 todo=0  real=25.28
+  repeat-4  2026-12-25T10:17:06+0800  exit=0  tests=47 pass=47 fail=0 cancelled=0 skipped=0 todo=0  real=25.27  (first invocation was interrupted by harness timeout after repeat-3; repeat-4 was rerun cleanly to completion with exit=0; the complete rerun log is the archived one)
+  repeat-5  2026-12-25T10:17:31+0800  exit=0  tests=47 pass=47 fail=0 cancelled=0 skipped=0 todo=0  real=25.25
+
+C2 command (red/green): node --test tests/delivery-check.test.ts tests/exec-contract-cli.test.ts tests/task-preflight.test.ts   (cwd = worktree; /usr/bin/time -p wrapper)
+  red    2026-12-25T10:17:59+0800  exit=1  tests=80 pass=77 fail=3 cancelled=0 skipped=0 todo=0  real=14.70
+          failing tests: PF-CI-REPAIR-04 C2: makeFixture disables local git auto maintenance; makeGitRepo disables local git auto maintenance; makeRepo disables local git auto maintenance
+  green  2026-12-25T10:18:22+0800  exit=0  tests=80 pass=80 fail=0 cancelled=0 skipped=0 todo=0  real=14.95
+
+Note: the fixed red-first evidence is deterministic local proof that the new regression assertions fail on the unfixed S_CI4 fixtures; the upstream macOS CI maintenance.lock race itself is non-deterministic and was not reproduced locally.
