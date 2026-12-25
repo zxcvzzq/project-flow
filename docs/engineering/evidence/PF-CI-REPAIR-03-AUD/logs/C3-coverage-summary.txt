@@ -1,0 +1,16 @@
+wrapper_exit=0
+pre_lines=0
+post_lines=0
+mid_samples=33
+mid_owned=294
+mid_external=0
+ℹ tests 2875
+ℹ suites 0
+ℹ pass 2875
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ all files                        |  91.57 |    76.98 |   96.12 | 
+real 493.44
+status_lines=0

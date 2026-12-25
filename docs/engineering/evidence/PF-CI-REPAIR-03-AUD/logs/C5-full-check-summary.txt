@@ -1,0 +1,15 @@
+wrapper_exit=0
+pre_lines=0
+post_lines=0
+mid_samples=31
+mid_owned=342
+mid_external=0
+ℹ tests 2875
+ℹ suites 0
+ℹ pass 2875
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+real 457.34
+status_lines=0

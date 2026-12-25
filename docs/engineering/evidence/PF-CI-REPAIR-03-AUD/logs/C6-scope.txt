@@ -1,0 +1,44 @@
+== config/workflow diff against S ==
+config_workflow_diff_exit=0
+package.json scripts:
+{
+  "check": "npm run typecheck && npm test",
+  "coverage": "node --test --experimental-test-coverage --test-coverage-include='src/**' --test-coverage-exclude='tests/**' --test-coverage-lines=88 --test-coverage-branches=68 --test-coverage-functions=94 tests/*.test.ts",
+  "deps": null,
+  "devDeps": {
+    "@types/node": "^24",
+    "typescript": "^7.0.2"
+  }
+}
+ci relevant lines:
+18:    runs-on: macos-latest
+26:          node-version-file: .nvmrc
+29:      - run: npm run typecheck
+30:      - run: npm run test:coverage
+31:      - run: npm run docs:check
+32:      - run: npm run deps:check
+33:      - run: npm run build
+== changed path classification ==
+changed_total=84
+test_files=tests/e1-four-entry.test.ts, tests/eval-matrix.test.ts
+builder_evidence=81
+builder_receipt=1
+disallowed_count=0
+== raw modes check ==
+  80 :000000 100644
+   2 :000000 100755
+   2 :100644 100644
+non_100644_changed_rows=2 (both 100755 regular executable evidence scripts; symlinks=0, non-blob=0)
+binary_numstat_rows=0
+dist_changed_count=0
+diff_check_exit:
+0
+== executable regular files (mode 100755) ==
+
+== status ==
+D_status_lines=0
+D_dist_exists=no
+== executable regular files (100755) ==
+100755 blob 61a54b7b2f8ae3a53e829a740a2d9bde807fc636	docs/engineering/evidence/PF-CI-REPAIR-03/logs/op008-sampling-c3-as-run.sh
+100755 blob db3fceefa3dbef0e164a29ef3c53c8d1b02a1be8	docs/engineering/evidence/PF-CI-REPAIR-03/logs/op008-sampling.sh
+symlink_count=0 non_blob_count=0

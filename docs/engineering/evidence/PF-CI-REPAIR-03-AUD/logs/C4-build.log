@@ -1,0 +1,32 @@
+== archive ==
+D=197ecffc81e379a082577f73ce6187ec24236b71
+tmpdir=/tmp/pf-ci3-audit-build.t5NRmx
+== archive file count ==
+    6730
+== npm run build ==
+
+> project-flow@0.1.0 build
+> tsc -p tsconfig.build.json && node scripts/build-info.mjs
+
+fatal: not a git repository (or any of the parent directories): .git
+fatal: not a git repository (or any of the parent directories): .git
+build-info：project-flow@0.1.0 (no git)
+real 0.52
+user 1.31
+sys 0.17
+build_exit=0
+== build-info.json ==
+{
+  "name": "project-flow",
+  "version": "0.1.0",
+  "commit": null,
+  "dirty": false,
+  "builtAt": "2026-12-25T01:07:55.056Z",
+  "node": "v24.14.1"
+}
+== build-info validation ==
+{"valid":true,"name":"project-flow","version":"0.1.0","commit":null,"dirty":false,"node":"v24.14.1"}
+== post status ==
+post_status_lines=0
+dist_in_D=no
+== done ==

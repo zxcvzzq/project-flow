@@ -1,0 +1,295 @@
+== date ==
+2026-12-25T00:49:19Z
+== bindings ==
+D=197ecffc81e379a082577f73ce6187ec24236b71
+commit
+274f7cc858d0eb5a929c2e989d70430262092643
+S=63187481de964a61ed92bea3117d4bff00827780
+commit
+d6a35abdb3b85b707b4c8662f20661680f950bfa
+main=63187481de964a61ed92bea3117d4bff00827780
+worktree=/Applications/My_everything/dsh/project-flow/.worktrees/pf-ci-repair-03-aud
+worktree_head=197ecffc81e379a082577f73ce6187ec24236b71
+worktree_tree=274f7cc858d0eb5a929c2e989d70430262092643
+== worktree status porcelain ==
+status_lines=0
+== ancestry ==
+is_ancestor_S_D=0
+old_D_is_ancestor_new_D=0
+is_ancestor_D_main=1
+merge_base_S_D=63187481de964a61ed92bea3117d4bff00827780
+== commits S..D ==
+f994c74 test(ci): re-anchor eval matrix fixtures and disable test git maintenance
+a19f8a3 docs(ci): record C1-C3 red/green evidence and exclusive coverage run
+ffb5453 docs(ci): record exclusive full check and delivery receipt for PF-CI-REPAIR-03
+197ecff (pf-ci-repair-03) docs(ci): finalize PF-CI-REPAIR-03 C5 scope evidence
+== protected diff name-only ==
+protected_count=0
+== full changed names ==
+A	docs/engineering/evidence/PF-CI-REPAIR-03/C1-e1-git-maintenance-red-green.md
+A	docs/engineering/evidence/PF-CI-REPAIR-03/C2-eval-matrix-portability-red-green.md
+A	docs/engineering/evidence/PF-CI-REPAIR-03/C3-workflow-equivalent-and-coverage.md
+A	docs/engineering/evidence/PF-CI-REPAIR-03/C4-exclusive-full-check.md
+A	docs/engineering/evidence/PF-CI-REPAIR-03/C5-scope-and-delivery.md
+A	docs/engineering/evidence/PF-CI-REPAIR-03/logs/C1-e1-green.ended.txt
+A	docs/engineering/evidence/PF-CI-REPAIR-03/logs/C1-e1-green.exitcode
+A	docs/engineering/evidence/PF-CI-REPAIR-03/logs/C1-e1-green.log
+A	docs/engineering/evidence/PF-CI-REPAIR-03/logs/C1-e1-green.started.txt
+A	docs/engineering/evidence/PF-CI-REPAIR-03/logs/C1-e1-red.ended.txt
+A	docs/engineering/evidence/PF-CI-REPAIR-03/logs/C1-e1-red.exitcode
+A	docs/engineering/evidence/PF-CI-REPAIR-03/logs/C1-e1-red.log
+A	docs/engineering/evidence/PF-CI-REPAIR-03/logs/C1-e1-red.started.txt
+A	docs/engineering/evidence/PF-CI-REPAIR-03/logs/C1-e1-repeat-1.exitcode
+A	docs/engineering/evidence/PF-CI-REPAIR-03/logs/C1-e1-repeat-1.log
+A	docs/engineering/evidence/PF-CI-REPAIR-03/logs/C1-e1-repeat-2.exitcode
+A	docs/engineering/evidence/PF-CI-REPAIR-03/logs/C1-e1-repeat-2.log
+A	docs/engineering/evidence/PF-CI-REPAIR-03/logs/C1-e1-repeat-3.exitcode
+A	docs/engineering/evidence/PF-CI-REPAIR-03/logs/C1-e1-repeat-3.log
+A	docs/engineering/evidence/PF-CI-REPAIR-03/logs/C1-e1-repeat-4.exitcode
+A	docs/engineering/evidence/PF-CI-REPAIR-03/logs/C1-e1-repeat-4.log
+A	docs/engineering/evidence/PF-CI-REPAIR-03/logs/C1-e1-repeat-5.exitcode
+A	docs/engineering/evidence/PF-CI-REPAIR-03/logs/C1-e1-repeat-5.log
+A	docs/engineering/evidence/PF-CI-REPAIR-03/logs/C2-eval-matrix-green.exitcode
+A	docs/engineering/evidence/PF-CI-REPAIR-03/logs/C2-eval-matrix-green.log
+A	docs/engineering/evidence/PF-CI-REPAIR-03/logs/C2-eval-matrix-red.exitcode
+A	docs/engineering/evidence/PF-CI-REPAIR-03/logs/C2-eval-matrix-red.log
+A	docs/engineering/evidence/PF-CI-REPAIR-03/logs/C2-green.ended.txt
+A	docs/engineering/evidence/PF-CI-REPAIR-03/logs/C2-green.started.txt
+A	docs/engineering/evidence/PF-CI-REPAIR-03/logs/C2-red.meta.txt
+A	docs/engineering/evidence/PF-CI-REPAIR-03/logs/C3-build.exitcode
+A	docs/engineering/evidence/PF-CI-REPAIR-03/logs/C3-build.log
+A	docs/engineering/evidence/PF-CI-REPAIR-03/logs/C3-coverage-mid.ps.txt
+A	docs/engineering/evidence/PF-CI-REPAIR-03/logs/C3-coverage-post.full.ps.txt
+A	docs/engineering/evidence/PF-CI-REPAIR-03/logs/C3-coverage-post.ps.txt
+A	docs/engineering/evidence/PF-CI-REPAIR-03/logs/C3-coverage-pre.full.ps.txt
+A	docs/engineering/evidence/PF-CI-REPAIR-03/logs/C3-coverage-pre.ps.txt
+A	docs/engineering/evidence/PF-CI-REPAIR-03/logs/C3-coverage-ps-summary.txt
+A	docs/engineering/evidence/PF-CI-REPAIR-03/logs/C3-coverage.exitcode
+A	docs/engineering/evidence/PF-CI-REPAIR-03/logs/C3-coverage.log
+A	docs/engineering/evidence/PF-CI-REPAIR-03/logs/C3-coverage.meta.txt
+A	docs/engineering/evidence/PF-CI-REPAIR-03/logs/C3-docs-check.exitcode
+A	docs/engineering/evidence/PF-CI-REPAIR-03/logs/C3-docs-check.log
+A	docs/engineering/evidence/PF-CI-REPAIR-03/logs/C3-post-build-git-status.txt
+A	docs/engineering/evidence/PF-CI-REPAIR-03/logs/C3-typecheck-pre.ps.txt
+A	docs/engineering/evidence/PF-CI-REPAIR-03/logs/C3-typecheck.exitcode
+A	docs/engineering/evidence/PF-CI-REPAIR-03/logs/C3-typecheck.log
+A	docs/engineering/evidence/PF-CI-REPAIR-03/logs/C4-full-check-mid.ps.txt
+A	docs/engineering/evidence/PF-CI-REPAIR-03/logs/C4-full-check-post.full.ps.txt
+A	docs/engineering/evidence/PF-CI-REPAIR-03/logs/C4-full-check-post.ps.txt
+A	docs/engineering/evidence/PF-CI-REPAIR-03/logs/C4-full-check-pre.full.ps.txt
+A	docs/engineering/evidence/PF-CI-REPAIR-03/logs/C4-full-check-pre.ps.txt
+A	docs/engineering/evidence/PF-CI-REPAIR-03/logs/C4-full-check-ps-summary.txt
+A	docs/engineering/evidence/PF-CI-REPAIR-03/logs/C4-full-check.exitcode
+A	docs/engineering/evidence/PF-CI-REPAIR-03/logs/C4-full-check.log
+A	docs/engineering/evidence/PF-CI-REPAIR-03/logs/C4-full-check.meta.txt
+A	docs/engineering/evidence/PF-CI-REPAIR-03/logs/C5-check-return.exitcode
+A	docs/engineering/evidence/PF-CI-REPAIR-03/logs/C5-check-return.json
+A	docs/engineering/evidence/PF-CI-REPAIR-03/logs/C5-check-return.stderr
+A	docs/engineering/evidence/PF-CI-REPAIR-03/logs/C5-commit.txt
+A	docs/engineering/evidence/PF-CI-REPAIR-03/logs/C5-delivery-check.exitcode
+A	docs/engineering/evidence/PF-CI-REPAIR-03/logs/C5-delivery-check.json
+A	docs/engineering/evidence/PF-CI-REPAIR-03/logs/C5-delivery-check.stderr
+A	docs/engineering/evidence/PF-CI-REPAIR-03/logs/C5-diff-check.exitcode
+A	docs/engineering/evidence/PF-CI-REPAIR-03/logs/C5-diff-check.stderr
+A	docs/engineering/evidence/PF-CI-REPAIR-03/logs/C5-diff-check.txt
+A	docs/engineering/evidence/PF-CI-REPAIR-03/logs/C5-file-sanity.txt
+A	docs/engineering/evidence/PF-CI-REPAIR-03/logs/C5-forbidden-zero.txt
+A	docs/engineering/evidence/PF-CI-REPAIR-03/logs/C5-git-status-before-commit.txt
+A	docs/engineering/evidence/PF-CI-REPAIR-03/logs/C5-receipt-check.exitcode
+A	docs/engineering/evidence/PF-CI-REPAIR-03/logs/C5-receipt-check.json
+A	docs/engineering/evidence/PF-CI-REPAIR-03/logs/C5-receipt-check.stderr
+A	docs/engineering/evidence/PF-CI-REPAIR-03/logs/C5-scope-name-status.txt
+A	docs/engineering/evidence/PF-CI-REPAIR-03/logs/C5-task-preflight.exitcode
+A	docs/engineering/evidence/PF-CI-REPAIR-03/logs/C5-task-preflight.json
+A	docs/engineering/evidence/PF-CI-REPAIR-03/logs/C5-task-preflight.stderr
+A	docs/engineering/evidence/PF-CI-REPAIR-03/logs/C5-task-validate.exitcode
+A	docs/engineering/evidence/PF-CI-REPAIR-03/logs/C5-task-validate.json
+A	docs/engineering/evidence/PF-CI-REPAIR-03/logs/C5-task-validate.stderr
+A	docs/engineering/evidence/PF-CI-REPAIR-03/logs/op008-sampling-c3-as-run.sh
+A	docs/engineering/evidence/PF-CI-REPAIR-03/logs/op008-sampling.sh
+A	docs/engineering/tasks/交付-PF-CI-REPAIR-03.md
+M	tests/e1-four-entry.test.ts
+M	tests/eval-matrix.test.ts
+== diff summary/modes ==
+ create mode 100644 docs/engineering/evidence/PF-CI-REPAIR-03/C1-e1-git-maintenance-red-green.md
+ create mode 100644 docs/engineering/evidence/PF-CI-REPAIR-03/C2-eval-matrix-portability-red-green.md
+ create mode 100644 docs/engineering/evidence/PF-CI-REPAIR-03/C3-workflow-equivalent-and-coverage.md
+ create mode 100644 docs/engineering/evidence/PF-CI-REPAIR-03/C4-exclusive-full-check.md
+ create mode 100644 docs/engineering/evidence/PF-CI-REPAIR-03/C5-scope-and-delivery.md
+ create mode 100644 docs/engineering/evidence/PF-CI-REPAIR-03/logs/C1-e1-green.ended.txt
+ create mode 100644 docs/engineering/evidence/PF-CI-REPAIR-03/logs/C1-e1-green.exitcode
+ create mode 100644 docs/engineering/evidence/PF-CI-REPAIR-03/logs/C1-e1-green.log
+ create mode 100644 docs/engineering/evidence/PF-CI-REPAIR-03/logs/C1-e1-green.started.txt
+ create mode 100644 docs/engineering/evidence/PF-CI-REPAIR-03/logs/C1-e1-red.ended.txt
+ create mode 100644 docs/engineering/evidence/PF-CI-REPAIR-03/logs/C1-e1-red.exitcode
+ create mode 100644 docs/engineering/evidence/PF-CI-REPAIR-03/logs/C1-e1-red.log
+ create mode 100644 docs/engineering/evidence/PF-CI-REPAIR-03/logs/C1-e1-red.started.txt
+ create mode 100644 docs/engineering/evidence/PF-CI-REPAIR-03/logs/C1-e1-repeat-1.exitcode
+ create mode 100644 docs/engineering/evidence/PF-CI-REPAIR-03/logs/C1-e1-repeat-1.log
+ create mode 100644 docs/engineering/evidence/PF-CI-REPAIR-03/logs/C1-e1-repeat-2.exitcode
+ create mode 100644 docs/engineering/evidence/PF-CI-REPAIR-03/logs/C1-e1-repeat-2.log
+ create mode 100644 docs/engineering/evidence/PF-CI-REPAIR-03/logs/C1-e1-repeat-3.exitcode
+ create mode 100644 docs/engineering/evidence/PF-CI-REPAIR-03/logs/C1-e1-repeat-3.log
+ create mode 100644 docs/engineering/evidence/PF-CI-REPAIR-03/logs/C1-e1-repeat-4.exitcode
+ create mode 100644 docs/engineering/evidence/PF-CI-REPAIR-03/logs/C1-e1-repeat-4.log
+ create mode 100644 docs/engineering/evidence/PF-CI-REPAIR-03/logs/C1-e1-repeat-5.exitcode
+ create mode 100644 docs/engineering/evidence/PF-CI-REPAIR-03/logs/C1-e1-repeat-5.log
+ create mode 100644 docs/engineering/evidence/PF-CI-REPAIR-03/logs/C2-eval-matrix-green.exitcode
+ create mode 100644 docs/engineering/evidence/PF-CI-REPAIR-03/logs/C2-eval-matrix-green.log
+ create mode 100644 docs/engineering/evidence/PF-CI-REPAIR-03/logs/C2-eval-matrix-red.exitcode
+ create mode 100644 docs/engineering/evidence/PF-CI-REPAIR-03/logs/C2-eval-matrix-red.log
+ create mode 100644 docs/engineering/evidence/PF-CI-REPAIR-03/logs/C2-green.ended.txt
+ create mode 100644 docs/engineering/evidence/PF-CI-REPAIR-03/logs/C2-green.started.txt
+ create mode 100644 docs/engineering/evidence/PF-CI-REPAIR-03/logs/C2-red.meta.txt
+ create mode 100644 docs/engineering/evidence/PF-CI-REPAIR-03/logs/C3-build.exitcode
+ create mode 100644 docs/engineering/evidence/PF-CI-REPAIR-03/logs/C3-build.log
+ create mode 100644 docs/engineering/evidence/PF-CI-REPAIR-03/logs/C3-coverage-mid.ps.txt
+ create mode 100644 docs/engineering/evidence/PF-CI-REPAIR-03/logs/C3-coverage-post.full.ps.txt
+ create mode 100644 docs/engineering/evidence/PF-CI-REPAIR-03/logs/C3-coverage-post.ps.txt
+ create mode 100644 docs/engineering/evidence/PF-CI-REPAIR-03/logs/C3-coverage-pre.full.ps.txt
+ create mode 100644 docs/engineering/evidence/PF-CI-REPAIR-03/logs/C3-coverage-pre.ps.txt
+ create mode 100644 docs/engineering/evidence/PF-CI-REPAIR-03/logs/C3-coverage-ps-summary.txt
+ create mode 100644 docs/engineering/evidence/PF-CI-REPAIR-03/logs/C3-coverage.exitcode
+ create mode 100644 docs/engineering/evidence/PF-CI-REPAIR-03/logs/C3-coverage.log
+ create mode 100644 docs/engineering/evidence/PF-CI-REPAIR-03/logs/C3-coverage.meta.txt
+ create mode 100644 docs/engineering/evidence/PF-CI-REPAIR-03/logs/C3-docs-check.exitcode
+ create mode 100644 docs/engineering/evidence/PF-CI-REPAIR-03/logs/C3-docs-check.log
+ create mode 100644 docs/engineering/evidence/PF-CI-REPAIR-03/logs/C3-post-build-git-status.txt
+ create mode 100644 docs/engineering/evidence/PF-CI-REPAIR-03/logs/C3-typecheck-pre.ps.txt
+ create mode 100644 docs/engineering/evidence/PF-CI-REPAIR-03/logs/C3-typecheck.exitcode
+ create mode 100644 docs/engineering/evidence/PF-CI-REPAIR-03/logs/C3-typecheck.log
+ create mode 100644 docs/engineering/evidence/PF-CI-REPAIR-03/logs/C4-full-check-mid.ps.txt
+ create mode 100644 docs/engineering/evidence/PF-CI-REPAIR-03/logs/C4-full-check-post.full.ps.txt
+ create mode 100644 docs/engineering/evidence/PF-CI-REPAIR-03/logs/C4-full-check-post.ps.txt
+ create mode 100644 docs/engineering/evidence/PF-CI-REPAIR-03/logs/C4-full-check-pre.full.ps.txt
+ create mode 100644 docs/engineering/evidence/PF-CI-REPAIR-03/logs/C4-full-check-pre.ps.txt
+ create mode 100644 docs/engineering/evidence/PF-CI-REPAIR-03/logs/C4-full-check-ps-summary.txt
+ create mode 100644 docs/engineering/evidence/PF-CI-REPAIR-03/logs/C4-full-check.exitcode
+ create mode 100644 docs/engineering/evidence/PF-CI-REPAIR-03/logs/C4-full-check.log
+ create mode 100644 docs/engineering/evidence/PF-CI-REPAIR-03/logs/C4-full-check.meta.txt
+ create mode 100644 docs/engineering/evidence/PF-CI-REPAIR-03/logs/C5-check-return.exitcode
+ create mode 100644 docs/engineering/evidence/PF-CI-REPAIR-03/logs/C5-check-return.json
+ create mode 100644 docs/engineering/evidence/PF-CI-REPAIR-03/logs/C5-check-return.stderr
+ create mode 100644 docs/engineering/evidence/PF-CI-REPAIR-03/logs/C5-commit.txt
+ create mode 100644 docs/engineering/evidence/PF-CI-REPAIR-03/logs/C5-delivery-check.exitcode
+ create mode 100644 docs/engineering/evidence/PF-CI-REPAIR-03/logs/C5-delivery-check.json
+ create mode 100644 docs/engineering/evidence/PF-CI-REPAIR-03/logs/C5-delivery-check.stderr
+ create mode 100644 docs/engineering/evidence/PF-CI-REPAIR-03/logs/C5-diff-check.exitcode
+ create mode 100644 docs/engineering/evidence/PF-CI-REPAIR-03/logs/C5-diff-check.stderr
+ create mode 100644 docs/engineering/evidence/PF-CI-REPAIR-03/logs/C5-diff-check.txt
+ create mode 100644 docs/engineering/evidence/PF-CI-REPAIR-03/logs/C5-file-sanity.txt
+ create mode 100644 docs/engineering/evidence/PF-CI-REPAIR-03/logs/C5-forbidden-zero.txt
+ create mode 100644 docs/engineering/evidence/PF-CI-REPAIR-03/logs/C5-git-status-before-commit.txt
+ create mode 100644 docs/engineering/evidence/PF-CI-REPAIR-03/logs/C5-receipt-check.exitcode
+ create mode 100644 docs/engineering/evidence/PF-CI-REPAIR-03/logs/C5-receipt-check.json
+ create mode 100644 docs/engineering/evidence/PF-CI-REPAIR-03/logs/C5-receipt-check.stderr
+ create mode 100644 docs/engineering/evidence/PF-CI-REPAIR-03/logs/C5-scope-name-status.txt
+ create mode 100644 docs/engineering/evidence/PF-CI-REPAIR-03/logs/C5-task-preflight.exitcode
+ create mode 100644 docs/engineering/evidence/PF-CI-REPAIR-03/logs/C5-task-preflight.json
+ create mode 100644 docs/engineering/evidence/PF-CI-REPAIR-03/logs/C5-task-preflight.stderr
+ create mode 100644 docs/engineering/evidence/PF-CI-REPAIR-03/logs/C5-task-validate.exitcode
+ create mode 100644 docs/engineering/evidence/PF-CI-REPAIR-03/logs/C5-task-validate.json
+ create mode 100644 docs/engineering/evidence/PF-CI-REPAIR-03/logs/C5-task-validate.stderr
+ create mode 100755 docs/engineering/evidence/PF-CI-REPAIR-03/logs/op008-sampling-c3-as-run.sh
+ create mode 100755 docs/engineering/evidence/PF-CI-REPAIR-03/logs/op008-sampling.sh
+ create mode 100644 "docs/engineering/tasks/\344\272\244\344\273\230-PF-CI-REPAIR-03.md"
+== diff numstat ==
+23	0	docs/engineering/evidence/PF-CI-REPAIR-03/C1-e1-git-maintenance-red-green.md
+22	0	docs/engineering/evidence/PF-CI-REPAIR-03/C2-eval-matrix-portability-red-green.md
+31	0	docs/engineering/evidence/PF-CI-REPAIR-03/C3-workflow-equivalent-and-coverage.md
+9	0	docs/engineering/evidence/PF-CI-REPAIR-03/C4-exclusive-full-check.md
+33	0	docs/engineering/evidence/PF-CI-REPAIR-03/C5-scope-and-delivery.md
+1	0	docs/engineering/evidence/PF-CI-REPAIR-03/logs/C1-e1-green.ended.txt
+1	0	docs/engineering/evidence/PF-CI-REPAIR-03/logs/C1-e1-green.exitcode
+38	0	docs/engineering/evidence/PF-CI-REPAIR-03/logs/C1-e1-green.log
+1	0	docs/engineering/evidence/PF-CI-REPAIR-03/logs/C1-e1-green.started.txt
+1	0	docs/engineering/evidence/PF-CI-REPAIR-03/logs/C1-e1-red.ended.txt
+1	0	docs/engineering/evidence/PF-CI-REPAIR-03/logs/C1-e1-red.exitcode
+61	0	docs/engineering/evidence/PF-CI-REPAIR-03/logs/C1-e1-red.log
+1	0	docs/engineering/evidence/PF-CI-REPAIR-03/logs/C1-e1-red.started.txt
+1	0	docs/engineering/evidence/PF-CI-REPAIR-03/logs/C1-e1-repeat-1.exitcode
+38	0	docs/engineering/evidence/PF-CI-REPAIR-03/logs/C1-e1-repeat-1.log
+1	0	docs/engineering/evidence/PF-CI-REPAIR-03/logs/C1-e1-repeat-2.exitcode
+38	0	docs/engineering/evidence/PF-CI-REPAIR-03/logs/C1-e1-repeat-2.log
+1	0	docs/engineering/evidence/PF-CI-REPAIR-03/logs/C1-e1-repeat-3.exitcode
+38	0	docs/engineering/evidence/PF-CI-REPAIR-03/logs/C1-e1-repeat-3.log
+1	0	docs/engineering/evidence/PF-CI-REPAIR-03/logs/C1-e1-repeat-4.exitcode
+38	0	docs/engineering/evidence/PF-CI-REPAIR-03/logs/C1-e1-repeat-4.log
+1	0	docs/engineering/evidence/PF-CI-REPAIR-03/logs/C1-e1-repeat-5.exitcode
+38	0	docs/engineering/evidence/PF-CI-REPAIR-03/logs/C1-e1-repeat-5.log
+1	0	docs/engineering/evidence/PF-CI-REPAIR-03/logs/C2-eval-matrix-green.exitcode
+25	0	docs/engineering/evidence/PF-CI-REPAIR-03/logs/C2-eval-matrix-green.log
+1	0	docs/engineering/evidence/PF-CI-REPAIR-03/logs/C2-eval-matrix-red.exitcode
+46	0	docs/engineering/evidence/PF-CI-REPAIR-03/logs/C2-eval-matrix-red.log
+1	0	docs/engineering/evidence/PF-CI-REPAIR-03/logs/C2-green.ended.txt
+1	0	docs/engineering/evidence/PF-CI-REPAIR-03/logs/C2-green.started.txt
+3	0	docs/engineering/evidence/PF-CI-REPAIR-03/logs/C2-red.meta.txt
+1	0	docs/engineering/evidence/PF-CI-REPAIR-03/logs/C3-build.exitcode
+8	0	docs/engineering/evidence/PF-CI-REPAIR-03/logs/C3-build.log
+339	0	docs/engineering/evidence/PF-CI-REPAIR-03/logs/C3-coverage-mid.ps.txt
+657	0	docs/engineering/evidence/PF-CI-REPAIR-03/logs/C3-coverage-post.full.ps.txt
+1	0	docs/engineering/evidence/PF-CI-REPAIR-03/logs/C3-coverage-post.ps.txt
+757	0	docs/engineering/evidence/PF-CI-REPAIR-03/logs/C3-coverage-pre.full.ps.txt
+1	0	docs/engineering/evidence/PF-CI-REPAIR-03/logs/C3-coverage-pre.ps.txt
+11	0	docs/engineering/evidence/PF-CI-REPAIR-03/logs/C3-coverage-ps-summary.txt
+1	0	docs/engineering/evidence/PF-CI-REPAIR-03/logs/C3-coverage.exitcode
+3067	0	docs/engineering/evidence/PF-CI-REPAIR-03/logs/C3-coverage.log
+1	0	docs/engineering/evidence/PF-CI-REPAIR-03/logs/C3-coverage.meta.txt
+1	0	docs/engineering/evidence/PF-CI-REPAIR-03/logs/C3-docs-check.exitcode
+8	0	docs/engineering/evidence/PF-CI-REPAIR-03/logs/C3-docs-check.log
+20	0	docs/engineering/evidence/PF-CI-REPAIR-03/logs/C3-post-build-git-status.txt
+1	0	docs/engineering/evidence/PF-CI-REPAIR-03/logs/C3-typecheck-pre.ps.txt
+1	0	docs/engineering/evidence/PF-CI-REPAIR-03/logs/C3-typecheck.exitcode
+7	0	docs/engineering/evidence/PF-CI-REPAIR-03/logs/C3-typecheck.log
+396	0	docs/engineering/evidence/PF-CI-REPAIR-03/logs/C4-full-check-mid.ps.txt
+718	0	docs/engineering/evidence/PF-CI-REPAIR-03/logs/C4-full-check-post.full.ps.txt
+1	0	docs/engineering/evidence/PF-CI-REPAIR-03/logs/C4-full-check-post.ps.txt
+657	0	docs/engineering/evidence/PF-CI-REPAIR-03/logs/C4-full-check-pre.full.ps.txt
+1	0	docs/engineering/evidence/PF-CI-REPAIR-03/logs/C4-full-check-pre.ps.txt
+11	0	docs/engineering/evidence/PF-CI-REPAIR-03/logs/C4-full-check-ps-summary.txt
+1	0	docs/engineering/evidence/PF-CI-REPAIR-03/logs/C4-full-check.exitcode
+2918	0	docs/engineering/evidence/PF-CI-REPAIR-03/logs/C4-full-check.log
+2	0	docs/engineering/evidence/PF-CI-REPAIR-03/logs/C4-full-check.meta.txt
+1	0	docs/engineering/evidence/PF-CI-REPAIR-03/logs/C5-check-return.exitcode
+1	0	docs/engineering/evidence/PF-CI-REPAIR-03/logs/C5-check-return.json
+0	0	docs/engineering/evidence/PF-CI-REPAIR-03/logs/C5-check-return.stderr
+8	0	docs/engineering/evidence/PF-CI-REPAIR-03/logs/C5-commit.txt
+1	0	docs/engineering/evidence/PF-CI-REPAIR-03/logs/C5-delivery-check.exitcode
+1	0	docs/engineering/evidence/PF-CI-REPAIR-03/logs/C5-delivery-check.json
+0	0	docs/engineering/evidence/PF-CI-REPAIR-03/logs/C5-delivery-check.stderr
+1	0	docs/engineering/evidence/PF-CI-REPAIR-03/logs/C5-diff-check.exitcode
+0	0	docs/engineering/evidence/PF-CI-REPAIR-03/logs/C5-diff-check.stderr
+0	0	docs/engineering/evidence/PF-CI-REPAIR-03/logs/C5-diff-check.txt
+18	0	docs/engineering/evidence/PF-CI-REPAIR-03/logs/C5-file-sanity.txt
+8	0	docs/engineering/evidence/PF-CI-REPAIR-03/logs/C5-forbidden-zero.txt
+14	0	docs/engineering/evidence/PF-CI-REPAIR-03/logs/C5-git-status-before-commit.txt
+1	0	docs/engineering/evidence/PF-CI-REPAIR-03/logs/C5-receipt-check.exitcode
+1	0	docs/engineering/evidence/PF-CI-REPAIR-03/logs/C5-receipt-check.json
+0	0	docs/engineering/evidence/PF-CI-REPAIR-03/logs/C5-receipt-check.stderr
+84	0	docs/engineering/evidence/PF-CI-REPAIR-03/logs/C5-scope-name-status.txt
+1	0	docs/engineering/evidence/PF-CI-REPAIR-03/logs/C5-task-preflight.exitcode
+1	0	docs/engineering/evidence/PF-CI-REPAIR-03/logs/C5-task-preflight.json
+0	0	docs/engineering/evidence/PF-CI-REPAIR-03/logs/C5-task-preflight.stderr
+1	0	docs/engineering/evidence/PF-CI-REPAIR-03/logs/C5-task-validate.exitcode
+1	0	docs/engineering/evidence/PF-CI-REPAIR-03/logs/C5-task-validate.json
+0	0	docs/engineering/evidence/PF-CI-REPAIR-03/logs/C5-task-validate.stderr
+55	0	docs/engineering/evidence/PF-CI-REPAIR-03/logs/op008-sampling-c3-as-run.sh
+56	0	docs/engineering/evidence/PF-CI-REPAIR-03/logs/op008-sampling.sh
+152	0	"docs/engineering/tasks/\344\272\244\344\273\230-PF-CI-REPAIR-03.md"
+48	2	tests/e1-four-entry.test.ts
+62	0	tests/eval-matrix.test.ts
+== diff check ==
+diff_check_exit=0
+== old-to-new delta ==
+A	docs/engineering/evidence/PF-CI-REPAIR-03/C5-scope-and-delivery.md
+A	docs/engineering/evidence/PF-CI-REPAIR-03/logs/C5-check-return.exitcode
+A	docs/engineering/evidence/PF-CI-REPAIR-03/logs/C5-check-return.json
+A	docs/engineering/evidence/PF-CI-REPAIR-03/logs/C5-check-return.stderr
+A	docs/engineering/evidence/PF-CI-REPAIR-03/logs/C5-commit.txt
+A	docs/engineering/evidence/PF-CI-REPAIR-03/logs/C5-delivery-check.exitcode
+A	docs/engineering/evidence/PF-CI-REPAIR-03/logs/C5-delivery-check.json
+A	docs/engineering/evidence/PF-CI-REPAIR-03/logs/C5-delivery-check.stderr
+M	docs/engineering/evidence/PF-CI-REPAIR-03/logs/C5-file-sanity.txt
+A	docs/engineering/evidence/PF-CI-REPAIR-03/logs/C5-forbidden-zero.txt
+M	docs/engineering/evidence/PF-CI-REPAIR-03/logs/C5-git-status-before-commit.txt
+M	docs/engineering/evidence/PF-CI-REPAIR-03/logs/C5-scope-name-status.txt

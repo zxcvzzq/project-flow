@@ -1,0 +1,1 @@
+red_eval_exit=1; tmpdir=/tmp/pf-ci3-audit-eval-red.OzDwKd; test-name-pattern=PF-CI-REPAIR-03 C2: all four temporary task copies

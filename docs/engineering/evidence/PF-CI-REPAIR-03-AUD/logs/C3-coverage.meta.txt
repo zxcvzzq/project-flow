@@ -1,0 +1,2 @@
+tag=C3-coverage start=2026-12-25T01:27:23Z root_pid=17772
+end=2026-12-25T01:35:41Z duration_s=498 exit=0 mid_samples=33

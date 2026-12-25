@@ -1,0 +1,25 @@
+✔ prepare creates 8 fixed clean clones, runtimes and the 8 actual prompts with hash/byte records (35830.403583ms)
+✔ prepare rejects frozen input hash drift before creating any clone (3.326791ms)
+✔ prepare rejects an existing clone whose HEAD or cleanliness drifted (168.299209ms)
+✔ run preflight drift in any prompt/runtime/frozen file/clone rejects before any begin, ledger or spawn (11565.8085ms)
+✔ happy path: 8 arms get raw prompt stdin, fresh isolated HOME/DSH_HOME, begin -> executor -> seal -> verify and honest metrics (8245.136333ms)
+✔ metrics unknown: missing upstream usage settles worst-case, never zero and never success (8205.273375ms)
+✔ PF-CI-REPAIR-03 C2: all four temporary task copies point repo.path at this checkout and keep a valid canonical digest (2.550583ms)
+✔ PF-CI-REPAIR-03 C2: a task whose repo.path points at a missing foreign host directory still fails closed before any executor starts (32767.079875ms)
+✔ single-arm budget_truncated stops only that arm: every arm is still attempted and the matrix continues (8619.941542ms)
+✔ global total cap refusal before the next arm stops the whole matrix and marks remaining arms not_run (5062.412625ms)
+✔ provider auth failure stops the whole matrix; vendor quota failure stops it the same way (10211.495625ms)
+✔ executor timeout and nonzero exit are arm-level failures: every arm is attempted and the matrix does not stop (56205.184292ms)
+✔ seal failure or verify integrity failure stops the entire matrix and records the failed arm (9634.159709ms)
+✔ run refuses existing results or ledger before any begin/spawn, and the CLI prepare/run entry points work (17607.209417ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 14
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 219118.254041
+real 219.17
+user 103.57
+sys 102.40
